@@ -3,7 +3,6 @@ var app = express();
 var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
-
 Usuario = require('./api/models/lomodeboaUserModel');
 Place = require('./api/models/lomodeboaPlaceModel');
 Companie = require('./api/models/lomodeboaCompanieModel');
