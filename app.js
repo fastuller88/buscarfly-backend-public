@@ -4,7 +4,6 @@ var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
 
-
 Usuario = require('./api/models/lomodeboaUserModel');
 Place = require('./api/models/lomodeboaPlaceModel');
 Companie = require('./api/models/lomodeboaCompanieModel');
@@ -26,9 +25,6 @@ if (process.env.NODE_ENV === 'production') {
 } else {
     frontend = 'http://localhost:8080';
 }
-
-
-
 
 app.use(function(req, res, next) {
   res.header("Access-Control-Allow-Origin", "*");
