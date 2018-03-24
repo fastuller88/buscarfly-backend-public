@@ -1,0 +1,12 @@
+'use strict';
+module.exports = function(app) {
+  var lomodeboaPlaceListControllers = require('../controllers/lomodeboaPlaceListController');
+
+ //Obtener lugares
+  app.route('/lomodeboa/places')
+    .get(lomodeboaPlaceListControllers.list_all_places)
+
+ //Obtener un lugar
+  app.route('/lomodeboa/places/:lugar/:country')
+    .get(lomodeboaPlaceListControllers.find_one_place)      
+};

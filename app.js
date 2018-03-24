@@ -1,0 +1,58 @@
+var express = require('express');
+var app = express();
+var db = require('./db');
+var cors = require('cors');
+const fileUpload = require('express-fileupload');
+
+
+Usuario = require('./api/models/lomodeboaUserModel');
+Place = require('./api/models/lomodeboaPlaceModel');
+Companie = require('./api/models/lomodeboaCompanieModel');
+Trayecto = require('./api/models/lomodeboaCompanieModel');
+Horario = require('./api/models/lomodeboaCompanieModel');
+
+bodyParser = require('body-parser');
+
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: false }));
+
+app.use(fileUpload({
+  limits: { fileSize: 50 * 1024 * 1024 },
+}));
+
+var frontend
+if (process.env.NODE_ENV === 'production') {
+    frontend = 'http://localhost:8080';
+} else {
+    frontend = 'http://localhost:8080';
+}
+
+
+
+
+app.use(function(req, res, next) {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  next();
+});
+
+
+//token = EXAMPLE_BCF_TOKEN_NOT_VALID
+
+var routesUser = require('./api/routes/lomodeboaUserListRoutes');
+var routesMain = require('./api/routes/lomodeboaMainListRoutes');
+var routesPlace = require('./api/routes/lomodeboaPlaceListRoutes');
+var routesCompanie = require('./api/routes/lomodeboaCompanieListRoutes');
+
+
+
+routesUser(app);
+routesMain(app);
+routesPlace(app);
+routesCompanie(app);
+
+
+
+module.exports = app;
+
+
