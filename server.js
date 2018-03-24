@@ -1,5 +1,5 @@
 var app = require('./app');
-var port = process.env.PORT || 3000;
+var port = 3000;
 var https	 = require('https');
 var fs		 = require('fs');
 app.listen(port);
