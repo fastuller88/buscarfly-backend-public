@@ -8,5 +8,9 @@ module.exports = function(app) {
 
  //Obtener un lugar
   app.route('/lomodeboa/places/:lugar/:country')
-    .get(lomodeboaPlaceListControllers.find_one_place)      
+    .get(lomodeboaPlaceListControllers.find_one_place)
+
+    // Filtrar lugares
+    app.route('/lomodeboa/places/filter/:place/:country')
+    	.get(lomodeboaPlaceListControllers.filter_places)
 };

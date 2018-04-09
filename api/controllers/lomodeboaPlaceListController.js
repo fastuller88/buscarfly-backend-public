@@ -13,12 +13,31 @@ exports.list_all_places = function(req, res) {
    });
 };
 
+exports.filter_places = function(req, res) {
+  const place = req.params.place;
+  const country = req.params.country;
+  console.log('Intentando filtrar lugares por '+ place );
+  const query = {
+    lugar : {
+      $regex: place + '.*',
+      $options: 'i'
+    }, 
+    country: country
+  };
+
+  Place.find(query, function(err, place) {
+    if(err) res.send(err);
+    res.json(place);
+   });
+
+};
+
 
 exports.find_one_place = function(req, res) {
-  var lugar = req.params.lugar;
-  var country = req.params.country;
+  const lugar = req.params.lugar;
+  const country = req.params.country;
   console.log('Intentando recuperar un lugar '+ lugar );
-  var query = {lugar : lugar, country: country}
+  const query = {lugar : lugar, country: country};
   Place.findOne(query, function(err, place) {
     if(err)
       res.send(err)
