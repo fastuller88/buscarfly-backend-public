@@ -25,9 +25,9 @@ exports.filter_places = function(req, res) {
     country: country
   };
 
-  Place.find(query, function(err, place) {
+  Place.find(query, function(err, places) {
     if(err) res.send(err);
-    res.json(place);
+    res.json(places);
    });
 
 };
