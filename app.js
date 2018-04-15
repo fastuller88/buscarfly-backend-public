@@ -8,6 +8,8 @@ Place = require('./api/models/lomodeboaPlaceModel');
 Companie = require('./api/models/lomodeboaCompanieModel');
 Trayecto = require('./api/models/lomodeboaCompanieModel');
 Horario = require('./api/models/lomodeboaCompanieModel');
+Booking = require('./api/models/lomodeboaBookingModel');
+VirtualTransport = require('./api/models/lomodeboaVirtualTransportModel');
 
 bodyParser = require('body-parser');
 
@@ -31,21 +33,20 @@ app.use(function(req, res, next) {
   next();
 });
 
-
-//token = EXAMPLE_BCF_TOKEN_NOT_VALID
-
 var routesUser = require('./api/routes/lomodeboaUserListRoutes');
 var routesMain = require('./api/routes/lomodeboaMainListRoutes');
 var routesPlace = require('./api/routes/lomodeboaPlaceListRoutes');
 var routesCompanie = require('./api/routes/lomodeboaCompanieListRoutes');
-
+var routesBooking = require('./api/routes/lomodeboaBookingListRoutes');
+var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportListRoutes');
 
 
 routesUser(app);
 routesMain(app);
 routesPlace(app);
 routesCompanie(app);
-
+routesBooking(app);
+routesVirtualTransport(app);
 
 
 module.exports = app;

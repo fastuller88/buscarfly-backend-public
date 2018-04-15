@@ -98,10 +98,12 @@ exports.list_companies_for_trayecto = function(req, res) {
 			  					"id"		  : data[i]._id,
 			  					"cooperativa" : data[i].cooperativa,
 			  					"logo" 		  : data[i].logo,
-			  					"ciudad_origen" : data[i].trayecto[j].ciudad_origen,
+                  "ciudad_origen" : data[i].trayecto[j].ciudad_origen,
+			  					"pais_origen" : data[i].trayecto[j].pais_origen,
 			  					"lugar_origen" : data[i].trayecto[j].lugar_origen,
 			  					"ciudad_destino" : data[i].trayecto[j].ciudad_destino,	  					
 			  					"lugar_destino" : data[i].trayecto[j].lugar_destino,
+                  "pais_destino" : data[i].trayecto[j].pais_destino,
 			  					"tipo" 		  : data[i].tipo,
 			  					"hora_salida" : time_salida,
 			  					"hora_llegada" : time_llegada,
@@ -109,6 +111,7 @@ exports.list_companies_for_trayecto = function(req, res) {
 			  					"dias"        : data[i].trayecto[j].horario[k].dias,
 			  					"duracion"   : duracion + ' h',
 			  					"isreserva"   : data[i].trayecto[j].horario[k].isreserva,
+                  "id_horario" :   data[i].trayecto[j].horario[k]._id,
                   "cambios" : "Directo"
 			  				}
 			  				resultado.push(new_horario)	  						
