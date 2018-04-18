@@ -40,7 +40,8 @@ var BookingSchema = new Schema({
   created_date: {
     type: Date,
     default: Date.now
-  },  
+  },
+  tiempo_fin: Number  
 });
 
 module.exports = mongoose.model('Booking', BookingSchema);
