@@ -7,17 +7,11 @@ var UserSchema = new Schema({
     type: String,
     required: 'El nombre de usuario es requerido'
   },
-  apellido: {
-    type: String,
-    required: 'El nombre de usuario es requerido'
-  },  
-  ci: {
-    type: String,
-    required: 'La cedula es requerido'
+  numero_id: {
+    type: String
   },
   telefono: {
-    type: String,
-    required: 'EL teléfono es requerido'
+    type: String
   },    
   email: {
     type: String,
@@ -37,7 +31,9 @@ var UserSchema = new Schema({
       enum: ['activo', 'desactivo']
     }],
     default: ['activo']
-  }
+  },
+  verificado: Boolean,
+  tipo: String
 });
 
 module.exports = mongoose.model('Usuarios', UserSchema);

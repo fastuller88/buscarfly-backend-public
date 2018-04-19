@@ -13,4 +13,29 @@ function createToken (user) {
 	return jwt.encode(payload, config.SECRET_TOKEN)
 }
 
+function createTokenReset (email) {
+	const payload = {
+		sub: email,
+		iat: moment().unix(),
+		exp: moment().add(15, 'minutes').unix(),
+	}
+	return jwt.encode(payload, config.SECRET_TOKEN)
+}
+
+function verificarTokenReset (token) {
+  var respuesta = false;
+  try{
+	  var payload = jwt.decode(token, config.SECRET_TOKEN);
+	  if(payload.exp >= moment().unix()) 
+	     respuesta = true;
+	  else respuesta = false;
+	  return respuesta;
+	}
+	catch(e){
+	  return false;
+	}
+}
+
 exports.createToken = createToken;
+exports.createTokenReset = createTokenReset;
+exports.verificarTokenReset = verificarTokenReset;

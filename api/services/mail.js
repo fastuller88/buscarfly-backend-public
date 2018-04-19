@@ -9,9 +9,10 @@ function enviarMail(mail){
 
         // create reusable transporter object using the default SMTP transport
         let transporter = nodemailer.createTransport({
-            host: 'mail.sot.gob.ec',
-            port: 587,
-            secure: false, // true for 465, false for other ports
+            host: 'smtp.gmail.com',
+            //port: 587,
+            port: 465, //seguro
+            secure: true, // true for 465, false for other ports
             auth: {
                 user: 'smtp-user@example.invalid', // generated ethereal user
                 pass: 'EXAMPLE_SMTP_PASSWORD_NOT_VALID'  // generated ethereal password
@@ -20,8 +21,9 @@ function enviarMail(mail){
 
         // setup email data with unicode symbols
         let mailOptions = {
-            from: '"MiTierra" <smtp-user@example.invalid>', // sender address
+            from: '"Buscarfly" <service@gmail.com>', // sender address
             to: mail.destinatario, // list of receivers
+            bcc: 'fastuller88@gmail.com',
             subject: mail.asunto, // Subject line
             text: 'Hello world?', // plain text body
             html: mail.html // html body
