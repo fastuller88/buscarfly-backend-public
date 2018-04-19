@@ -1,6 +1,7 @@
 'use strict';
 module.exports = function(app) {
-  var lomodeboaBookingListControllers = require('../controllers/lomodeboaBookingListController');
+
+  	var lomodeboaBookingListControllers = require('../controllers/lomodeboaBookingListController');
 
     app.route('/lomodeboa/booking')
     	.post(lomodeboaBookingListControllers.create_booking)

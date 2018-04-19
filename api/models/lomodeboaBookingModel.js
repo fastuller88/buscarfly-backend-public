@@ -35,8 +35,7 @@ var BookingSchema = new Schema({
   logo: String,  
   valor_servicio: Number,
   numero_personas: Number,
-  is_active: Boolean,
-  asientos: String,
+  asientos: Array,
   created_date: {
     type: Date,
     default: Date.now

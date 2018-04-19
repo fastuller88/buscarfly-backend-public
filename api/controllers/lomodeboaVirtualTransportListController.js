@@ -4,6 +4,8 @@ var mongoose = require('mongoose');
 
 VirtualTransport = mongoose.model('VirtualTransport');
 
+Booking = mongoose.model('Booking');
+
 // endpoint para encontrar las reservas hechas o crear el transporte virtual
 exports.find_virtual_transport = function(req, res) {
 
@@ -97,6 +99,17 @@ exports.booking_virtual_transport = function(req, res) {
     "fecha_salida":fecha_salida, 
     "asientos.numero_asiento" : numero_asiento}, 
     function(err, vt) {
+      //poner el número de asiento en el booking
+        Booking.findOneAndUpdate({
+          "_id" : id_booking}, 
+          {$push : {"asientos": numero_asiento}}, 
+          function(err, vt) {
+          if(err)
+            console.log("Error " + err)
+          else
+            console.log("Asiento agregado al booking document")
+
+        });          
       //ver si el asiento ya esta creado
       if(vt[0]){
         //si esta creado agregamos el tramo
@@ -127,6 +140,11 @@ exports.booking_virtual_transport = function(req, res) {
         });       
 
       }
+
+     
+         
+  
+
   }); 
 };
 
@@ -138,6 +156,7 @@ exports.unbooking_virtual_transport = function(req, res) {
   const fecha_salida = req.body.fecha_salida  
   const numero_asiento = req.body.numero_asiento    
   const tramo_reser =  {tramo: req.body.tramo} 
+  const id_booking = req.body.id_booking  
 
   VirtualTransport.findOneAndUpdate({
     "$and":[
@@ -151,8 +170,17 @@ exports.unbooking_virtual_transport = function(req, res) {
         res.status(500).send({message: 'Error al eliminar tramo reserva: ${err}'});
         
       }else{
-        console.log(vt)
-        //vt.asientos(numero_asiento).tramo_reservado().remove();
+        //poner el número de asiento en el booking
+        Booking.findOneAndUpdate({
+          "_id" : id_booking}, 
+          {$pull : {"asientos": numero_asiento}}, 
+          function(err, vt) {
+          if(err)
+            console.log("Error " + err)
+          else
+            console.log("Asiento quitado del booking document")
+
+        });           
         res.status(200).send({message: "Tramo reserva eliminado correctamente"})
       }
     });     
