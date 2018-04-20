@@ -10,18 +10,15 @@ var emailCheck = require('email-check');
 var bcrypt = require('bcrypt');
 var kickbox = require('kickbox').client('EXAMPLE_KICKBOX_KEY_NOT_VALID').kickbox();
 var BCRYPT_SALT_ROUNDS = 12;
-var frontend = 'https://mitierra.sot.gob.ec';
+//var frontend = 'https://buscarfly.com';
+var frontend = 'http://localhost:8080';
 var url_imagen = frontend + '/static/img';
 moment.locale('es');
-
+var mensajes = require('../services/contentMail')
 var cabecera='<div style="background:#004fa6"><img src="http://mitierra.sot.gob.ec/static/img/banner_sot_correo.png" /></div>';
 
-var footer= `<h3>Saludos cordiales,</h3>
-    <h3>Superintendencia de Ordenamiento Territorial, Uso y Gestión del Suelo</h3><br/><br/>
-    <span>Nota: Revisar la BANDEJA DE CORREO NO DESEADO, por favor marcarlo como correo seguro y agregar 
-    nuestra cuenta a sus contactos, de esta forma los mensajes posteriores llegarán directo a la 
-    BANDEJA DE ENTRADA</span><br/><br/>
-    <div style="background:#004fa6;height:40px;font-family:Arial,sans-serif;color:#ffffff;line-height:40px;text-align:center"></div>`
+
+var  footer = ""
 
 
 Usuario = mongoose.model('Usuarios');
@@ -132,60 +129,28 @@ exports.crear_usuario = function(req, res) {
               else{
                 res.status(200).send({idToken: services.createToken(new_user), localId: new_user._id, expiresIn: moment().add(dias_expiracion, 'days').unix() })
                 var cuerpoMail = llenarPlantillaSingUpMail(new_user);
-                //mail.enviarMail(cuerpoMail);
+                mail.enviarMail(cuerpoMail);
               }
             });  
     })  
 };
 
-function llenarPlantillaMail(reporte, usr, qr_code){
-  return {
-    destinatario: usr.email, 
-    asunto:"Confirmación de recepción de la denuncia", 
-    html: cabecera + 
-    `
-    <h3>Estimado/a ${usr.nombre} ${usr.apellido},</h3>
-    <br/>
-    <span>La Superintendencia de Ordenamiento Territorial, 
-    Uso y Gestión del Suelo, agradece la información proporcionada y 
-    confirma la recepción de la denuncia ciudadana Nro. <b>${reporte.codigo_denuncia}</b></span>
-    <br/><br/>
-    <span>Para efectos de su vigilancia y seguimiento se proporciona la siguiente información:</span>
-    <br/><br/>
-    <span><b>Denuncia ciudadana número: </b>${reporte.codigo_denuncia}<br/>
-    <span><b>Coordenadas: </b> Lon ${reporte.coordenadas.longitud}, Lat ${reporte.coordenadas.latitud}<br/>
-    <span><b>Dirección del hecho denunciado: </b>${reporte.direccion} ${reporte.direccion_numero}, 
-    ${reporte.parroquia}, ${reporte.canton}, ${reporte.provincia}</span><br/>    
-    <span><b>Referencias de la ubicación: </b>${reporte.referencia_direccion}</span><br/>
-    <span><b>Descripción detallada de la denuncia: </b>${reporte.descripcion}</span><br/>
-    <span><b>Fecha de ingreso: </b>${moment().format('MMMM Do YYYY, h:mm:ss a')}</span><br/>
-    `
-    + footer
-  }
-}
 
 function llenarPlantillaSingUpMail(usr){
   return {
     destinatario: usr.email, 
-    asunto:"Bienvenido a MiTierra", 
-    html: cabecera +
-    `<h3>Estimado/a ${usr.nombre} ${usr.apellido} bievenido a MiTierra</h3>
-    `
-    +footer
+    asunto:"Bienvenido a Buscarfly", 
+    html: mensajes.message_welcome()
+ 
   }
 }
 
 function llenarPlantillaResetPasswordMail(usr){
-  let enlace = frontend+"/reset/"+usr.reset_clave_token;
+  let enlace = frontend+"/account/reset?token="+usr.reset_clave_token;
   return {
     destinatario: usr.email, 
-    asunto:"Recordar contraseña MiTierra", 
-    html: cabecera +
-    `<h3>Estimado/a ${usr.nombre} ${usr.apellido},</h3>
-    <br/>
-    <p>Haga click en el siguiente enlace, válido por 15 minuntos, para restablecer su contraseña <a href="${enlace}">${enlace}</a></>
-    `
-    +footer
+    asunto:"Restablecer contraseña", 
+    html: mensajes.reset_pass_message(enlace)
   }
 }
 
@@ -193,9 +158,6 @@ function llenarPlantillaConfirmacionResetPwdMail(usr){
   return {
     destinatario: usr.email, 
     asunto:"Confirmación de cambio de contraseña", 
-    html: cabecera +
-    `<h3>Estimado(a) ${usr.nombre} ${usr.apellido} su contraseña ha sido cambiada con éxito</h3>
-    `
-    +footer
+    html: mensajes.reset_pass_confirm_message(usr)
   }
 }

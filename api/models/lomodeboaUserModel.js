@@ -33,7 +33,10 @@ var UserSchema = new Schema({
     default: ['activo']
   },
   verificado: Boolean,
-  tipo: String
+  tipo: String,
+  reset_clave_token: {
+    type: String
+  }  
 });
 
 module.exports = mongoose.model('Usuarios', UserSchema);
