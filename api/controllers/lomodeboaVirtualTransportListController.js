@@ -59,7 +59,7 @@ exports.find_virtual_transport = function(req, res) {
                 }
               }
             }
-            //retora solo los asientos ocupados
+            //retorna solo los asientos ocupados
             res.status(200).send({message: 'Si esta creado', vt: seats})
           }else{
 
@@ -99,7 +99,7 @@ exports.booking_virtual_transport = function(req, res) {
     "fecha_salida":fecha_salida, 
     "asientos.numero_asiento" : numero_asiento}, 
     function(err, vt) {
-      //poner el número de asiento en el booking
+        //poner el número de asiento en el booking
         Booking.findOneAndUpdate({
           "_id" : id_booking}, 
           {$push : {"asientos": numero_asiento}}, 

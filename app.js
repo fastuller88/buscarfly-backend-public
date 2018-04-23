@@ -10,6 +10,7 @@ Trayecto = require('./api/models/lomodeboaCompanieModel');
 Horario = require('./api/models/lomodeboaCompanieModel');
 Booking = require('./api/models/lomodeboaBookingModel');
 VirtualTransport = require('./api/models/lomodeboaVirtualTransportModel');
+Holiday = require('./api/models/lomodeboaHolidayModel');
 
 bodyParser = require('body-parser');
 
@@ -39,6 +40,7 @@ var routesPlace = require('./api/routes/lomodeboaPlaceListRoutes');
 var routesCompanie = require('./api/routes/lomodeboaCompanieListRoutes');
 var routesBooking = require('./api/routes/lomodeboaBookingListRoutes');
 var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportListRoutes');
+var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
 
 
 routesUser(app);
@@ -47,7 +49,7 @@ routesPlace(app);
 routesCompanie(app);
 routesBooking(app);
 routesVirtualTransport(app);
-
+routesHoliday(app);
 
 module.exports = app;
 

@@ -6,9 +6,11 @@ Booking = mongoose.model('Booking');
 
 const moment = require('moment')
 
+const minutos_max = 20
+
 exports.create_booking = function(req, res) {
 
-  const endMoment =  moment().add(4, 'seconds').unix()
+  const endMoment =  moment().add(minutos_max, 'minutes').unix()
 
   console.log("Intentando crear new Booking")
   const new_booking = new Booking({
@@ -48,11 +50,7 @@ exports.find_booking = function(req, res) {
   Booking.findOne( {"_id": req.params.id_booking}, function (err, booking) {
     if (err) 
       res.status(500).send({message: 'Error: ${err}'})
-    else
-      if(booking.tiempo_fin > moment().unix())
-        res.status(200).send({message: 'OK', booking: booking})
-      else{
-
+    else{
         console.log("Intentando quitar reservar de asiento")
         const id_horario = booking.id_horario
         const fecha_salida = booking.fecha_salida  
@@ -91,10 +89,12 @@ exports.find_booking = function(req, res) {
                 }       
           }
 
-        });         
-               
-        res.status(200).send({message: 'FAIL'})
-      }
+        }); 
+        if(booking.tiempo_fin > moment().unix())
+          res.status(200).send({message: 'OK', booking: booking})   
+        else     
+          res.status(200).send({message: 'FAIL'})
+    }
     
 
   });
