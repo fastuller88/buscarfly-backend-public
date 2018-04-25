@@ -6,6 +6,7 @@ const fileUpload = require('express-fileupload');
 Usuario = require('./api/models/lomodeboaUserModel');
 Place = require('./api/models/lomodeboaPlaceModel');
 Companie = require('./api/models/lomodeboaCompanieModel');
+TransportType = require('./api/models/config/lomodeboaTransportType');
 Trayecto = require('./api/models/lomodeboaCompanieModel');
 Horario = require('./api/models/lomodeboaCompanieModel');
 Booking = require('./api/models/lomodeboaBookingModel');
@@ -41,6 +42,7 @@ var routesCompanie = require('./api/routes/lomodeboaCompanieListRoutes');
 var routesBooking = require('./api/routes/lomodeboaBookingListRoutes');
 var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportListRoutes');
 var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
+var routesAdmin = require('./api/routes/admin/lomodeboaAdminRoutes');
 
 
 routesUser(app);
@@ -50,6 +52,7 @@ routesCompanie(app);
 routesBooking(app);
 routesVirtualTransport(app);
 routesHoliday(app);
+routesAdmin(app);
 
 module.exports = app;
 
