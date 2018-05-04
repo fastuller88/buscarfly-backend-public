@@ -1,7 +1,28 @@
 'use strict';
 var mongoose = require('mongoose');
+var _ = require('underscore');
 
-// TransportType = mongoose.model('TransportType');
+let CompanyModel = mongoose.model('Companies_');
+
+function upsertRoutes(companyId, routes) {
+
+	routes = _.map(routes, (item) => {
+		item._id = new mongoose.Types.ObjectId;
+		return item;
+
+	});
+
+	CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
+	// CompanyModel.update({ _id: companyId }, { $push: { 'unidades': routes[0] } }, (err, msg) => {
+
+		if(err) {
+				console.log(err);
+			}
+			console.log('Updated!! ' + msg);
+	});
+
+
+}
 
 exports.newRoute = function(req, res) {
 
@@ -9,11 +30,47 @@ exports.newRoute = function(req, res) {
 	const data = req.body;
   	console.log(data);
 
-  	res.status(200).send({message: "Ruta registrada correctamente"});
+  	if(!_.has(data, 'userId') || !_.has(data, 'data')) {
+  		// Throw an error
+  	} else {
+  		const userId = data.userId;
+  		const companyId = '5adfc43448604e22e9ff9d67' // Esto debe ser reemplazado con la compania a la que el usuario pertenece
+  		let unidades = data.data;
 
-  // TransportType.find({}, function(err, records) {
-  //   if(err)
-  //     res.send(err)
-  //   res.json(records);
-  //  });
+  		CompanyModel.findOne({_id: companyId}, (err, company) => {
+  			if(err) {
+  				console.log(err);
+  			}
+  			if(!company) { // JUST FOR TESTING PURPOSES. IT MUST FIND THE RECORD
+  				let newCompany = new CompanyModel({
+    				// "_id": new mongoose.Types.ObjectId,
+    				"_id": '5adfc43448604e22e9ff9d67',
+				    "cooperativa" : "14 de Octubre",
+				    "tipo" : "Bus",
+				    "direccion" : "",
+				    "telefono" : "",
+				    "web" : "",
+    				"unidades": []
+    			});
+    			newCompany.save((err, msg) => {
+    				if(err) {
+		  				console.log(err);
+		  			} else {
+		  				console.log('Saved!! ' + msg);
+		  				upsertRoutes(companyId, unidades);	
+		  			}
+		  			
+
+    			})
+    		} else {
+    			console.log('Found it!!');
+    		}
+
+    		upsertRoutes(companyId, unidades);
+
+    	});
+
+  		res.status(200).send({message: "Ruta registrada correctamente"});	
+  	}
+
 };

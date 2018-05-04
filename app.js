@@ -13,6 +13,8 @@ Booking = require('./api/models/lomodeboaBookingModel');
 VirtualTransport = require('./api/models/lomodeboaVirtualTransportModel');
 Holiday = require('./api/models/lomodeboaHolidayModel');
 
+require('./api/models/lomodeboaCompanyModel');
+
 bodyParser = require('body-parser');
 
 app.use(bodyParser.json());
