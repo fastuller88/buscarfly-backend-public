@@ -5,22 +5,22 @@ var _ = require('underscore');
 let CompanyModel = mongoose.model('Companies_');
 
 function upsertRoutes(companyId, routes) {
-
 	routes = _.map(routes, (item) => {
 		item._id = new mongoose.Types.ObjectId;
 		return item;
 
 	});
-
-	CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
-	// CompanyModel.update({ _id: companyId }, { $push: { 'unidades': routes[0] } }, (err, msg) => {
-
+ 
+  for(let i=0; i < routes.length; i++){
+	 //CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
+	 CompanyModel.update({ _id: companyId }, { $push: { 'unidades': routes[i] } }, (err, msg) => {
 		if(err) {
 				console.log(err);
 			}
 			console.log('Updated!! ' + msg);
 	});
 
+}
 
 }
 
@@ -28,7 +28,8 @@ exports.newRoute = function(req, res) {
 
 	console.log('Intentando registrar nueva ruta');
 	const data = req.body;
-  	console.log(data);
+  //console.log(data);
+  //console.log(data.horarios);
 
   	if(!_.has(data, 'userId') || !_.has(data, 'data')) {
   		// Throw an error

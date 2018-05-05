@@ -4,7 +4,15 @@ var mongoose = require('mongoose');
 
 var Schema = mongoose.Schema;
 
-var CompanySchema = new Schema({
+var RouteSchema = {}
+
+var ScheduleSchema = {}
+
+var PlaceSchema = {}
+
+var CompanySchema = {}
+
+CompanySchema = new Schema({
   _id: Schema.Types.ObjectId,
   cooperativa: {
     type: String,
@@ -21,11 +29,11 @@ var CompanySchema = new Schema({
   web: {
     type: String,
   },
-  unidades: [[RouteSchema]]
+  unidades: [RouteSchema]
            
 });
 
-var PlaceSchema = new Schema({
+PlaceSchema = new Schema({
   _id: {
     type: String,
   },
@@ -51,7 +59,7 @@ var PlaceSchema = new Schema({
   } 
 });
 
-var RouteSchema = new Schema({
+RouteSchema = new Schema({
   _id: {
     type: Schema.Types.ObjectId
   },
@@ -64,11 +72,11 @@ var RouteSchema = new Schema({
   isreserva: {
     type: Boolean
   },
-  horarios: [[ScheduleSchema]]
+  horarios: [ScheduleSchema]
 });
 
 
-var ScheduleSchema = new Schema({
+ScheduleSchema = new Schema({
   _id: {
     type: Schema.Types.ObjectId
   },
