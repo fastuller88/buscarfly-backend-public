@@ -23,6 +23,8 @@ var  footer = ""
 
 Usuario = mongoose.model('Usuarios');
 
+let CompanyModel = mongoose.model('Companies_');
+
 exports.reset_password_token = function(req, res) {
   var isUserValid = false;
   var isTokenValid = false;
@@ -121,12 +123,13 @@ exports.crear_usuario = function(req, res) {
               tipo: "companie"
             });
 
-            new_user.save((err) => {
+            new_user.save((err, user) => {
               if (err) {
                 console.log(err)
                 res.status(500).send({message: 'Error al crear usuario: ${err}'})
               }
               else{
+                createCompanie(new_user, user._id)
                 res.status(200).send({idToken: services.createToken(new_user), localId: new_user._id, expiresIn: moment().add(dias_expiracion, 'days').unix() })
                 var cuerpoMail = llenarPlantillaSingUpMail(new_user);
                 mail.enviarMail(cuerpoMail);
@@ -134,6 +137,38 @@ exports.crear_usuario = function(req, res) {
             });  
     })  
 };
+
+
+function createCompanie(data, idUser){
+    let newCompany = new CompanyModel({
+      "cooperativa" : data.nombre,
+      "tipo" : "",
+      "direccion" : "",
+      "email" : data.email,
+      "telefono" : data.telefono,
+      "web" : "",
+      "unidades": []
+    });
+    newCompany.save((err, company) => {
+      if(err) {
+        console.log(err);
+      } else {
+        console.log('Saved companie for new user!! ' + company);
+        updateUserCompany(idUser, company._id)
+      }    
+    })    
+}
+
+function updateUserCompany(idUser, idCompany){
+  let query = { _id:  idUser};
+  let update = {company: idCompany};
+  Usuario.findOneAndUpdate(
+    query, 
+    update,
+    function(err, user) {    
+      console.log("Updated company in user")
+  });   
+}
 
 
 function llenarPlantillaSingUpMail(usr){

@@ -75,3 +75,21 @@ exports.newRoute = function(req, res) {
   	}
 
 };
+
+exports.findCompany = function(req, res) {
+
+  const companyId = req.params.id_booking
+
+  CompanyModel.findOne({_id: companyId}, (err, company) => {
+    if (err) 
+      res.status(500).send({message: 'Error: ${err}'})
+    else{
+      res.status(200).send({message: 'OK', company: company})   
+    }
+  });
+
+
+}
+
+
+

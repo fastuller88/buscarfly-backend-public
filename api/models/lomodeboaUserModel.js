@@ -10,6 +10,9 @@ var UserSchema = new Schema({
   numero_id: {
     type: String
   },
+  company: {
+    type: Schema.Types.ObjectId
+  },  
   telefono: {
     type: String
   },    

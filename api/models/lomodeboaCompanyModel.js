@@ -13,7 +13,6 @@ var PlaceSchema = {}
 var CompanySchema = {}
 
 CompanySchema = new Schema({
-  _id: Schema.Types.ObjectId,
   cooperativa: {
     type: String,
   },
@@ -23,6 +22,9 @@ CompanySchema = new Schema({
   direccion: {
     type: String,
   },
+  email: {
+    type: String,
+  },  
   telefono: {
     type: String,
   },

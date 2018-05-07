@@ -123,11 +123,7 @@ exports.list_companies_for_trayecto = function(req, res) {
 	  	var resultado_ordenado = sortByKey(resultado, 'hora_salida')
 	  	res.send(resultado_ordenado)
 
-	});  
-  
-  
-
-
+	});    
 };
 
 
