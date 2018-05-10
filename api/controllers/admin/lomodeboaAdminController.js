@@ -77,9 +77,7 @@ exports.newRoute = function(req, res) {
 };
 
 exports.findCompany = function(req, res) {
-
-  const companyId = req.params.id_booking
-
+  const companyId = req.params.id
   CompanyModel.findOne({_id: companyId}, (err, company) => {
     if (err) 
       res.status(500).send({message: 'Error: ${err}'})
@@ -87,8 +85,25 @@ exports.findCompany = function(req, res) {
       res.status(200).send({message: 'OK', company: company})   
     }
   });
+}
 
 
+exports.updateInfoCompany = function(req, res) {
+
+  const data = req.body;
+  const companyId = req.params.id
+
+  let query = { _id:  companyId};
+  let update = {data};  
+
+  console.log(update)
+  
+  CompanyModel.findOneAndUpdate(
+    query, 
+    update,
+    function(err, user) {    
+      console.log("Updated company in user")
+  });   
 }
 
 

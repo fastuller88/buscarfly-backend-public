@@ -103,9 +103,12 @@ exports.verificar_usuario = function(req, res) {
       if(user[0]){
         bcrypt.compare(req.params.password, user[0].clave).then(function (samepassword){
           if(samepassword)  
-            res.status(200).send({idToken: services.createToken(user), 
+            res.status(200).send({
+              idToken: services.createToken(user), 
               localId: user[0]._id, expiresIn: 
-              moment().add(dias_expiracion, 'days').unix() })
+              moment().add(dias_expiracion, 'days').unix(),
+              company: user[0].company  
+            })
         })
       }else res.status(304).send({message: 'No se encuentra el usuario'})
     }
@@ -130,14 +133,18 @@ exports.crear_usuario = function(req, res) {
               }
               else{
                 createCompanie(new_user, user._id)
-                res.status(200).send({idToken: services.createToken(new_user), localId: new_user._id, expiresIn: moment().add(dias_expiracion, 'days').unix() })
+                res.status(200).send({
+                  idToken: services.createToken(new_user), 
+                  localId: new_user._id, 
+                  expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                  company: new_user.company 
+                })
                 var cuerpoMail = llenarPlantillaSingUpMail(new_user);
                 mail.enviarMail(cuerpoMail);
               }
             });  
     })  
 };
-
 
 function createCompanie(data, idUser){
     let newCompany = new CompanyModel({
