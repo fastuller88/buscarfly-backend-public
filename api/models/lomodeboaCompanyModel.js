@@ -31,6 +31,7 @@ CompanySchema = new Schema({
   web: {
     type: String,
   },
+  logo: String,
   unidades: [RouteSchema]
            
 });

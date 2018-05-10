@@ -1,6 +1,9 @@
 'use strict';
+var uuid = require('uuid');
 var mongoose = require('mongoose');
 var _ = require('underscore');
+
+const pathImageLogo = "./public/img/"
 
 let CompanyModel = mongoose.model('Companies_');
 
@@ -35,39 +38,16 @@ exports.newRoute = function(req, res) {
   		// Throw an error
   	} else {
   		const userId = data.userId;
-  		const companyId = '5adfc43448604e22e9ff9d67' // Esto debe ser reemplazado con la compania a la que el usuario pertenece
+  		const companyId = data.companyId
   		let unidades = data.data;
 
   		CompanyModel.findOne({_id: companyId}, (err, company) => {
   			if(err) {
   				console.log(err);
   			}
-  			if(!company) { // JUST FOR TESTING PURPOSES. IT MUST FIND THE RECORD
-  				let newCompany = new CompanyModel({
-    				// "_id": new mongoose.Types.ObjectId,
-    				"_id": '5adfc43448604e22e9ff9d67',
-				    "cooperativa" : "14 de Octubre",
-				    "tipo" : "Bus",
-				    "direccion" : "",
-				    "telefono" : "",
-				    "web" : "",
-    				"unidades": []
-    			});
-    			newCompany.save((err, msg) => {
-    				if(err) {
-		  				console.log(err);
-		  			} else {
-		  				console.log('Saved!! ' + msg);
-		  				upsertRoutes(companyId, unidades);	
-		  			}
-		  			
-
-    			})
-    		} else {
-    			console.log('Found it!!');
-    		}
-
-    		upsertRoutes(companyId, unidades);
+  			if(company) {
+    		  upsertRoutes(companyId, unidades);
+        }else console.log("Company no encontrada")
 
     	});
 
@@ -89,22 +69,44 @@ exports.findCompany = function(req, res) {
 
 
 exports.updateInfoCompany = function(req, res) {
+  const data = req.body.data;
+  const companyId =  req.body.id
+  let query = { _id:  companyId};
+  CompanyModel.findOneAndUpdate(
+    query, 
+    data,
+    function(err, company) {    
+      res.status(200).send({message: 'OK', company: company})   
+  });   
+}
+
+exports.upload = function(req, res) {
+  const companyId = req.body.companyId
+  let nombreAleatorio = uuid.v4() + ".jpg";
+  if (!req.files)
+    return res.status(400).send({message: "No se ha subido el archivo"});
+  let sampleFile = req.files.foo;
+  sampleFile.mv(pathImageLogo+nombreAleatorio, function(err) {
+  if (err)
+    return res.status(500).send(err);
+    //updateLogoCompany(companyId, nombreAleatorio)
+    res.status(200).send({message: "Archivo subido", nameFile: nombreAleatorio})
+  });
+};  
+
+
+function updateLogoCompany(idCompany, nameFile){
 
   const data = req.body;
-  const companyId = req.params.id
-
-  let query = { _id:  companyId};
-  let update = {data};  
-
-  console.log(update)
+  const companyId =  data.id
+  let query = { _id:  idCompany};
+  let update = {logo: nameFile};  
   
   CompanyModel.findOneAndUpdate(
     query, 
     update,
     function(err, user) {    
-      console.log("Updated company in user")
-  });   
+      console.log("Logo company updated")
+  });  
+
 }
-
-
-

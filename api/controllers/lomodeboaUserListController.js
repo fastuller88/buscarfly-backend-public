@@ -107,7 +107,7 @@ exports.verificar_usuario = function(req, res) {
               idToken: services.createToken(user), 
               localId: user[0]._id, expiresIn: 
               moment().add(dias_expiracion, 'days').unix(),
-              company: user[0].company  
+              companyId: user[0].company  
             })
         })
       }else res.status(304).send({message: 'No se encuentra el usuario'})
@@ -125,28 +125,29 @@ exports.crear_usuario = function(req, res) {
               clave: hashedPassword,
               tipo: "companie"
             });
-
             new_user.save((err, user) => {
               if (err) {
                 console.log(err)
                 res.status(500).send({message: 'Error al crear usuario: ${err}'})
               }
               else{
-                createCompanie(new_user, user._id)
-                res.status(200).send({
-                  idToken: services.createToken(new_user), 
-                  localId: new_user._id, 
-                  expiresIn: moment().add(dias_expiracion, 'days').unix(),
-                  company: new_user.company 
+                createCompanie(new_user, user._id).then(function (company){
+                    res.status(200).send({
+                      idToken: services.createToken(new_user), 
+                      localId: new_user._id, 
+                      expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                      companyId: company
+                    })
+                    var cuerpoMail = llenarPlantillaSingUpMail(new_user);
+                    mail.enviarMail(cuerpoMail);                  
                 })
-                var cuerpoMail = llenarPlantillaSingUpMail(new_user);
-                mail.enviarMail(cuerpoMail);
               }
             });  
     })  
 };
 
 function createCompanie(data, idUser){
+  return new Promise ((resolve, reject) => {
     let newCompany = new CompanyModel({
       "cooperativa" : data.nombre,
       "tipo" : "",
@@ -154,6 +155,7 @@ function createCompanie(data, idUser){
       "email" : data.email,
       "telefono" : data.telefono,
       "web" : "",
+      "logo": "",
       "unidades": []
     });
     newCompany.save((err, company) => {
@@ -162,8 +164,10 @@ function createCompanie(data, idUser){
       } else {
         console.log('Saved companie for new user!! ' + company);
         updateUserCompany(idUser, company._id)
+        resolve(company._id)
       }    
-    })    
+    })   
+  }) 
 }
 
 function updateUserCompany(idUser, idCompany){
