@@ -3,7 +3,11 @@ var uuid = require('uuid');
 var mongoose = require('mongoose');
 var _ = require('underscore');
 
-const pathImageLogo = "./public/img/"
+const pathImageLogo = 'D:/ProjectsWeb/ext/bus/ProjectsWebextbus/static/img/upload/'
+
+//const pathImageLogo = "/user/local/nginx/html/frontend/static/img/upload/"
+
+
 
 let CompanyModel = mongoose.model('Companies_');
 

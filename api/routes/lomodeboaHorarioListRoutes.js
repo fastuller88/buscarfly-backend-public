@@ -2,7 +2,7 @@
 module.exports = function(app) {
   var lomodeboaHorarioListControllers = require('../controllers/lomodeboaHorarioListController');
 
- //Obtener lugares
-  app.route('/lomodeboa/horarios')
-    .get(lomodeboaHorarioListControllers.list_all_horarios) 
+  app.route('/lomodeboa/schedule/:lugar_salida/:lugar_destino/:company')
+    .get(lomodeboaHorarioListControllers.searchSchedules)    
+
 };
