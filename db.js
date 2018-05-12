@@ -1,9 +1,9 @@
 var mongoose = require('mongoose');
 mongoose.Promise = global.Promise;
-mongoose.connect('mongodb://localhost/lomodeboaDB');
 
+//mongoose.connect('mongodb://localhost/lomodeboaDB');
 //conexion produccion
-//mongoose.connect('mongodb://127.0.0.1:27017/transport_example');
+mongoose.connect('mongodb://127.0.0.1:27017/transport_example');
 
 
 var db = mongoose.connection;
