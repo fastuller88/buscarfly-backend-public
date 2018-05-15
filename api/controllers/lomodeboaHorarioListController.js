@@ -34,8 +34,8 @@ exports.searchSchedules = function(req, res) {
 		if(err)
       		res.send(err)
 
-	    let len = data.length;
-	    console.log("Numero de empresas resultado :" + len)
+	   let len = data.length;
+	   console.log("Numero de empresas resultado :" + len)
 	   
 	   let resultado =[]
 
@@ -79,9 +79,7 @@ exports.searchSchedules = function(req, res) {
 	  		}
 	  	}
       //rutaMasCorta(peticion_lorigen, peticion_ldestino)
-
       console.log(resultado)
-
 	  	let resultado_ordenado = sortByKey(resultado, 'hora_salida')
 	  	res.send(resultado_ordenado)
 

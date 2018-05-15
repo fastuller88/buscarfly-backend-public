@@ -24,13 +24,6 @@ app.use(fileUpload({
   limits: { fileSize: 50 * 1024 * 1024 },
 }));
 
-var frontend
-if (process.env.NODE_ENV === 'production') {
-    frontend = 'http://localhost:8080';
-} else {
-    frontend = 'http://localhost:8080';
-}
-
 app.use(function(req, res, next) {
   res.header("Access-Control-Allow-Origin", "*");
   res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
