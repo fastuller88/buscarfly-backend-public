@@ -9,8 +9,8 @@ let pathImageLogo = ""
 if (process.env.NODE_ENV === 'production') {
   pathImageLogo = "/usr/local/nginx/html/buscarfly.com/img/upload/"
 } else {
-  //pathImageLogo = "D:/ProjectsWeb/ext/bus/ProjectsWebextbus/upload/"
-   pathImageLogo = '/Users/terra/lomodeboa/frontend/upload/'
+  pathImageLogo = "D:/ProjectsWeb/ext/bus/ProjectsWebextbus/upload/"
+   //pathImageLogo = '/Users/terra/lomodeboa/frontend/upload/'
 }
 
 
