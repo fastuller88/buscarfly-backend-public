@@ -25,7 +25,7 @@ exports.searchSchedules = function(req, res) {
 		horaSalida = moment().add(tiempoHoraAntesSalida, "hour").format('HH:mm').toString(); 
 	}
 
-console.log(date_salida)	
+ //console.log(date_salida)	
 
   let filter = []
   if(company==-1){

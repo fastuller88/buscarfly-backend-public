@@ -5,6 +5,8 @@ const jsnx = require('jsnetworkx');
 
 Companie = mongoose.model('Companies');
 
+let CompanyModel = mongoose.model('Companies_');
+
 exports.list_all_companies = function(req, res) {
   console.log('Intentando recuperar empresas')
   Companie.find({}, function(err, companie) {
@@ -125,6 +127,23 @@ exports.list_companies_for_trayecto = function(req, res) {
 
 	});    
 };
+
+
+
+exports.find_company= function(req, res) {
+
+  let idCompany = req.params.idCompany
+
+  let filter = {_id: idCompany}
+
+  CompanyModel.findOne(filter, function(err, company){
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send(company)
+  })
+}
+
 
 
 function sortByKey(array, key) {

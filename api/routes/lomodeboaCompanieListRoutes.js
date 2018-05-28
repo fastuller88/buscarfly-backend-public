@@ -12,4 +12,7 @@ module.exports = function(app) {
 
   app.route('/lomodeboa/config/vehicle/types')
     .get(lomodeboaConfigurationController.getTransportType)    
+
+  app.route('/lomodeboa/company/find/:idCompany')
+    .get(lomodeboaCompanieListControllers.find_company)    
 };

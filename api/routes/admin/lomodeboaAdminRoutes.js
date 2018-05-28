@@ -6,6 +6,9 @@ module.exports = function(app) {
   app.route('/lomodeboa/routes/new')
     .post(lomodeboaAdminController.newRoute)
 
+  app.route('/lomodeboa/routes/delete')
+    .post(lomodeboaAdminController.deleteRoute)    
+
   app.route('/lomodeboa/admin/company/:id')
     .get(lomodeboaAdminController.findCompany)    
 

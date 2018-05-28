@@ -32,6 +32,14 @@ CompanySchema = new Schema({
     type: String,
   },
   logo: String,
+  verificado: {
+    type: Boolean,
+    default: false
+  },    
+  fecha_creacion: {
+    type: Date,
+    default: Date.now
+  },  
   unidades: [RouteSchema]
            
 });
@@ -75,6 +83,10 @@ RouteSchema = new Schema({
   isreserva: {
     type: Boolean
   },
+  fecha_creacion: {
+    type: Date,
+    default: Date.now
+  },  
   horarios: [ScheduleSchema]
 });
 

@@ -78,6 +78,27 @@ exports.findCompany = function(req, res) {
 }
 
 
+exports.deleteRoute= function(req, res) {
+
+  console.log("Intentando eliminar ruta")
+
+  let idCompany = req.body.companyId
+  let trayecto = req.body.trayecto
+
+    // console.log(idCompany)
+    // console.log(trayecto)
+
+  CompanyModel.findOneAndUpdate(
+    {_id:idCompany}, 
+    { $pull: { unidades : {trayecto: trayecto}}}, function(err, company){
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send({message:"OK"})
+  })
+}
+
+
 exports.updateInfoCompany = function(req, res) {
   const data = req.body.data;
   const companyId =  req.body.id
