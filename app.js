@@ -14,6 +14,7 @@ VirtualTransport = require('./api/models/lomodeboaVirtualTransportModel');
 Holiday = require('./api/models/lomodeboaHolidayModel');
 
 require('./api/models/lomodeboaCompanyModel');
+require('./api/models/lomodeboaCompanyPlacesModel');
 
 bodyParser = require('body-parser');
 

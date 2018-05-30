@@ -16,6 +16,7 @@ if (process.env.NODE_ENV === 'production') {
 
 
 let CompanyModel = mongoose.model('Companies_');
+let CompanyPlacesModel = mongoose.model('CompanyPlaces');
 
 function upsertRoutes(companyId, routes) {
 	routes = _.map(routes, (item) => {
@@ -32,7 +33,6 @@ function upsertRoutes(companyId, routes) {
 			}
 			console.log('Updated!! ' + msg);
 	});
-
 }
 
 }
@@ -57,6 +57,7 @@ exports.newRoute = function(req, res) {
   			}
   			if(company) {
     		  upsertRoutes(companyId, unidades);
+          tryToAddPlacesCompany(companyId, unidades);
         }else console.log("Company no encontrada")
 
     	});
@@ -139,5 +140,51 @@ function updateLogoCompany(idCompany, nameFile){
     function(err, user) {    
       console.log("Logo company updated")
   });  
+
+}
+
+function tryToAddPlacesCompany(companyId, routes){
+ 
+    _.each(routes, function(route){
+  // for(let i=0; i < routes.length; i++){
+
+  //  CompanyPlacesModel.update({ _id: companyId }, { $push: { 'unidades': routes[i] } }, (err, msg) => {
+  //   if(err) {
+  //       console.log(err);
+  //     }
+  //     console.log('Updated!! ' + msg);
+  // });
+      _.each(route.horarios, function(horario){
+        console.log(horario.lugar_origen)
+        console.log(horario.lugar_destino)
+
+          // CompanyPlacesModel.findOneAndUpdate({
+          //     id_company: companyId,
+          //     places.value: horario.lugar_origen
+          // }, update, {
+          //     upsert: true,
+          //     new: true,
+          //     overwrite: true // works if you comment this out
+          // }, function(err, model) {
+          //   if(err)
+          //     console.log(err)
+          //   else
+          //     console.log("se agrega places")
+
+          // });
+
+
+
+
+
+
+
+
+
+
+      });
+      
+
+});  
 
 }
