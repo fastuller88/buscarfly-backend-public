@@ -48,26 +48,41 @@ PlaceSchema = new Schema({
   _id: {
     type: String,
   },
-  lugar: {
+  administrative: {
     type: String,
   },
-  label: {
+  city: {
     type: String,
   },  
-  tipo_lugar: {
-    type: String,
-  },
   country: {
     type: String,
   },
-  coordenates:{
-    longitud:{
+  countryCode: {
+    type: String,
+  },  
+  county: {
+    type: String,
+  },
+  latlng:{
+    lat:{
       type: String
     },
-    latitud:{
+    lng:{
       type: String
     }    
-  } 
+  },
+  name: {
+    type: String,
+  },     
+  suburb: {
+    type: String,
+  },    
+  type: {
+    type: String,
+  },     
+  value: {
+    type: String,
+  },   
 });
 
 RouteSchema = new Schema({
@@ -77,6 +92,12 @@ RouteSchema = new Schema({
   trayecto: {
     type: String,
   },
+  trayecto_corto: {
+    type: String,
+  },
+  trayecto_extendido: {
+    type: String,
+  },  
   hora_salida: {
     type: String
   },
@@ -100,6 +121,12 @@ ScheduleSchema = new Schema({
   tramo: {
     type: String,
   },
+  tramo_corto: {
+    type: String,
+  },  
+  tramo_extendido: {
+    type: String,
+  },  
   hora_salida: {
     type: String,
   },
