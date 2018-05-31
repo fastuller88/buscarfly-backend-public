@@ -6,6 +6,10 @@ module.exports = function(app) {
   app.route('/lomodeboa/places')
     .get(lomodeboaPlaceListControllers.list_all_places)
 
+ //Obtener lugares por empresa
+  app.route('/lomodeboa/company/places/:company')
+    .get(lomodeboaPlaceListControllers.list_all_places_for_company)    
+
  //Obtener un lugar
   app.route('/lomodeboa/places/:lugar/:country')
     .get(lomodeboaPlaceListControllers.find_one_place)

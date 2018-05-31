@@ -15,9 +15,6 @@ CompanyPlacesSchema = new Schema({
 });
 
 PlaceSchema = new Schema({
-  _id: {
-    type: String,
-  },
   administrative: {
     type: String,
   },
@@ -56,4 +53,4 @@ PlaceSchema = new Schema({
 });
 
 
-module.exports = mongoose.model('CompanyPlaces', CompanyPlacesSchema);
+module.exports = mongoose.model('Company_Places', CompanyPlacesSchema);

@@ -3,6 +3,7 @@
 var mongoose = require('mongoose');
 
 Place = mongoose.model('Places');
+let CompanyPlacesModel = mongoose.model('Company_Places');
 
 exports.list_all_places = function(req, res) {
   console.log('Intentando recuperar lugares')
@@ -12,6 +13,19 @@ exports.list_all_places = function(req, res) {
     res.json(place)
    });
 };
+
+
+exports.list_all_places_for_company = function(req, res) {
+  const company = req.params.company;
+  console.log('Intentando recuperar lugares de empresa')
+  CompanyPlacesModel.findOne({id_company: company}, function(err, companyPlaces) {
+    if(err)
+      res.send(err)
+    res.json(companyPlaces.places)
+   });
+};
+
+
 
 exports.filter_places = function(req, res) {
   const place = req.params.place;

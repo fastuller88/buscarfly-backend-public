@@ -16,7 +16,8 @@ if (process.env.NODE_ENV === 'production') {
 
 
 let CompanyModel = mongoose.model('Companies_');
-let CompanyPlacesModel = mongoose.model('CompanyPlaces');
+let CompanyPlacesModel = mongoose.model('Company_Places');
+let PlacesModel = mongoose.model('Places_');
 
 function upsertRoutes(companyId, routes) {
 	routes = _.map(routes, (item) => {
@@ -144,47 +145,123 @@ function updateLogoCompany(idCompany, nameFile){
 }
 
 function tryToAddPlacesCompany(companyId, routes){
+
+      CompanyPlacesModel.findOne( {"id_company": companyId}, 
+        function (err, companyPlaces) {
+          if (err) 
+            console.log(err);
+          else{
+          }
+            
+            if(companyPlaces)
+              addPlaces(companyId, routes)
+            else
+              addPlacesCompany(companyId, routes)
+          }
+          );
  
-    _.each(routes, function(route){
-  // for(let i=0; i < routes.length; i++){
-
-  //  CompanyPlacesModel.update({ _id: companyId }, { $push: { 'unidades': routes[i] } }, (err, msg) => {
-  //   if(err) {
-  //       console.log(err);
-  //     }
-  //     console.log('Updated!! ' + msg);
-  // });
-      _.each(route.horarios, function(horario){
-        console.log(horario.lugar_origen)
-        console.log(horario.lugar_destino)
-
-          // CompanyPlacesModel.findOneAndUpdate({
-          //     id_company: companyId,
-          //     places.value: horario.lugar_origen
-          // }, update, {
-          //     upsert: true,
-          //     new: true,
-          //     overwrite: true // works if you comment this out
-          // }, function(err, model) {
-          //   if(err)
-          //     console.log(err)
-          //   else
-          //     console.log("se agrega places")
-
-          // });
 
 
 
 
+}
 
+function addPlacesCompany(companyId, routes){
+  const companyPlacesModel = new CompanyPlacesModel({id_company: companyId, places: []});
+    companyPlacesModel.save((err, companyPlaces)  => {
+      if (err) 
+        console.log(err)
+      else
+        addPlaces(companyId, routes)
+    });
+}
 
-
-
-
-
+function addPlaces(companyId, routes){
+  let newPlaces = []
+  _.each(routes, function(route){
+    _.each(route.horarios, function(horario){
+      _.each(["lugar_origen", "lugar_destino"], function(lugar){
+        newPlaces.push( horario[lugar])
+        if(lugar.type!='city')
+          newPlaces.push(addCity(horario[lugar]));
       });
-      
+    });
+  });  
+  newPlaces = _.uniq(newPlaces, false, function(place){
+    return place.value
+  }); 
+  _.each(newPlaces, function(place){
+    let filter = [ 
+        {"id_company" : companyId}, 
+        {"places.value" : place.value}
+      ]
+    CompanyPlacesModel.findOne(
+      {$and: filter}
+      ,function(err, respuesta) {
+        if(!respuesta)
+          pushPlaceInCompany(companyId, place)
+      }); 
+  });  
+  tryToAddPlaceToPlaces(newPlaces)
+}
 
-});  
+function pushPlaceInCompany(companyId, place){
+  CompanyPlacesModel.findOneAndUpdate(
+    {"id_company": companyId}, 
+    {$push : {places: place}}, 
+    function(err, place) {
+    if (err) console.log("Error "+err)
+    else console.log("lugar ingresado a company")
+  }); 
 
+}
+
+
+function tryToAddPlaceToPlaces(places){
+  _.each(places, function(place){
+    let filter = [ 
+        {"value" : place.value}
+      ]
+    PlacesModel.findOne(
+      {$and: filter}
+      ,function(err, respuesta) {
+        if(!respuesta)
+          savePlaceInPlaces(place)
+      }); 
+  });    
+
+}
+
+function savePlaceInPlaces(place){
+
+  const newPlace = new PlacesModel(place);
+  newPlace.save((err) => {
+    if (err)
+      console.log(err)
+    else
+      console.log("Place agregado a Places_")
+  });  
+
+}
+
+function addCity(lugar){
+  const administrative = lugar.administrative || ''
+  let value = ""
+  if(lugar.administrative)
+    value = lugar.city + ", " + lugar.administrative + ", " + lugar.country
+  else
+    value = lugar.city + ", " + lugar.country
+
+  const newCityPlace = {
+          latlng: lugar.latlng,
+          administrative: administrative,
+          city: lugar.city,
+          country: lugar.country,
+          countryCode: lugar.countryCode,
+          name: lugar.city,
+          type: "city",
+          value: value
+        }
+
+  return newCityPlace
 }

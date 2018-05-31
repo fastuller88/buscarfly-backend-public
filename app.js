@@ -15,6 +15,8 @@ Holiday = require('./api/models/lomodeboaHolidayModel');
 
 require('./api/models/lomodeboaCompanyModel');
 require('./api/models/lomodeboaCompanyPlacesModel');
+require('./api/models/lomodeboaPlacesModel');
+
 
 bodyParser = require('body-parser');
 
