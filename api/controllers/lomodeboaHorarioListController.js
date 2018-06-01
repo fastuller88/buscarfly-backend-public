@@ -78,8 +78,8 @@ exports.searchSchedules = function(req, res) {
 		  						&& data[i].unidades[j].horarios[k].lugar_destino.city===destino.city
 		  						&& (data[i].unidades[j].horarios[k].hora_salida >= horaSalida)
 		  						&& _.contains(data[i].unidades[j].horarios[k].dias, _l.upperFirst(nowDayOfWeek))
-		  						//&& data[i].unidades[j].horarios[k].lugar_origen[salidaCityOrElse] === salida.name
-		  						//&& data[i].unidades[j].horarios[k].lugar_destino[destinoCityOrElse] === destino.name
+		  						&& data[i].unidades[j].horarios[k].lugar_origen[salidaCityOrElse] === salida.name
+		  						&& data[i].unidades[j].horarios[k].lugar_destino[destinoCityOrElse] === destino.name
 		  						){
 		  					
 		  						let duracion = moment(data[i].unidades[j].horarios[k].duracion, 'HH:mm').format('HH:mm');
@@ -94,9 +94,9 @@ exports.searchSchedules = function(req, res) {
 				  					"logo" 		  : data[i].logo,
 	                  		"ciudad_origen" : data[i].unidades[j].horarios[k].lugar_origen.city,
 				  					"pais_origen" : data[i].unidades[j].horarios[k].lugar_origen.country,
-				  					"lugar_origen" : data[i].unidades[j].horarios[k].lugar_origen.city,
+				  					"lugar_origen" : data[i].unidades[j].horarios[k].lugar_origen.name,
 				  					"ciudad_destino" : data[i].unidades[j].horarios[k].lugar_destino.city,	  					
-				  					"lugar_destino" : data[i].unidades[j].horarios[k].lugar_destino.city,
+				  					"lugar_destino" : data[i].unidades[j].horarios[k].lugar_destino.name,
 	                  		"pais_destino" : data[i].unidades[j].horarios[k].lugar_destino.country,
 				  					"categoria" 	: data[i].unidades[j].horarios[k].tipo,
 				  					"hora_salida" : time_salida,
