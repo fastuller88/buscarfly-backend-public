@@ -59,7 +59,7 @@ exports.newRoute = function(req, res) {
   			if(company) {
     		  upsertRoutes(companyId, unidades);
           tryToAddPlacesCompany(companyId, unidades);
-        }else console.log("Company no encontrada")
+        }else console.log("Company no encontrada id " + companyId)
 
     	});
 

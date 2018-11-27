@@ -80,6 +80,7 @@ exports.searchSchedules = function(req, res) {
 		  						&& _.contains(data[i].unidades[j].horarios[k].dias, _l.upperFirst(nowDayOfWeek))
 		  						&& data[i].unidades[j].horarios[k].lugar_origen[salidaCityOrElse] === salida.name
 		  						&& data[i].unidades[j].horarios[k].lugar_destino[destinoCityOrElse] === destino.name
+		  						&& data[i].unidades[j].horarios[k].isreservable === true
 		  						){
 		  					
 		  						let duracion = moment(data[i].unidades[j].horarios[k].duracion, 'HH:mm').format('HH:mm');
@@ -108,7 +109,8 @@ exports.searchSchedules = function(req, res) {
 				  					"isreserva"   : data[i].unidades[j].isreserva,
 	                  		"id_horarios" :   data[i].unidades[j].horarios[k]._id,
 	                  		"cambios" : "Directo",
-	                  		"tipo" : data[i].tipo
+	                  		"tipo" : data[i].tipo,
+	                  		"isreservable": data[i].unidades[j].horarios[k].isreservable
 				  				}
 				  				resultado.push(new_horarios)	  						
 		  					}
