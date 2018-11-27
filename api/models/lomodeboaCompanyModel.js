@@ -141,7 +141,10 @@ ScheduleSchema = new Schema({
   },
   duracion: {
     type: String,
-  }       
+  },
+  isreservable: {
+    type: Boolean
+  }         
 });
 
 module.exports = mongoose.model('Companies_', CompanySchema);
