@@ -10,6 +10,10 @@ module.exports = function(app) {
   app.route('/lomodeboa/company/places/:company')
     .get(lomodeboaPlaceListControllers.list_all_places_for_company)    
 
+ //Obtener lugares por empresa filtro
+  app.route('/lomodeboa/company/places/filter/:place/:company')
+    .get(lomodeboaPlaceListControllers.filter_places_company)        
+
  //Obtener un lugar
   app.route('/lomodeboa/places/:lugar/:country')
     .get(lomodeboaPlaceListControllers.find_one_place)
@@ -17,4 +21,8 @@ module.exports = function(app) {
     // Filtrar lugares
     app.route('/lomodeboa/places/filter/:place/:country')
     	.get(lomodeboaPlaceListControllers.filter_places)
+
+  //ingresar un lugar en lugares companus      
+    app.route('/lomodeboa/places/new')
+      .post(lomodeboaPlaceListControllers.save_new_place)  
 };

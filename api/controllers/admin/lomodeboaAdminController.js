@@ -58,7 +58,7 @@ exports.newRoute = function(req, res) {
   			}
   			if(company) {
     		  upsertRoutes(companyId, unidades);
-          tryToAddPlacesCompany(companyId, unidades);
+          //tryToAddPlacesCompany(companyId, unidades); en la nueva version la rutas se agregan antes y no al guardar
         }else console.log("Company no encontrada id " + companyId)
 
     	});
@@ -145,25 +145,16 @@ function updateLogoCompany(idCompany, nameFile){
 }
 
 function tryToAddPlacesCompany(companyId, routes){
-
       CompanyPlacesModel.findOne( {"id_company": companyId}, 
         function (err, companyPlaces) {
           if (err) 
             console.log(err);
-          else{
-          }
-            
-            if(companyPlaces)
-              addPlaces(companyId, routes)
-            else
-              addPlacesCompany(companyId, routes)
+          if(companyPlaces)
+            addPlaces(companyId, routes)
+          else
+            addPlacesCompany(companyId, routes)
           }
           );
- 
-
-
-
-
 }
 
 function addPlacesCompany(companyId, routes){
