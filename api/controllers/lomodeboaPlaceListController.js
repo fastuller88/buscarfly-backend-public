@@ -172,7 +172,7 @@ function savePlaceInPlaces(place){
 function changeTypePlace(place){
     let placeAux = place;
     placeAux.type ="city"
-    placeAux.value = place.county + ', ' + place.administrative ', '+place.country
+    placeAux.value = place.county + ', ' + place.administrative + ', '+place.country
     placeAux.name = placeAux.value
     placeAux.description = 'city'
     placeAux.nameStation = 'city',
