@@ -144,6 +144,8 @@ function updateLogoCompany(idCompany, nameFile){
 
 }
 
+
+//ESTE CODIGO DE AÑADIR LUGARES DE ESTA FORMA YA NO SE USA, SE DEJA POR POSIBLES EJEMPLOS
 function tryToAddPlacesCompany(companyId, routes){
       CompanyPlacesModel.findOne( {"id_company": companyId}, 
         function (err, companyPlaces) {
