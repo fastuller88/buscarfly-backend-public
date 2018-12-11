@@ -18,14 +18,17 @@ exports.list_all_places = function(req, res) {
 
 exports.list_all_places_for_company = function(req, res) {
   const company = req.params.company;
-  console.log('Intentando recuperar lugares de empresa')
+  console.log('Intentando recuperar lugares de empresa '+ company)
   CompanyPlacesModel.findOne({id_company: company}, function(err, companyPlaces) {
     if(err)
       res.send(err)
-    res.json(companyPlaces.places)
+    else
+      if(companyPlaces)
+        res.json(companyPlaces.places)
+      else
+        res.json([])
    });
 };
-
 
 
 exports.filter_places = function(req, res) {
@@ -51,10 +54,8 @@ exports.filter_places = function(req, res) {
 exports.filter_places_company = function(req, res) {
   const place = req.params.place;
   const company = req.params.company;
-    console.log("aqui estamos" + place + "com" + company)
-  console.log('Intentando filtrar lugares por '+ place );
-  
-
+  //console.log("aqui estamos" + place + "com" + company)
+  console.log('Intentando filtrar lugares por '+ place );  
   const query = {
     "places.value" : {
       $regex: place + '.*',
@@ -72,7 +73,6 @@ exports.filter_places_company = function(req, res) {
 
 };
 
-
 exports.find_one_place = function(req, res) {
   const lugar = req.params.lugar;
   const country = req.params.country;
@@ -88,30 +88,38 @@ exports.find_one_place = function(req, res) {
 
 
 exports.save_new_place = function(req, res){
+  console.log("Try to save a new place");
   const place =  req.body.place;
   const companyId = req.body.companyId;
-  //console.log(place);
-  //console.log(companyId);
-  tryToAddPlacesCompany(companyId, place); //crea el docuemnto si no existe y agrega
-  tryToAddPlaceToPlaces(place);
-  tryToAddPlaceToPlaces(changeTypePlace(place))
+  const a = tryToAddPlacesCompany(companyId, place); //crea el docuemnto si no existe y agrega
+  const b = tryToAddPlaceToPlaces(place);
+  const c = tryToAddPlaceToPlaces(changeTypePlace(place))
+  if(a)
+    res.status(200).send({message: "Place added"})
+  else
+    return res.status(500).send({message: "No se ha registrado ningún place"});
+
 };
 
 //Agre el place o si no existe agrega y luego agrega
 function tryToAddPlacesCompany(companyId, palce){
-      CompanyPlacesModel.findOne( {"id_company": companyId}, 
+      return CompanyPlacesModel.findOne( {"id_company": companyId}, 
         function (err, companyPlaces) {
-          if (err) 
+          if (err){ 
             console.log(err);
+            return false;
+          }
           if(companyPlaces)
             pushPlaceInCompany(companyId, palce)
           else
             addPlacesCompany(companyId, palce)
+           return true;
           }
           );
 }
 
 function addPlacesCompany(companyId, place){
+  //console.log("dasdasdasd" + companyId)
   const companyPlacesModel = new CompanyPlacesModel({id_company: companyId, places: []});
     companyPlacesModel.save((err, companyPlaces)  => {
       if (err) 
@@ -126,23 +134,18 @@ function pushPlaceInCompany(companyId, place){
       {"places.value" : place.value},
       {"id_company": companyId}
     ]
-    console.log(filter)
   CompanyPlacesModel.findOne(
     {$and: filter}
     ,function(err, respuesta) {
-
-      console.log(respuesta);
-
       if(!respuesta){
         CompanyPlacesModel.findOneAndUpdate(
           {"id_company": companyId}, 
           {$push : {places: place}}, 
           function(err, place) {
           if (err) console.log("Error "+err)
-          else console.log("lugar ingresado a Company_Places")
+          else console.log("Place ingresado a Company_Places")
         });         
       }
-
     }); 
 }
 
@@ -154,28 +157,35 @@ function tryToAddPlaceToPlaces(place){
       {$and: filter}
       ,function(err, respuesta) {
         if(!respuesta)
-          savePlaceInPlaces(place)
+          return savePlaceInPlaces(place)
       }); 
 }
 
 function savePlaceInPlaces(place){
   const newPlace = new PlacesModel(place);
   newPlace.save((err) => {
-    if (err)
+    if (err){
       console.log(err)
-    else
+      return false
+    }
+    else{
       console.log("Place agregado a Places_")
+      return true
+    }
   });  
 
 }
 
 function changeTypePlace(place){
-    let placeAux = place;
-    placeAux.type ="city"
-    placeAux.value = place.county + ', ' + place.administrative + ', '+place.country
-    placeAux.name = placeAux.value
-    placeAux.description = 'city'
-    placeAux.nameStation = 'city',
-    placeAux.postcode = ''
-    return placeAux;
+    const newCityPlace = {
+          latlng: place.latlng,
+          administrative: place.administrative,
+          city: place.city,
+          country: place.country,
+          countryCode: place.countryCode,
+          name: place.city,
+          type: "city",
+          value: place.county + ', ' + place.administrative +', '+place.country
+        }
+    return newCityPlace;
 }
