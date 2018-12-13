@@ -12,6 +12,8 @@ var PlaceSchema = {}
 
 var CompanySchema = {}
 
+var TransportSchema = {}
+
 CompanySchema = new Schema({
   cooperativa: {
     type: String,
@@ -40,9 +42,22 @@ CompanySchema = new Schema({
     type: Date,
     default: Date.now
   },  
-  unidades: [RouteSchema]
+  unidades: [RouteSchema],
+  transports: [TransportSchema]
            
 });
+
+TransportSchema = new Schema({
+  _id: {
+    type: Schema.Types.ObjectId
+  },  
+  number: String,
+  owner: String,
+  floor: String,
+  color: String,
+  seats: [new Schema({floor: String, number: Number})]
+});
+
 
 PlaceSchema = new Schema({
   _id: {

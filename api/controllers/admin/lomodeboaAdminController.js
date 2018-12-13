@@ -258,3 +258,33 @@ function addCity(lugar){
 
   return newCityPlace
 }
+
+//agregar nueva unidad de transporte
+exports.newTransportUnity = function(req, res) {
+  console.log('Intentando registrar nueva unidad de transporte');
+  const data = req.body;
+  const companyId =  data.companyId;
+  const transports = data.transports;
+  CompanyModel.update({ _id: companyId }, { $push: { 'transports': transports } }, (err, msg) => {
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send({message:"OK"})
+  });  
+
+}
+
+exports.deleteTransportUnity= function(req, res) {
+  console.log("Intentando eliminar unidad de transporte")
+  const data = req.body;
+  const companyId =  data.companyId;
+  const transport = data.transport;
+  CompanyModel.findOneAndUpdate(
+    {_id:companyId}, 
+    { $pull: { 'transports' : transport}}, (err, company) => {
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send({message:"OK"})
+  });
+}
