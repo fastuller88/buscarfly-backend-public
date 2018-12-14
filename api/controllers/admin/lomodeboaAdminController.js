@@ -292,3 +292,19 @@ exports.deleteTransportUnity= function(req, res) {
       res.status(200).send({message:"OK"})
   });
 }
+
+
+//agregar nuevo template
+exports.newTemplate = function(req, res) {
+  console.log('Intentando registrar nueva unidad de transporte');
+  const data = req.body;
+  const companyId =  data.companyId;
+  const templates = data.templates;
+  CompanyModel.update({ _id: companyId }, { $push: { 'templates': templates } }, (err, msg) => {
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send({message:"OK"})
+  });  
+
+}

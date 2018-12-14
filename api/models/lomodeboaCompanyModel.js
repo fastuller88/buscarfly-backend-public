@@ -14,6 +14,8 @@ var CompanySchema = {}
 
 var TransportSchema = {}
 
+var TemaplateSchema = {}
+
 CompanySchema = new Schema({
   cooperativa: {
     type: String,
@@ -43,8 +45,22 @@ CompanySchema = new Schema({
     default: Date.now
   },  
   routes: [RouteSchema],
-  transports: [TransportSchema]
+  transports: [TransportSchema],
+  templates: [TemaplateSchema]
            
+});
+
+TemaplateSchema = new Schema({
+  _id: Schema.Types.ObjectId,
+  name: String,
+  active: Boolean, 
+  tours:[{
+    _id: String,
+    departure: String,
+    overbooking: Boolean,
+    lead: String,    
+    route: RouteSchema
+  }]
 });
 
 TransportSchema = new Schema({
@@ -125,6 +141,8 @@ RouteSchema = new Schema({
   },  
   tracks: [ScheduleSchema]
 });
+
+
 
 
 ScheduleSchema = new Schema({
