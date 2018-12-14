@@ -28,7 +28,7 @@ function upsertRoutes(companyId, routes) {
  
   for(let i=0; i < routes.length; i++){
 	 //CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
-	 CompanyModel.update({ _id: companyId }, { $push: { 'unidades': routes[i] } }, (err, msg) => {
+	 CompanyModel.update({ _id: companyId }, { $push: { 'routes': routes[i] } }, (err, msg) => {
 		if(err) {
 				console.log(err);
 			}
@@ -92,7 +92,7 @@ exports.deleteRoute= function(req, res) {
 
   CompanyModel.findOneAndUpdate(
     {_id:idCompany}, 
-    { $pull: { unidades : {trayecto: trayecto}}}, function(err, company){
+    { $pull: { routes : {trayecto: trayecto}}}, function(err, company){
     if(err)
       res.status(500).send({message:err})
     else
@@ -129,7 +129,6 @@ exports.upload = function(req, res) {
 
 
 function updateLogoCompany(idCompany, nameFile){
-
   const data = req.body;
   const companyId =  data.id
   let query = { _id:  idCompany};
@@ -141,11 +140,11 @@ function updateLogoCompany(idCompany, nameFile){
     function(err, user) {    
       console.log("Logo company updated")
   });  
-
 }
 
 
 //ESTE CODIGO DE AÑADIR LUGARES DE ESTA FORMA YA NO SE USA, SE DEJA POR POSIBLES EJEMPLOS
+/*
 function tryToAddPlacesCompany(companyId, routes){
       CompanyPlacesModel.findOne( {"id_company": companyId}, 
         function (err, companyPlaces) {
@@ -258,6 +257,11 @@ function addCity(lugar){
 
   return newCityPlace
 }
+
+
+
+
+*/
 
 //agregar nueva unidad de transporte
 exports.newTransportUnity = function(req, res) {

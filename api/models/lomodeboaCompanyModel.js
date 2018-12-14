@@ -42,7 +42,7 @@ CompanySchema = new Schema({
     type: Date,
     default: Date.now
   },  
-  unidades: [RouteSchema],
+  routes: [RouteSchema],
   transports: [TransportSchema]
            
 });
@@ -107,14 +107,14 @@ RouteSchema = new Schema({
   trayecto: {
     type: String,
   },
+  name: {
+    type: String,
+  },
   trayecto_corto: {
     type: String,
   },
   trayecto_extendido: {
     type: String,
-  },  
-  hora_salida: {
-    type: String
   },
   isreserva: {
     type: Boolean
@@ -123,7 +123,7 @@ RouteSchema = new Schema({
     type: Date,
     default: Date.now
   },  
-  horarios: [ScheduleSchema]
+  tracks: [ScheduleSchema]
 });
 
 
@@ -143,15 +143,6 @@ ScheduleSchema = new Schema({
     type: String,
   },  
   hora_salida: {
-    type: String,
-  },
-  precio: {
-    type: Number,
-  },
-  dias: {
-    type: String,
-  }, 
-  tipo: {
     type: String,
   },
   duracion: {
