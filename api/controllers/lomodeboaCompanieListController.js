@@ -19,13 +19,13 @@ exports.list_all_companies = function(req, res) {
 exports.list_companies_for_trayecto2 = function(req, res) {
   var resultado_horarios =[];
   console.log('Intentando recuperar empresas por trayecto')
-  
+
    Companie.find({
    	"$and":[
-   		{'trayecto.ciudad_origen':"Cuenca"}, 
+   		{'trayecto.ciudad_origen':"Cuenca"},
    		{'trayecto.ciudad_destino':"Loja"}
    	]
-   }, 
+   },
    function(err, companie){
     if(err)
       res.send(err)
@@ -47,7 +47,7 @@ exports.list_companies_for_trayecto2 = function(req, res) {
             }
         });
     });    */
-  	
+
   	for(var i=0; i< data.length; i++){
   		  		var num = objLength(data[i].trayecto[0])
   		console.log(num);
@@ -61,21 +61,21 @@ exports.list_companies_for_trayecto2 = function(req, res) {
 
 
     res.json(companie)
-   });  
+   });
 };
 
 
 
 exports.list_companies_for_trayecto = function(req, res) {
-  
+
   var peticion_lorigen = req.params.lugar_salida
-  var peticion_ldestino = req.params.lugar_destino	
+  var peticion_ldestino = req.params.lugar_destino
 
   var resultado_horarios =[];
   console.log('Intentando recuperar empresas por trayecto')
 
-	Companie.find({ 
-		$and: [ {"trayecto.ciudad_origen":peticion_lorigen}, 
+	Companie.find({
+		$and: [ {"trayecto.ciudad_origen":peticion_lorigen},
 				{"trayecto.ciudad_destino":peticion_ldestino}]}).lean().exec(function(err, data){
 
 		if(err)
@@ -89,13 +89,13 @@ exports.list_companies_for_trayecto = function(req, res) {
 	  		for(var j=0; j< data[i].trayecto.length; j++){
 	  			for(var k=0; k< data[i].trayecto[j].horario.length; k++){
 	  					if(data[i].trayecto[j].ciudad_origen===peticion_lorigen && data[i].trayecto[j].ciudad_destino===peticion_ldestino){
-	  						
+
 	  						var duracion = moment(data[i].trayecto[j].duracion, 'HH:mm').format('HH:mm');
 	  						var duracion_horas = moment.duration(duracion)
 							  var time_salida = moment(data[i].trayecto[j].horario[k].hora_salida, 'HH:mm').format('HH:mm');
-							  var time_llegada = moment(time_salida, 'HH:mm').add(duracion_horas).format('HH:mm');		
-			
-			  				var new_horario = 
+							  var time_llegada = moment(time_salida, 'HH:mm').add(duracion_horas).format('HH:mm');
+
+			  				var new_horario =
 			  				{
 			  					"id"		  : data[i]._id,
 			  					"cooperativa" : data[i].cooperativa,
@@ -103,7 +103,7 @@ exports.list_companies_for_trayecto = function(req, res) {
                   "ciudad_origen" : data[i].trayecto[j].ciudad_origen,
 			  					"pais_origen" : data[i].trayecto[j].pais_origen,
 			  					"lugar_origen" : data[i].trayecto[j].lugar_origen,
-			  					"ciudad_destino" : data[i].trayecto[j].ciudad_destino,	  					
+			  					"ciudad_destino" : data[i].trayecto[j].ciudad_destino,
 			  					"lugar_destino" : data[i].trayecto[j].lugar_destino,
                   "pais_destino" : data[i].trayecto[j].pais_destino,
 			  					"tipo" 		  : data[i].tipo,
@@ -116,7 +116,7 @@ exports.list_companies_for_trayecto = function(req, res) {
                   "id_horario" :   data[i].trayecto[j].horario[k]._id,
                   "cambios" : "Directo"
 			  				}
-			  				resultado.push(new_horario)	  						
+			  				resultado.push(new_horario)
 	  					}
 	  			}
 	  		}
@@ -125,7 +125,7 @@ exports.list_companies_for_trayecto = function(req, res) {
 	  	var resultado_ordenado = sortByKey(resultado, 'hora_salida')
 	  	res.send(resultado_ordenado)
 
-	});    
+	});
 };
 
 
@@ -160,20 +160,20 @@ function rutaMasCorta(origen, destino){
   var lugares = []
   var trayectos = []
   var tiempo, edge
-  var horas 
+  var horas
   Place.find({}, function(err, place) {
     if(err)
       console.log("Error al recuperar lugares")
     place.forEach(function(p) {
-      lugares.push(p.lugar);     
-    });    
+      lugares.push(p.lugar);
+    });
     Companie.find({}).lean().exec(function(err, companie){
       if(err)
         console.log("Error al recuperar compnias")
 
       companie.forEach(function(c) {
         c.trayecto.forEach(function(t) {
-          
+
           if(horas) horas = moment.duration(t.duracion).asHours()
             else horas = 20.0
 
@@ -182,10 +182,10 @@ function rutaMasCorta(origen, destino){
           console.log(tiempo)
 
           edge = [t.ciudad_origen, t.ciudad_destino, {weight:tiempo}]
-          trayectos.push(edge);            
-          
-        });    
-      });    
+          trayectos.push(edge);
+
+        });
+      });
 
       var G = new jsnx.Graph();
       G.addNodesFrom(lugares);

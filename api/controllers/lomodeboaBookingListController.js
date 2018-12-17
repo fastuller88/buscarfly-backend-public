@@ -24,8 +24,8 @@ exports.create_booking = function(req, res) {
     pais_origen: req.body.pais_origen,
     ciudad_destino: req.body.ciudad_destino,
     direccion_destino: req.body.direccion_destino,
-    pais_destino: req.body.pais_destino,    
-    via: req.body.via,    
+    pais_destino: req.body.pais_destino,
+    via: req.body.via,
     precio: req.body.precio,
     duracion: req.body.duracion,
     logo: req.body.logo,
@@ -36,10 +36,10 @@ exports.create_booking = function(req, res) {
 
   });
   new_booking.save((err, booking) => {
-    if (err) 
+    if (err)
       res.status(500).send({message: 'Error al ingresar Booking: ${err}'})
     res.status(200).send({message: 'OK', id_booking: booking._id})
-  }); 
+  });
 
 };
 
@@ -48,17 +48,17 @@ exports.find_booking = function(req, res) {
   console.log("Intentando encontrar booking")
 
   Booking.findOne( {"_id": req.params.id_booking}, function (err, booking) {
-    if (err) 
+    if (err)
       res.status(500).send({message: 'Error: ${err}'})
     else{
         console.log("Intentando quitar reservar de asiento")
         const id_horario = booking.id_horario
-        const fecha_salida = booking.fecha_salida  
-        const tramo_reser =  {tramo: booking.tramo} 
-        var numero_asiento = 0   
+        const fecha_salida = booking.fecha_salida
+        const tramo_reser =  {tramo: booking.tramo}
+        var numero_asiento = 0
 
-        //******************************************** hacer un loop para cada asiento ir borrando 
-        console.log(booking._id) 
+        //******************************************** hacer un loop para cada asiento ir borrando
+        console.log(booking._id)
 
         Booking.findOne({
           "_id" : req.params.id_booking},
@@ -74,28 +74,28 @@ exports.find_booking = function(req, res) {
                   VirtualTransport.findOneAndUpdate({
                     "$and":[
                       {"id_horario" : id_horario},
-                      {"fecha_salida": fecha_salida}, 
-                      {"asientos.numero_asiento" : numero_asiento}, 
-                    ]}, 
-                    {$pull : {"asientos.$.tramo_reservado": tramo_reser}}, 
+                      {"fecha_salida": fecha_salida},
+                      {"asientos.numero_asiento" : numero_asiento},
+                    ]},
+                    {$pull : {"asientos.$.tramo_reservado": tramo_reser}},
                     function(err, vt) {
                       if (err) {
                         console.log('Error al intentar quitar asiento: ${err}');
-                        
+
                       }else{
                          console.log("Asiento quitado correctamente")
                       }
-                    });   
-                }       
+                    });
+                }
           }
 
-        }); 
+        });
         if(booking.tiempo_fin > moment().unix())
-          res.status(200).send({message: 'OK', booking: booking})   
-        else     
+          res.status(200).send({message: 'OK', booking: booking})
+        else
           res.status(200).send({message: 'FAIL'})
     }
-    
+
 
   });
 
@@ -105,14 +105,14 @@ exports.find_booking = function(req, res) {
 
 //   console.log("Intentando verificar booking")
 //   Booking.findOne( {"_id": req.params.id_booking}, function (err, booking) {
-//     if (err) 
+//     if (err)
 //       res.status(500).send({message: 'Error: ${err}'})
 //     else
 //       if(booking.is_active)
 //         res.status(200).send({message: 'OK', booking: booking})
 //       else
 //         res.status(200).send({message: 'FAIL'})
-    
+
 
 //   });
 

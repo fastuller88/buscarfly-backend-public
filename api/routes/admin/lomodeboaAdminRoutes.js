@@ -7,26 +7,30 @@ module.exports = function(app) {
     .post(lomodeboaAdminController.newRoute)
 
   app.route('/lomodeboa/routes/delete')
-    .post(lomodeboaAdminController.deleteRoute)    
+    .post(lomodeboaAdminController.deleteRoute)
 
   app.route('/lomodeboa/admin/company/:id')
-    .get(lomodeboaAdminController.findCompany)    
+    .get(lomodeboaAdminController.findCompany)
 
   app.route('/lomodeboa/admin/company')
-    .post(lomodeboaAdminController.updateInfoCompany)    
+    .post(lomodeboaAdminController.updateInfoCompany)
 
   app.route('/lomodeboa/upload')
-    .post(lomodeboaAdminController.upload);           
+    .post(lomodeboaAdminController.upload);
 
   //agregar un nueva unidad de tranporte a la compania
   app.route('/lomodeboa/admin/transport/new')
-    .post(lomodeboaAdminController.newTransportUnity);    
+    .post(lomodeboaAdminController.newTransportUnity);
 
   //eliminar una unidad de transporte
   app.route('/lomodeboa/admin/transport/delete')
-    .post(lomodeboaAdminController.deleteTransportUnity);         
+    .post(lomodeboaAdminController.deleteTransportUnity);
 
   //agregar un nueva unidad de tranporte a la compania
   app.route('/lomodeboa/admin/template/new')
-    .post(lomodeboaAdminController.newTemplate);        
+    .post(lomodeboaAdminController.newTemplate);
+
+  //agregar un nuevo precio
+  app.route('/lomodeboa/admin/price/new')
+    .post(lomodeboaAdminController.newPrice)
 };

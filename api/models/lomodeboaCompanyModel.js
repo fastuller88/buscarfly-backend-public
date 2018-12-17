@@ -22,13 +22,13 @@ CompanySchema = new Schema({
   },
   tipo: {
     type: String,
-  }, 
+  },
   direccion: {
     type: String,
   },
   email: {
     type: String,
-  },  
+  },
   telefono: {
     type: String,
   },
@@ -39,26 +39,26 @@ CompanySchema = new Schema({
   verificado: {
     type: Boolean,
     default: false
-  },    
+  },
   fecha_creacion: {
     type: Date,
     default: Date.now
-  },  
+  },
   routes: [RouteSchema],
   transports: [TransportSchema],
   templates: [TemaplateSchema]
-           
+
 });
 
 TemaplateSchema = new Schema({
   _id: Schema.Types.ObjectId,
   name: String,
-  active: Boolean, 
+  active: Boolean,
   tours:[{
     _id: String,
     departure: String,
     overbooking: Boolean,
-    lead: String,    
+    lead: String,
     route: RouteSchema
   }]
 });
@@ -66,7 +66,7 @@ TemaplateSchema = new Schema({
 TransportSchema = new Schema({
   _id: {
     type: Schema.Types.ObjectId
-  },  
+  },
   number: String,
   owner: String,
   floor: String,
@@ -84,13 +84,13 @@ PlaceSchema = new Schema({
   },
   city: {
     type: String,
-  },  
+  },
   country: {
     type: String,
   },
   countryCode: {
     type: String,
-  },  
+  },
   county: {
     type: String,
   },
@@ -100,20 +100,20 @@ PlaceSchema = new Schema({
     },
     lng:{
       type: String
-    }    
+    }
   },
   name: {
     type: String,
-  },     
+  },
   suburb: {
     type: String,
-  },    
+  },
   type: {
     type: String,
-  },     
+  },
   value: {
     type: String,
-  },   
+  },
 });
 
 RouteSchema = new Schema({
@@ -138,7 +138,7 @@ RouteSchema = new Schema({
   fecha_creacion: {
     type: Date,
     default: Date.now
-  },  
+  },
   tracks: [ScheduleSchema]
 });
 
@@ -156,10 +156,10 @@ ScheduleSchema = new Schema({
   },
   tramo_corto: {
     type: String,
-  },  
+  },
   tramo_extendido: {
     type: String,
-  },  
+  },
   hora_salida: {
     type: String,
   },
@@ -168,7 +168,7 @@ ScheduleSchema = new Schema({
   },
   isreservable: {
     type: Boolean
-  }         
+  }
 });
 
 module.exports = mongoose.model('Companies_', CompanySchema);
