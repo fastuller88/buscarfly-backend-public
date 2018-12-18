@@ -318,18 +318,35 @@ exports.newPrice = function(req, res) {
   let idRoute = mongoose.Types.ObjectId(route._id);
   console.log('++++++'+idRoute)
 
+  let filtro =     {
+      "$and":[
+        {"_id": companyId},
+       {'routes._id' : idRoute}
+      ]
+    };
+
+  let idPrice = new mongoose.Types.ObjectId;
+
+
+  let tracks = _.map(route.tracks, (track)=>{
+      let tr = _.map(track.prices, (price, index)=>{
+        if(index == track.prices.length - 1)
+          price._id = idPrice;
+        return price
+      });
+      return tr
+  });
+
+  console.log(tracks)
+
+
+
   //console.log(route)
   console.log("Intentando ingresar nuevos precios para company "+companyId+" en ruta " + route._id)
 
   let query = {_id: companyId, }
   CompanyModel.updateOne(
-    {
-      "$and":[
-        {"_id": companyId},
-       {'routes._id' : idRoute}
-      ]
-    },
-
+    filtro,
     {$set:{"routes.$.tracks":route.tracks}},
     function(err, company){
     if(err){
