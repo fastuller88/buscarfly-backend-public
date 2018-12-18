@@ -342,3 +342,29 @@ exports.newPrice = function(req, res) {
     }
   })
 }
+
+
+//retornar una ruta
+exports.findRoute = function(req, res) {
+  let companyId = req.params.id;
+  let routeName = req.params.route;
+  console.log("Intentando encontrar ruta " + routeName)
+  CompanyModel.findOne(
+    {
+      "$and":[
+        {"_id": companyId},
+       {'routes.name' : routeName}
+      ]
+    },
+    function(err, company){
+    if(err){
+      console.log(err)
+      res.status(500).send({message:err})
+    }
+    else{
+      let result = _.filter(company.routes, (route)=>{return route.name == routeName})
+      console.log(result)
+      res.status(200).send({message:"OK", data:result})
+    }
+  })
+}

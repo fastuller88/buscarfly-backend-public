@@ -33,4 +33,8 @@ module.exports = function(app) {
   //agregar un nuevo precio
   app.route('/lomodeboa/admin/price/new')
     .post(lomodeboaAdminController.newPrice)
+
+  //recuperar una ruta
+  app.route('/lomodeboa/admin/find/route/:id/:route')
+    .get(lomodeboaAdminController.findRoute)    
 };
