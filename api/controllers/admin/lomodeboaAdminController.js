@@ -385,3 +385,81 @@ exports.findRoute = function(req, res) {
     }
   })
 }
+
+
+//agregar nuevo timetable
+exports.newTimeTable = function(req, res) {
+  console.log('Intentando registrar nuevo timetable');
+  const data = req.body;
+  const companyId =  data.companyId;
+  const timetable = data.data;
+  timetable._id = new mongoose.Types.ObjectId;
+  CompanyModel.update({ _id: companyId }, { $push: { 'timetables': timetable } }, (err, msg) => {
+    if(err)
+      res.status(500).send({message:err})
+    else
+      res.status(200).send({message:"OK", data: timetable})
+  });
+}
+
+//retornar una timetable
+exports.findTimeTable = function(req, res) {
+  //console.log(req.params)
+  let companyId = req.params.id;
+  let timeTableId = mongoose.Types.ObjectId(req.params.idTimeTable);
+  console.log("Intentando encontrar timetable " + timeTableId + " de la empresa "+ companyId);
+  CompanyModel.findOne(
+    {
+      "$and":[
+        {"_id": companyId},
+       {'timetables._id' : timeTableId}
+      ]
+    },
+    function(err, company){
+    if(err){
+      console.log(err)
+      res.status(500).send({message:err})
+    }
+    else{
+      //console.log(company)
+      if(company.length == 0)
+         res.status(500).send({message:"No se ecnuentra resultados"})
+      else{
+        let result = _.filter(company.timetables, (timetable)=>{return timetable._id == req.params.idTimeTable})
+        console.log(result)
+        res.status(200).send({message:"OK", data:result})
+      }
+    }
+  })
+}
+
+
+//agregar tours in timetable
+exports.updateToursInTimeTable = function(req, res) {
+  console.log('Intentando registrar tours in timetables');
+  const data = req.body;
+  const companyId =  data.companyId;
+  let timetableId = mongoose.Types.ObjectId(data.timetableId);
+  //console.log(data.data[0])
+  const tours = data.data;
+
+  CompanyModel.findOneAndUpdate(
+    {
+      "$and":[
+        {"_id": companyId},
+       {'timetables._id' : timetableId}
+      ]
+    },
+    //{$set:{"routes.$.tracks":route.tracks}}
+    {$addToSet: { 'timetables.$.tours': tours } }, (err, company) => {
+    if(err)
+      res.status(500).send({message:company})
+    else{
+      //console.log(company)
+      let result = _.filter(company.timetables, (timetable)=>{return timetable._id == data.timetableId});
+      //console.log(result.tours)
+      res.status(200).send({message:"OK", data: result[0].tours})
+    }
+  });
+
+}
