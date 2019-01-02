@@ -1,147 +1,133 @@
-'use strict';
-var uuid = require('uuid');
-var mongoose = require('mongoose');
-var _ = require('underscore');
-let pathImageLogo = ""
+"use strict";
+var uuid = require("uuid");
+var mongoose = require("mongoose");
+var _ = require("underscore");
+let pathImageLogo = "";
 //const pathImageLogo = 'D:/ProjectsWeb/ext/bus/ProjectsWebextbus/static/img/upload/'
 //const pathImageLogo = '/Users/terra/lomodeboa/frontend/upload'
 
-if (process.env.NODE_ENV === 'production') {
-  pathImageLogo = "/usr/local/nginx/html/buscarfly.com/img/upload/"
+if (process.env.NODE_ENV === "production") {
+  pathImageLogo = "/usr/local/nginx/html/buscarfly.com/img/upload/";
 } else {
   //pathImageLogo = "D:/ProjectsWeb/ext/bus/ProjectsWebextbus/upload/"
-  pathImageLogo = '/Users/terra/lomodeboa/frontend/upload/'
+  pathImageLogo = "/Users/terra/lomodeboa/frontend/upload/";
 }
 
-
-
-let CompanyModel = mongoose.model('Companies_');
-let CompanyPlacesModel = mongoose.model('Company_Places');
-let PlacesModel = mongoose.model('Places_');
+let CompanyModel = mongoose.model("Companies_");
+let CompanyPlacesModel = mongoose.model("Company_Places");
+let PlacesModel = mongoose.model("Places_");
 
 function upsertRoutes(companyId, routes) {
-	routes = _.map(routes, (item) => {
-		item._id = new mongoose.Types.ObjectId;
-		return item;
+  routes = _.map(routes, item => {
+    item._id = new mongoose.Types.ObjectId();
+    return item;
+  });
 
-	});
-
-  for(let i=0; i < routes.length; i++){
-	 //CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
-	 CompanyModel.update({ _id: companyId }, { $push: { 'routes': routes[i] } }, (err, msg) => {
-		if(err) {
-				console.log(err);
-			}
-			console.log('Updated!! ' + msg);
-	});
-}
-
+  for (let i = 0; i < routes.length; i++) {
+    //CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
+    CompanyModel.update(
+      { _id: companyId },
+      { $push: { routes: routes[i] } },
+      (err, msg) => {
+        if (err) {
+          console.log(err);
+        }
+        console.log("Updated!! " + msg);
+      }
+    );
+  }
 }
 
 exports.newRoute = function(req, res) {
-
-	console.log('Intentando registrar nueva ruta');
-	const data = req.body;
+  console.log("Intentando registrar nueva ruta");
+  const data = req.body;
   //console.log(data);
   //console.log(data.horarios);
 
-  	if(!_.has(data, 'userId') || !_.has(data, 'data')) {
-  		// Throw an error
-  	} else {
-  		const userId = data.userId;
-  		const companyId = data.companyId
-  		let unidades = data.data;
+  if (!_.has(data, "userId") || !_.has(data, "data")) {
+    // Throw an error
+  } else {
+    const userId = data.userId;
+    const companyId = data.companyId;
+    let unidades = data.data;
 
-  		CompanyModel.findOne({_id: companyId}, (err, company) => {
-  			if(err) {
-  				console.log(err);
-  			}
-  			if(company) {
-    		  upsertRoutes(companyId, unidades);
-          //tryToAddPlacesCompany(companyId, unidades); en la nueva version la rutas se agregan antes y no al guardar
-        }else console.log("Company no encontrada id " + companyId)
+    CompanyModel.findOne({ _id: companyId }, (err, company) => {
+      if (err) {
+        console.log(err);
+      }
+      if (company) {
+        upsertRoutes(companyId, unidades);
+        //tryToAddPlacesCompany(companyId, unidades); en la nueva version la rutas se agregan antes y no al guardar
+      } else console.log("Company no encontrada id " + companyId);
+    });
 
-    	});
-
-  		res.status(200).send({message: "Ruta registrada correctamente"});
-  	}
-
+    res.status(200).send({ message: "Ruta registrada correctamente" });
+  }
 };
 
 exports.findCompany = function(req, res) {
-  const companyId = req.params.id
-  CompanyModel.findOne({_id: companyId}, (err, company) => {
-    if (err)
-      res.status(500).send({message: 'Error: ${err}'})
-    else{
-      res.status(200).send({message: 'OK', company: company})
+  const companyId = req.params.id;
+  CompanyModel.findOne({ _id: companyId }, (err, company) => {
+    if (err) res.status(500).send({ message: "Error: ${err}" });
+    else {
+      res.status(200).send({ message: "OK", company: company });
     }
-  });
-}
-
-
-exports.deleteRoute= function(req, res) {
-
-  console.log("Intentando eliminar ruta")
-
-  let idCompany = req.body.companyId
-  let trayecto = req.body.trayecto
-
-    // console.log(idCompany)
-    // console.log(trayecto)
-
-  CompanyModel.findOneAndUpdate(
-    {_id:idCompany},
-    { $pull: { routes : {trayecto: trayecto}}}, function(err, company){
-    if(err)
-      res.status(500).send({message:err})
-    else
-      res.status(200).send({message:"OK"})
-  })
-}
-
-
-exports.updateInfoCompany = function(req, res) {
-  const data = req.body.data;
-  const companyId =  req.body.id
-  let query = { _id:  companyId};
-  CompanyModel.findOneAndUpdate(
-    query,
-    data,
-    function(err, company) {
-      res.status(200).send({message: 'OK', company: company})
-  });
-}
-
-exports.upload = function(req, res) {
-  const companyId = req.body.companyId
-  let nombreAleatorio = uuid.v4() + ".jpg";
-  if (!req.files)
-    return res.status(400).send({message: "No se ha subido el archivo"});
-  let sampleFile = req.files.foo;
-  sampleFile.mv(pathImageLogo+nombreAleatorio, function(err) {
-  if (err)
-    return res.status(500).send(err);
-    //updateLogoCompany(companyId, nombreAleatorio)
-    res.status(200).send({message: "Archivo subido", nameFile: nombreAleatorio})
   });
 };
 
+exports.deleteRoute = function(req, res) {
+  console.log("Intentando eliminar ruta");
 
-function updateLogoCompany(idCompany, nameFile){
-  const data = req.body;
-  const companyId =  data.id
-  let query = { _id:  idCompany};
-  let update = {logo: nameFile};
+  let idCompany = req.body.companyId;
+  let trayecto = req.body.trayecto;
+
+  // console.log(idCompany)
+  // console.log(trayecto)
 
   CompanyModel.findOneAndUpdate(
-    query,
-    update,
-    function(err, user) {
-      console.log("Logo company updated")
+    { _id: idCompany },
+    { $pull: { routes: { trayecto: trayecto } } },
+    function(err, company) {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
+
+exports.updateInfoCompany = function(req, res) {
+  const data = req.body.data;
+  const companyId = req.body.id;
+  let query = { _id: companyId };
+  CompanyModel.findOneAndUpdate(query, data, function(err, company) {
+    res.status(200).send({ message: "OK", company: company });
+  });
+};
+
+exports.upload = function(req, res) {
+  const companyId = req.body.companyId;
+  let nombreAleatorio = uuid.v4() + ".jpg";
+  if (!req.files)
+    return res.status(400).send({ message: "No se ha subido el archivo" });
+  let sampleFile = req.files.foo;
+  sampleFile.mv(pathImageLogo + nombreAleatorio, function(err) {
+    if (err) return res.status(500).send(err);
+    //updateLogoCompany(companyId, nombreAleatorio)
+    res
+      .status(200)
+      .send({ message: "Archivo subido", nameFile: nombreAleatorio });
+  });
+};
+
+function updateLogoCompany(idCompany, nameFile) {
+  const data = req.body;
+  const companyId = data.id;
+  let query = { _id: idCompany };
+  let update = { logo: nameFile };
+
+  CompanyModel.findOneAndUpdate(query, update, function(err, user) {
+    console.log("Logo company updated");
   });
 }
-
 
 //ESTE CODIGO DE AÑADIR LUGARES DE ESTA FORMA YA NO SE USA, SE DEJA POR POSIBLES EJEMPLOS
 /*
@@ -265,201 +251,200 @@ function addCity(lugar){
 
 //agregar nueva unidad de transporte
 exports.newTransportUnity = function(req, res) {
-  console.log('Intentando registrar nueva unidad de transporte');
+  console.log("Intentando registrar nueva unidad de transporte");
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   const transports = data.transports;
-  CompanyModel.update({ _id: companyId }, { $push: { 'transports': transports } }, (err, msg) => {
-    if(err)
-      res.status(500).send({message:err})
-    else
-      res.status(200).send({message:"OK"})
-  });
+  CompanyModel.update(
+    { _id: companyId },
+    { $push: { transports: transports } },
+    (err, msg) => {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
 
-}
-
-exports.deleteTransportUnity= function(req, res) {
-  console.log("Intentando eliminar unidad de transporte")
+exports.deleteTransportUnity = function(req, res) {
+  console.log("Intentando eliminar unidad de transporte");
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   const transport = data.transport;
   CompanyModel.findOneAndUpdate(
-    {_id:companyId},
-    { $pull: { 'transports' : transport}}, (err, company) => {
-    if(err)
-      res.status(500).send({message:err})
-    else
-      res.status(200).send({message:"OK"})
-  });
-}
-
+    { _id: companyId },
+    { $pull: { transports: transport } },
+    (err, company) => {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
 
 //agregar nuevo template
 exports.newTemplate = function(req, res) {
-  console.log('Intentando registrar nueva unidad de transporte');
+  console.log("Intentando registrar nueva unidad de transporte");
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   const templates = data.templates;
-  CompanyModel.update({ _id: companyId }, { $push: { 'templates': templates } }, (err, msg) => {
-    if(err)
-      res.status(500).send({message:err})
-    else
-      res.status(200).send({message:"OK"})
-  });
-
-}
-
+  CompanyModel.update(
+    { _id: companyId },
+    { $push: { templates: templates } },
+    (err, msg) => {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
 
 //agregar nuevo grupo de precios
 exports.newPrice = function(req, res) {
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   const route = data.route;
   let idRoute = mongoose.Types.ObjectId(route._id);
-  console.log('++++++'+idRoute)
+  console.log("++++++" + idRoute);
 
-  let filtro =     {
-      "$and":[
-        {"_id": companyId},
-       {'routes._id' : idRoute}
-      ]
-    };
+  let filtro = {
+    $and: [{ _id: companyId }, { "routes._id": idRoute }]
+  };
 
-  let idPrice = new mongoose.Types.ObjectId;
+  let idPrice = new mongoose.Types.ObjectId();
 
-
-  let tracks = _.map(route.tracks, (track)=>{
-      let tr = _.map(track.prices, (price, index)=>{
-        if(index == track.prices.length - 1)
-          price._id = idPrice;
-        return price
-      });
-      return tr
+  let tracks = _.map(route.tracks, track => {
+    let tr = _.map(track.prices, (price, index) => {
+      if (index == track.prices.length - 1) price._id = idPrice;
+      return price;
+    });
+    return tr;
   });
 
-  console.log(tracks)
-
-
+  console.log(tracks);
 
   //console.log(route)
-  console.log("Intentando ingresar nuevos precios para company "+companyId+" en ruta " + route._id)
+  console.log(
+    "Intentando ingresar nuevos precios para company " +
+      companyId +
+      " en ruta " +
+      route._id
+  );
 
-  let query = {_id: companyId, }
+  let query = { _id: companyId };
   CompanyModel.updateOne(
     filtro,
-    {$set:{"routes.$.tracks":route.tracks}},
-    function(err, company){
-    if(err){
-      console.log(err)
-      res.status(500).send({message:err})
+    { $set: { "routes.$.tracks": route.tracks } },
+    function(err, company) {
+      if (err) {
+        console.log(err);
+        res.status(500).send({ message: err });
+      } else {
+        console.log(company);
+        res.status(200).send({ message: "OK" });
+      }
     }
-    else{
-      console.log(company)
-      res.status(200).send({message:"OK"})
-    }
-  })
-}
-
+  );
+};
 
 //retornar una ruta
 exports.findRoute = function(req, res) {
   let companyId = req.params.id;
   let routeName = req.params.route;
-  console.log("Intentando encontrar ruta " + routeName)
+  console.log("Intentando encontrar ruta " + routeName);
   CompanyModel.findOne(
     {
-      "$and":[
-        {"_id": companyId},
-       {'routes.name' : routeName}
-      ]
+      $and: [{ _id: companyId }, { "routes.name": routeName }]
     },
-    function(err, company){
-    if(err){
-      console.log(err)
-      res.status(500).send({message:err})
+    function(err, company) {
+      if (err) {
+        console.log(err);
+        res.status(500).send({ message: err });
+      } else {
+        let result = _.filter(company.routes, route => {
+          return route.name == routeName;
+        });
+        console.log(result);
+        res.status(200).send({ message: "OK", data: result });
+      }
     }
-    else{
-      let result = _.filter(company.routes, (route)=>{return route.name == routeName})
-      console.log(result)
-      res.status(200).send({message:"OK", data:result})
-    }
-  })
-}
-
+  );
+};
 
 //agregar nuevo timetable
 exports.newTimeTable = function(req, res) {
-  console.log('Intentando registrar nuevo timetable');
+  console.log("Intentando registrar nuevo timetable");
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   const timetable = data.data;
-  timetable._id = new mongoose.Types.ObjectId;
-  CompanyModel.update({ _id: companyId }, { $push: { 'timetables': timetable } }, (err, msg) => {
-    if(err)
-      res.status(500).send({message:err})
-    else
-      res.status(200).send({message:"OK", data: timetable})
-  });
-}
+  timetable._id = new mongoose.Types.ObjectId();
+  CompanyModel.update(
+    { _id: companyId },
+    { $push: { timetables: timetable } },
+    (err, msg) => {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK", data: timetable });
+    }
+  );
+};
 
 //retornar una timetable
 exports.findTimeTable = function(req, res) {
   //console.log(req.params)
   let companyId = req.params.id;
   let timeTableId = mongoose.Types.ObjectId(req.params.idTimeTable);
-  console.log("Intentando encontrar timetable " + timeTableId + " de la empresa "+ companyId);
+  console.log(
+    "Intentando encontrar timetable " +
+      timeTableId +
+      " de la empresa " +
+      companyId
+  );
   CompanyModel.findOne(
     {
-      "$and":[
-        {"_id": companyId},
-       {'timetables._id' : timeTableId}
-      ]
+      $and: [{ _id: companyId }, { "timetables._id": timeTableId }]
     },
-    function(err, company){
-    if(err){
-      console.log(err)
-      res.status(500).send({message:err})
-    }
-    else{
-      //console.log(company)
-      if(company.length == 0)
-         res.status(500).send({message:"No se ecnuentra resultados"})
-      else{
-        let result = _.filter(company.timetables, (timetable)=>{return timetable._id == req.params.idTimeTable})
-        console.log(result)
-        res.status(200).send({message:"OK", data:result})
+    function(err, company) {
+      if (err) {
+        console.log(err);
+        res.status(500).send({ message: err });
+      } else {
+        //console.log(company)
+        if (company.length == 0)
+          res.status(500).send({ message: "No se ecnuentra resultados" });
+        else {
+          let result = _.filter(company.timetables, timetable => {
+            return timetable._id == req.params.idTimeTable;
+          });
+          console.log(result);
+          res.status(200).send({ message: "OK", data: result });
+        }
       }
     }
-  })
-}
-
+  );
+};
 
 //agregar tours in timetable
 exports.updateToursInTimeTable = function(req, res) {
-  console.log('Intentando registrar tours in timetables');
+  console.log("Intentando registrar tours in timetables");
   const data = req.body;
-  const companyId =  data.companyId;
+  const companyId = data.companyId;
   let timetableId = mongoose.Types.ObjectId(data.timetableId);
   //console.log(data.data[0])
   const tours = data.data;
 
   CompanyModel.findOneAndUpdate(
     {
-      "$and":[
-        {"_id": companyId},
-       {'timetables._id' : timetableId}
-      ]
+      $and: [{ _id: companyId }, { "timetables._id": timetableId }]
     },
     //{$set:{"routes.$.tracks":route.tracks}}
-    {$addToSet: { 'timetables.$.tours': tours } }, (err, company) => {
-    if(err)
-      res.status(500).send({message:company})
-    else{
-      //console.log(company)
-      let result = _.filter(company.timetables, (timetable)=>{return timetable._id == data.timetableId});
-      //console.log(result.tours)
-      res.status(200).send({message:"OK", data: result[0].tours})
+    { $push: { "timetables.$.tours": { $each: tours } } },
+    (err, company) => {
+      if (err) res.status(500).send({ message: company });
+      else {
+        //console.log(company)
+        let result = _.filter(company.timetables, timetable => {
+          return timetable._id == data.timetableId;
+        });
+        //console.log(result.tours)
+        res.status(200).send({ message: "OK", data: result[0].tours });
+      }
     }
-  });
-
-}
+  );
+};
