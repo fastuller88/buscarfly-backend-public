@@ -44,9 +44,9 @@ module.exports = function(app) {
 
   //recuperar una timetable
   app.route('/lomodeboa/admin/find/timetable/:id/:idTimeTable')
-    .get(lomodeboaAdminController.findTimeTable)    
+    .get(lomodeboaAdminController.findTimeTable)
 
-  //agregar un nueva unidad de tranporte a la compania
+  //agregar un nuevo timetable
   app.route('/lomodeboa/admin/timetable/update')
-    .post(lomodeboaAdminController.updateToursInTimeTable);    
+    .post(lomodeboaAdminController.updateToursInTimeTable);
 };

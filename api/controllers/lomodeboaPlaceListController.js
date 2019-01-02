@@ -39,7 +39,7 @@ exports.filter_places = function(req, res) {
     lugar : {
       $regex: place + '.*',
       $options: 'i'
-    }, 
+    },
     country: country
   };
 
@@ -55,7 +55,7 @@ exports.filter_places_company = function(req, res) {
   const place = req.params.place;
   const company = req.params.company;
   //console.log("aqui estamos" + place + "com" + company)
-  console.log('Intentando filtrar lugares por '+ place );  
+  console.log('Intentando filtrar lugares por '+ place );
   const query = {
     "places.value" : {
       $regex: place + '.*',
@@ -65,7 +65,7 @@ exports.filter_places_company = function(req, res) {
     }
   ;
   CompanyPlacesModel.find(query, function(err, places) {
-    if(err) 
+    if(err)
       res.send(err);
     console.log(places);
     res.json(places);
@@ -103,9 +103,9 @@ exports.save_new_place = function(req, res){
 
 //Agre el place o si no existe agrega y luego agrega
 function tryToAddPlacesCompany(companyId, palce){
-      return CompanyPlacesModel.findOne( {"id_company": companyId}, 
+      return CompanyPlacesModel.findOne( {"id_company": companyId},
         function (err, companyPlaces) {
-          if (err){ 
+          if (err){
             console.log(err);
             return false;
           }
@@ -122,7 +122,7 @@ function addPlacesCompany(companyId, place){
   //console.log("dasdasdasd" + companyId)
   const companyPlacesModel = new CompanyPlacesModel({id_company: companyId, places: []});
     companyPlacesModel.save((err, companyPlaces)  => {
-      if (err) 
+      if (err)
         console.log(err)
       else
         pushPlaceInCompany(companyId, place)
@@ -130,7 +130,7 @@ function addPlacesCompany(companyId, place){
 }
 
 function pushPlaceInCompany(companyId, place){
-  let filter = [ 
+  let filter = [
       {"places.value" : place.value},
       {"id_company": companyId}
     ]
@@ -139,18 +139,18 @@ function pushPlaceInCompany(companyId, place){
     ,function(err, respuesta) {
       if(!respuesta){
         CompanyPlacesModel.findOneAndUpdate(
-          {"id_company": companyId}, 
-          {$push : {places: place}}, 
+          {"id_company": companyId},
+          {$push : {places: place}},
           function(err, place) {
           if (err) console.log("Error "+err)
           else console.log("Place ingresado a Company_Places")
-        });         
+        });
       }
-    }); 
+    });
 }
 
 function tryToAddPlaceToPlaces(place){
-    let filter = [ 
+    let filter = [
         {"value" : place.value}
       ]
     PlacesModel.findOne(
@@ -158,7 +158,7 @@ function tryToAddPlaceToPlaces(place){
       ,function(err, respuesta) {
         if(!respuesta)
           return savePlaceInPlaces(place)
-      }); 
+      });
 }
 
 function savePlaceInPlaces(place){
@@ -172,7 +172,7 @@ function savePlaceInPlaces(place){
       console.log("Place agregado a Places_")
       return true
     }
-  });  
+  });
 
 }
 

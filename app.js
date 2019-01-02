@@ -16,6 +16,8 @@ Holiday = require('./api/models/lomodeboaHolidayModel');
 require('./api/models/lomodeboaCompanyModel');
 require('./api/models/lomodeboaCompanyPlacesModel');
 require('./api/models/lomodeboaPlacesModel');
+require('./api/models/lomodeboaTimeTableModel');
+
 
 
 bodyParser = require('body-parser');
@@ -45,6 +47,7 @@ var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportList
 var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
 var routesAdmin = require('./api/routes/admin/lomodeboaAdminRoutes');
 var routesSchedule = require('./api/routes/lomodeboaHorarioListRoutes');
+var routesTimeTable = require('./api/routes/lomodeboaTimeTableRoutes');
 
 
 routesUser(app);
@@ -56,6 +59,8 @@ routesVirtualTransport(app);
 routesHoliday(app);
 routesAdmin(app);
 routesSchedule(app);
+routesTimeTable(app);
+
 
 module.exports = app;
 

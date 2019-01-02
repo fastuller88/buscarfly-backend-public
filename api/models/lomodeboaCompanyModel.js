@@ -49,7 +49,7 @@ CompanySchema = new Schema({
   routes: [RouteSchema],
   transports: [TransportSchema],
   templates: [TemaplateSchema],
-  timetables: [TimeTableSchema],
+  //timetables: [TimeTableSchema],
 
 });
 

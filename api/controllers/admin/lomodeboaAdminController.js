@@ -16,6 +16,7 @@ if (process.env.NODE_ENV === "production") {
 let CompanyModel = mongoose.model("Companies_");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
+let TimeTable = mongoose.model("TimeTable");
 
 function upsertRoutes(companyId, routes) {
   routes = _.map(routes, item => {
@@ -375,9 +376,10 @@ exports.newTimeTable = function(req, res) {
   const companyId = data.companyId;
   const timetable = data.data;
   timetable._id = new mongoose.Types.ObjectId();
-  CompanyModel.update(
-    { _id: companyId },
-    { $push: { timetables: timetable } },
+
+  TimeTable.update(
+    { id_company: companyId },
+    { $push: { timetables: timetable } }, { upsert: true } ,
     (err, msg) => {
       if (err) res.status(500).send({ message: err });
       else res.status(200).send({ message: "OK", data: timetable });
@@ -396,9 +398,9 @@ exports.findTimeTable = function(req, res) {
       " de la empresa " +
       companyId
   );
-  CompanyModel.findOne(
+  TimeTable.findOne(
     {
-      $and: [{ _id: companyId }, { "timetables._id": timeTableId }]
+      $and: [{id_company: companyId }, { "timetables._id": timeTableId }]
     },
     function(err, company) {
       if (err) {
@@ -422,16 +424,16 @@ exports.findTimeTable = function(req, res) {
 
 //agregar tours in timetable
 exports.updateToursInTimeTable = function(req, res) {
-  console.log("Intentando registrar tours in timetables");
   const data = req.body;
-  const companyId = data.companyId;
+  const companyId = mongoose.Types.ObjectId(data.companyId);
   let timetableId = mongoose.Types.ObjectId(data.timetableId);
+  console.log("Intentando registrar tours in timetables en company " + companyId + " timetable " + timetableId);
   //console.log(data.data[0])
   const tours = data.data;
 
-  CompanyModel.findOneAndUpdate(
+  TimeTable.findOneAndUpdate(
     {
-      $and: [{ _id: companyId }, { "timetables._id": timetableId }]
+      $and: [{ id_company: companyId }, { "timetables._id": timetableId }]
     },
     //{$set:{"routes.$.tracks":route.tracks}}
     { $push: { "timetables.$.tours": { $each: tours } } },
