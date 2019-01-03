@@ -3,6 +3,20 @@ module.exports = function(app) {
 
   	var lomodeboaTimeTableControllers = require('../controllers/lomodeboaTimeTableController');
 
-    app.route('/lomodeboa/admin/timetable/find/:companyId')
-    	.get(lomodeboaTimeTableControllers.findTimeTable);
+  app.route('/lomodeboa/admin/timetable/find/:companyId')
+    	.get(lomodeboaTimeTableControllers.listTimeTable);
+
+  //agregar un nueva unidad de tranporte a la compania
+  app.route('/lomodeboa/admin/timetable/new')
+    .post(lomodeboaTimeTableControllers.newTimeTable);
+
+  //recuperar una timetable
+  app.route('/lomodeboa/admin/find/timetable/:id/:idTimeTable')
+    .get(lomodeboaTimeTableControllers.findTimeTable)
+
+  //agregar un nuevo timetable
+  app.route('/lomodeboa/admin/timetable/update')
+    .post(lomodeboaTimeTableControllers.updateToursInTimeTable);
+
+
 };
