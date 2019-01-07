@@ -248,7 +248,12 @@ exports.deleteToursInTimeTable = function(req, res) {
     console.log(data.date);
     updateTours2(data).then(function(result) {
       console.log("se ha elimnado dia " + actualDate);
+      if(listDates.indexOf(actualDate) + 1 == listDates.length) {
+         res.status(200).send({ message: "ok" });
+      }      
     });
+
   });
-  res.status(200).send({ message: "ok" });
+
+
 };
