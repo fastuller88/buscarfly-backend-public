@@ -25,4 +25,9 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/find/timetable/:id/:idTimeTable/:date")
     .get(lomodeboaTimeTableControllers.findToursInTimeTable);
+
+  //delete tours in day
+  app
+    .route("/lomodeboa/admin/timetable/delete")
+    .post(lomodeboaTimeTableControllers.deleteToursInTimeTable);
 };
