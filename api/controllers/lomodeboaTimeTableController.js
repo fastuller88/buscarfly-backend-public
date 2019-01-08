@@ -88,7 +88,7 @@ exports.updateToursInTimeTable = function(req, res) {
     tour._id = mongoose.Types.ObjectId();
     return tour;
   });
-  console.log(tours);
+  //console.log(tours);
   if (_.has(data, "date")) {
     console.log("eliminado todas los tours para " + data.date);
     //elimina los tours del dia DATE
@@ -99,8 +99,10 @@ exports.updateToursInTimeTable = function(req, res) {
         },
         { $push: { "timetables.$.tours": { $each: tours } } },
         (err, company) => {
-          if (err) res.status(500).send({ message: company });
-          else res.status(200).send({ message: "OK" });
+          if (err) {
+            res.status(500).send({ message: err });
+            console.log(err);
+          } else res.status(200).send({ message: "OK" });
         }
       );
     });
@@ -111,8 +113,10 @@ exports.updateToursInTimeTable = function(req, res) {
       },
       { $push: { "timetables.$.tours": { $each: tours } } },
       (err, company) => {
-        if (err) res.status(500).send({ message: company });
-        else {
+        if (err) {
+          res.status(500).send({ message: err });
+          console.log(err);
+        } else {
           /*let result = _.filter(company.timetables, timetable => {
             return timetable._id == data.timetableId;
           });*/
@@ -248,12 +252,9 @@ exports.deleteToursInTimeTable = function(req, res) {
     console.log(data.date);
     updateTours2(data).then(function(result) {
       console.log("se ha elimnado dia " + actualDate);
-      if(listDates.indexOf(actualDate) + 1 == listDates.length) {
-         res.status(200).send({ message: "ok" });
-      }      
+      if (listDates.indexOf(actualDate) + 1 == listDates.length) {
+        res.status(200).send({ message: "ok" });
+      }
     });
-
   });
-
-
 };
