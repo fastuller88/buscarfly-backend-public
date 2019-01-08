@@ -16,7 +16,7 @@ if (process.env.NODE_ENV === "production") {
 let CompanyModel = mongoose.model("Companies_");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
-let TimeTable = mongoose.model("TimeTable");
+let TimeTable = mongoose.model("Tours");
 
 function upsertRoutes(companyId, routes) {
   routes = _.map(routes, item => {
@@ -368,4 +368,7 @@ exports.findRoute = function(req, res) {
     }
   );
 };
+
+
+//ingresar un timetable en company
 

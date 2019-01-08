@@ -13,13 +13,13 @@ module.exports = function(app) {
 
   //recuperar una timetable
   app
-    .route("/lomodeboa/admin/find/timetable/:id/:idTimeTable")
-    .get(lomodeboaTimeTableControllers.findTimeTable);
+    .route("/lomodeboa/admin/find/tours/:id/:idTimeTable")
+    .get(lomodeboaTimeTableControllers.findTours);
 
   //agregar un nuevo timetable
   app
     .route("/lomodeboa/admin/timetable/update")
-    .post(lomodeboaTimeTableControllers.updateToursInTimeTable);
+    .post(lomodeboaTimeTableControllers.updateTours);
 
   //recuperar una tours en timetable para un día
   app
@@ -29,5 +29,12 @@ module.exports = function(app) {
   //delete tours in day
   app
     .route("/lomodeboa/admin/timetable/delete")
-    .post(lomodeboaTimeTableControllers.deleteToursInTimeTable);
+    .post(lomodeboaTimeTableControllers.deleteTours);
+
+//******************************************************************//
+  //agregar un nuevo tours
+  app
+    .route("/lomodeboa/admin/tours/new")
+    .post(lomodeboaTimeTableControllers.newTour);
+
 };

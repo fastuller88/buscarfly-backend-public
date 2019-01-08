@@ -29,46 +29,46 @@ exports.reset_password_token = function(req, res) {
   var isUserValid = false;
   var isTokenValid = false;
   var mensaje = "Nada";
-  var token = req.body.token;  
-  var query = { reset_clave_token: token };   
+  var token = req.body.token;
+  var query = { reset_clave_token: token };
   Usuario.find((query), function(err, user) {
     if(err)
-      res.send(err);  
+      res.send(err);
     if(user.length>0){
-      if(services.verificarTokenReset(token)) 
+      if(services.verificarTokenReset(token))
       {
         bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
           .then(function(hashedPassword) {
               var query2 = { _id: user[0]._id };
               var update = {clave: hashedPassword, reset_clave_token: "ninguna"};
               Usuario.findOneAndUpdate(
-                query2, 
+                query2,
                 update,
                 function(err, user) {
                   var cuerpoMail = llenarPlantillaConfirmacionResetPwdMail(user);
-                  mail.enviarMail(cuerpoMail);        
+                  mail.enviarMail(cuerpoMail);
                   res.status(200).send({message:"ok"})
-              });             
+              });
           })
-      } else res.status(200).send({message:"El tiempo ha caducado"})   
+      } else res.status(200).send({message:"El tiempo ha caducado"})
     } else res.status(200).send({message:"No se encuentra el usuario"})
-  });   
+  });
 };
 
 exports.reset_password = function(req, res) {
   console.log(req.params.email)
   var query = { email: req.params.email };
   Usuario.findOneAndUpdate(
-    query, 
+    query,
     {$set:{reset_clave_token:services.createTokenReset(req.params.email)}}, { new: true },
     function(err, user) {
       if (err) res.status(500).send({message: 'No se encuentra usuario: ${err}'});
       if(user){
         var cuerpoMail = llenarPlantillaResetPasswordMail(user);
-        mail.enviarMail(cuerpoMail);        
+        mail.enviarMail(cuerpoMail);
         res.status(200).send({message:'ok'})
       }else res.status(200).send({message:'No existe el usuario'})
-  }); 
+  });
 };
 
 exports.verificar_email_existe = function(req, res) {
@@ -78,17 +78,17 @@ exports.verificar_email_existe = function(req, res) {
       res.status(200).send({message:'ok'})
     else
       res.status(200).send({message:'El email no es posible registrar'})
-  });          
+  });
 };
 
 exports.verificar_usuario_email = function(req, res) {
  var query = { email: req.params.email };
   Usuario.find((query), function(err, user) {
     if(err)
-      res.send(err);  
+      res.send(err);
     if(user.length > 0) res.status(200).send({message:'fail'})
     else res.status(200).send({message:'ok'})
-  
+
    });
 };
 
@@ -102,16 +102,16 @@ exports.verificar_usuario = function(req, res) {
     }else{
       if(user[0]){
         bcrypt.compare(req.params.password, user[0].clave).then(function (samepassword){
-          if(samepassword){  
+          if(samepassword){
             CompanyModel.findOne(({_id: user[0].company}), function(err, company) {
               res.status(200).send({
-                idToken: services.createToken(user), 
-                localId: user[0]._id, expiresIn: 
+                idToken: services.createToken(user),
+                localId: user[0]._id, expiresIn:
                 moment().add(dias_expiracion, 'days').unix(),
                 companyId: user[0].company,
                 logo: company.logo,
-                userEmail: user[0].email,  
-              })              
+                userEmail: user[0].email,
+              })
             })
 
           }
@@ -139,19 +139,19 @@ exports.crear_usuario = function(req, res) {
               else{
                 createCompanie(new_user, user._id).then(function (company){
                     res.status(200).send({
-                      idToken: services.createToken(new_user), 
-                      localId: new_user._id, 
+                      idToken: services.createToken(new_user),
+                      localId: new_user._id,
                       expiresIn: moment().add(dias_expiracion, 'days').unix(),
                       companyId: company._id,
                       userEmail: new_user.email,
                       logo: company.logo
                     })
                     var cuerpoMail = llenarPlantillaSingUpMail(new_user);
-                    mail.enviarMail(cuerpoMail);                  
+                    mail.enviarMail(cuerpoMail);
                 })
               }
-            });  
-    })  
+            });
+    })
 };
 
 function createCompanie(data, idUser){
@@ -173,45 +173,45 @@ function createCompanie(data, idUser){
         console.log('Saved companie for new user!! ' + company);
         updateUserCompany(idUser, company._id)
         resolve(company)
-      }    
-    })   
-  }) 
+      }
+    })
+  })
 }
 
 function updateUserCompany(idUser, idCompany){
   let query = { _id:  idUser};
   let update = {company: idCompany};
   Usuario.findOneAndUpdate(
-    query, 
+    query,
     update,
-    function(err, user) {    
+    function(err, user) {
       console.log("Updated company in user")
-  });   
+  });
 }
 
 
 function llenarPlantillaSingUpMail(usr){
   return {
-    destinatario: usr.email, 
-    asunto:"Bienvenido a Buscarfly", 
+    destinatario: usr.email,
+    asunto:"Bienvenido a Buscarfly",
     html: mensajes.message_welcome()
- 
+
   }
 }
 
 function llenarPlantillaResetPasswordMail(usr){
   let enlace = frontend+"/account/reset?token="+usr.reset_clave_token;
   return {
-    destinatario: usr.email, 
-    asunto:"Restablecer contraseña", 
+    destinatario: usr.email,
+    asunto:"Restablecer contraseña",
     html: mensajes.reset_pass_message(enlace)
   }
 }
 
 function llenarPlantillaConfirmacionResetPwdMail(usr){
   return {
-    destinatario: usr.email, 
-    asunto:"Confirmación de cambio de contraseña", 
+    destinatario: usr.email,
+    asunto:"Confirmación de cambio de contraseña",
     html: mensajes.reset_pass_confirm_message(usr)
   }
 }

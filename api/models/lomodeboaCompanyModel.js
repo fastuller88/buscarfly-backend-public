@@ -49,7 +49,7 @@ CompanySchema = new Schema({
   routes: [RouteSchema],
   transports: [TransportSchema],
   templates: [TemaplateSchema],
-  //timetables: [TimeTableSchema],
+  timetables: [TimeTableSchema],
 
 });
 
@@ -57,14 +57,6 @@ TimeTableSchema = new Schema({
   _id: Schema.Types.ObjectId,
   name: String,
   active: Boolean,
-  tours:[{
-    _id: Schema.Types.ObjectId,
-    date: Date,
-    departure: String,
-    overbooking: Boolean,
-    lead: String,
-    route: RouteSchema
-  }]
 });
 
 TemaplateSchema = new Schema({

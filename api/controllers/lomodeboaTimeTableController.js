@@ -4,42 +4,64 @@ var mongoose = require("mongoose");
 var _ = require("underscore");
 const moment = require("moment");
 
-let TimeTable = mongoose.model("TimeTable");
+let Tour = mongoose.model("Tours");
+let CompanyModel = mongoose.model("Companies_");
+
 
 //listar todos los timetables por empresa
 exports.listTimeTable = function(req, res) {
-  console.log("Intentando recuperar timetables de " + req.params.companyId);
+  console.log("Intentando recuperar en company timetables de " + req.params.companyId);
   const companyId = mongoose.Types.ObjectId(req.params.companyId);
-  TimeTable.findOne({ id_company: companyId }, (err, timetable) => {
+  CompanyModel.findOne({ _id: companyId }, (err, company) => {
     if (err) res.status(500).send({ message: "Error: ${err}" });
     else {
-      let result = timetable ? timetable.timetables : [];
-      res.status(200).send({ message: "OK", data: result });
+      let result = company ? company.timetables : [];
+      let timetables = _.map(result, (timetable)=>{
+        let tours = getToursInTimeTable(companyId);
+        timetable.tours = tours;
+        return timetable;
+      })
+      res.status(200).send({ message: "OK", data: timetables });
     }
   });
 };
 
+// obtener los tours de un determinado timetable
+function getToursInTimeTable(companyId){
+  let listTours = []
+  Tour.find({ id_company: companyId }, (err, tours) => {
+    if (err) console.log(err)
+    else {
+      let listTours = tours ? tours.tours : [];
+    }
+  });
+  return listTours;
+}
+
 //agregar nuevo timetable
 exports.newTimeTable = function(req, res) {
-  console.log("Intentando registrar nuevo timetable");
+  console.log("Intentando registrar nuevo timetable en company");
   const data = req.body;
   const companyId = data.companyId;
   const timetable = data.data;
   timetable._id = new mongoose.Types.ObjectId();
 
-  TimeTable.update(
-    { id_company: companyId },
+  CompanyModel.update(
+    { _id: companyId },
     { $push: { timetables: timetable } },
     { upsert: true },
     (err, msg) => {
-      if (err) res.status(500).send({ message: err });
+      if (err) {
+        res.status(500).send({ message: err });
+        console.log(err)
+      }
       else res.status(200).send({ message: "OK", data: timetable });
     }
   );
 };
 
-//retornar una timetable
-exports.findTimeTable = function(req, res) {
+//Enconrtar tours de determinada empresa y template
+exports.findTours = function(req, res) {
   //console.log(req.params)
   let companyId = req.params.id;
   let timeTableId = mongoose.Types.ObjectId(req.params.idTimeTable);
@@ -49,32 +71,65 @@ exports.findTimeTable = function(req, res) {
       " de la empresa " +
       companyId
   );
-  TimeTable.findOne(
+  Tour.find(
     {
-      $and: [{ id_company: companyId }, { "timetables._id": timeTableId }]
+      $and: [{ id_company: companyId }, { id_timetable: timeTableId }]
     },
-    function(err, company) {
+    function(err, tours) {
       if (err) {
         console.log(err);
         res.status(500).send({ message: err });
       } else {
-        //console.log(company)
-        if (company.length == 0)
-          res.status(500).send({ message: "No se ecnuentra resultados" });
-        else {
-          let result = _.filter(company.timetables, timetable => {
-            return timetable._id == req.params.idTimeTable;
-          });
-          //console.log(result);
-          res.status(200).send({ message: "OK", data: result });
+        //console.log(tours)
+        let data = {
+          id_company: companyId,
+          id_timetable: req.params.idTimeTable
         }
+        findTemplate(data).then(function(template) {
+          let name = template[0].name;
+          let result = tours.length > 0 ? tours : []
+          let objRes = {
+            name: name,
+            tours:result
+          }
+          res.status(200).send({ message: "OK", data: objRes});
+        });
       }
     }
   );
 };
 
-//agregar tours in timetable
-exports.updateToursInTimeTable = function(req, res) {
+
+//new tour para un template de una company
+exports.newTour = function(req, res) {
+  const data = req.body;
+  const companyId = mongoose.Types.ObjectId(data.companyId);
+  const timetableId = mongoose.Types.ObjectId(data.timetableId);
+  console.log(
+    "Intentando registrar tours in tours en company " +
+      companyId +
+      " timetable " +
+      timetableId
+  );
+  let tours = _.map(data.data, tour => {
+    tour.id_company = companyId;
+    tour.id_timetable = timetableId;
+    tour._id = mongoose.Types.ObjectId();
+    return tour;
+  });
+  Tour.insertMany(tours, function(err){
+    if(err)
+      res.status(500).send({ message: err });
+    else
+      res.status(200).send({ message: "OK" });
+  });
+};
+
+
+
+
+//agregar tours in tours para un timetable de una company
+exports.updateTours = function(req, res) {
   const data = req.body;
   const companyId = mongoose.Types.ObjectId(data.companyId);
   let timetableId = mongoose.Types.ObjectId(data.timetableId);
@@ -85,45 +140,23 @@ exports.updateToursInTimeTable = function(req, res) {
       timetableId
   );
   let tours = _.map(data.data, tour => {
+    tour.id_company = companyId;
+    tour.id_timetable = timetableId;
     tour._id = mongoose.Types.ObjectId();
     return tour;
   });
   //console.log(tours);
   if (_.has(data, "date")) {
-    console.log("eliminado todas los tours para " + data.date);
+    console.log("eliminado todos los tours para " + data.date);
     //elimina los tours del dia DATE
-    updateTours2(data).then(function(result) {
-      TimeTable.findOneAndUpdate(
-        {
-          $and: [{ id_company: companyId }, { "timetables._id": timetableId }]
-        },
-        { $push: { "timetables.$.tours": { $each: tours } } },
-        (err, company) => {
-          if (err) {
-            res.status(500).send({ message: err });
-            console.log(err);
-          } else res.status(200).send({ message: "OK" });
-        }
-      );
-    });
-  } else {
-    TimeTable.findOneAndUpdate(
-      {
-        $and: [{ id_company: companyId }, { "timetables._id": timetableId }]
-      },
-      { $push: { "timetables.$.tours": { $each: tours } } },
-      (err, company) => {
-        if (err) {
+    deleteTours(data).then(function(result) {
+      Tour.insertMany(tours, function(err){
+        if(err)
           res.status(500).send({ message: err });
-          console.log(err);
-        } else {
-          /*let result = _.filter(company.timetables, timetable => {
-            return timetable._id == data.timetableId;
-          });*/
+        else
           res.status(200).send({ message: "OK" });
-        }
-      }
-    );
+      });
+    });
   }
 };
 
@@ -141,9 +174,9 @@ exports.findToursInTimeTable = function(req, res) {
       "para la fecha " +
       date
   );
-  TimeTable.findOne(
+  Tour.findOne(
     {
-      $and: [{ id_company: companyId }, { "timetables._id": timeTableId }]
+      $and: [{ id_company: companyId }, { id_timetables : timeTableId }]
     },
     function(err, company) {
       if (err) {
@@ -171,13 +204,28 @@ exports.findToursInTimeTable = function(req, res) {
   );
 };
 
+var findTemplate = function(data) {
+  return new Promise(function(resolve, reject) {
+    CompanyModel.findOne({ _id: data.id_company }, (err, company) => {
+      if (err) console.log(err)
+      else {
+        let timetable = _.filter(company.timetables, (timetable)=>{
+          return timetable._id == data.id_timetable;
+        })
+        resolve(timetable);
+      }
+    });
+  });
+}
+
+
 var updateTours = function(data) {
   return new Promise(function(resolve, reject) {
     const companyId = mongoose.Types.ObjectId(data.companyId);
     const timeTableId = mongoose.Types.ObjectId(data.timetableId);
     let date = data.date;
     var tours = [];
-    TimeTable.findOne(
+    Tour.findOne(
       {
         $and: [{ id_company: companyId }, { "timetables._id": timeTableId }]
       },
@@ -194,7 +242,7 @@ var updateTours = function(data) {
               return moment(tour.date).format("DD-MM-YYYY") !== date;
             });
             if (tours.length > 0) {
-              TimeTable.findOneAndUpdate(
+              Tour.findOneAndUpdate(
                 {
                   $and: [
                     { id_company: companyId },
@@ -218,12 +266,15 @@ var updateTours = function(data) {
   });
 };
 
+/*
+ejemplo de pull varios
+
 var updateTours2 = function(data) {
   return new Promise(function(resolve, reject) {
     const companyId = mongoose.Types.ObjectId(data.companyId);
     const timeTableId = mongoose.Types.ObjectId(data.timetableId);
     let date = moment(data.date, "DD-MM-YYYY").format("YYYY-MM-DD");
-    TimeTable.findOneAndUpdate(
+    Tour.findOneAndUpdate(
       {
         $and: [{ id_company: companyId }, { "timetables._id": timeTableId }]
       },
@@ -239,9 +290,32 @@ var updateTours2 = function(data) {
   });
 };
 
-//eliminar tours en el rango de dias
-exports.deleteToursInTimeTable = function(req, res) {
-  console.log("eliminando todas los tours para las fechas");
+*/
+
+var deleteTours = function(data) {
+  //console.log(data)
+  return new Promise(function(resolve, reject) {
+    const companyId = mongoose.Types.ObjectId(data.companyId);
+    const timeTableId = mongoose.Types.ObjectId(data.timetableId);
+    let date = moment(data.date, "DD-MM-YYYY").format("YYYY-MM-DD");
+    Tour.deleteMany(
+      {
+        $and: [{ id_company: companyId }, { id_timetable: timeTableId }, {shortdate: date}]
+      },
+      (err) => {
+        if (err) console.log(err);
+        else {
+          console.log("eliminados correctamente");
+          resolve();
+        }
+      }
+    );
+  });
+};
+
+//eliminar tours en el rango de dias para un template de una company
+exports.deleteTours = function(req, res) {
+  console.log("eliminando todos los tours para las fechas");
   let data = req.body;
   const companyId = mongoose.Types.ObjectId(data.companyId);
   let timetableId = mongoose.Types.ObjectId(data.timetableId);
@@ -249,8 +323,8 @@ exports.deleteToursInTimeTable = function(req, res) {
   let listDates = data.dates;
   _.each(listDates, actualDate => {
     data.date = actualDate;
-    console.log(data.date);
-    updateTours2(data).then(function(result) {
+    //console.log(data.date);
+    deleteTours(data).then(function(result) {
       console.log("se ha elimnado dia " + actualDate);
       if (listDates.indexOf(actualDate) + 1 == listDates.length) {
         res.status(200).send({ message: "ok" });

@@ -6,13 +6,30 @@ var Schema = mongoose.Schema;
 
 //let Company = require('./lomodeboaCompanyModel');
 
-var TimeTableSchema = new Schema({
+var TourSchema = new Schema({
+  _id: Schema.Types.ObjectId,
   id_company: Schema.Types.ObjectId,
-  timetables: []
+  id_timetable: Schema.Types.ObjectId,
+  date: String,
+  shortdate: String,
+  departure: String,
+  lead: Number,
+  overbooking: Boolean,
+  prices: {
+  		_id: Schema.Types.ObjectId,
+  		name: String
+  },
+  route: {
+  		_id:Schema.Types.ObjectId,
+  		trayecto: String,
+  		trayecto_corto: String,
+  		name: String,
+  		color: String
+  }
 });
 
 
-module.exports = mongoose.model('TimeTable', TimeTableSchema);
+module.exports = mongoose.model('Tours', TourSchema);
 
 
 
