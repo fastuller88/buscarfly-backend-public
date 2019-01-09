@@ -1,5 +1,5 @@
-'use strict';
-var mongoose = require('mongoose');
+"use strict";
+var mongoose = require("mongoose");
 var Schema = mongoose.Schema;
 
 //let RouteSchema = mongoose.model("Routes");
@@ -15,21 +15,18 @@ var TourSchema = new Schema({
   departure: String,
   lead: Number,
   overbooking: Boolean,
+  unity: {},
   prices: {
-  		_id: Schema.Types.ObjectId,
-  		name: String
+    _id: Schema.Types.ObjectId,
+    name: String
   },
   route: {
-  		_id:Schema.Types.ObjectId,
-  		trayecto: String,
-  		trayecto_corto: String,
-  		name: String,
-  		color: String
+    _id: Schema.Types.ObjectId,
+    trayecto: String,
+    trayecto_corto: String,
+    name: String,
+    color: String
   }
 });
 
-
-module.exports = mongoose.model('Tours', TourSchema);
-
-
-
+module.exports = mongoose.model("Tours", TourSchema);
