@@ -57,6 +57,7 @@ TimeTableSchema = new Schema({
   _id: Schema.Types.ObjectId,
   name: String,
   active: Boolean,
+  date_created: String
 });
 
 TemaplateSchema = new Schema({

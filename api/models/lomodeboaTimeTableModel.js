@@ -26,7 +26,8 @@ var TourSchema = new Schema({
     trayecto_corto: String,
     name: String,
     color: String
-  }
+  },
+  date_created: String
 });
 
 module.exports = mongoose.model("Tours", TourSchema);

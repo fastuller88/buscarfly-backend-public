@@ -95,6 +95,21 @@ exports.deleteRoute = function(req, res) {
   );
 };
 
+exports.deleteTemplate = function(req, res) {
+  console.log("Intentando eliminar template");
+  let idCompany = req.body.companyId;
+  let template = req.body.template;
+  CompanyModel.findOneAndUpdate(
+    { _id: idCompany },
+    { $pull: { templates: template}},
+    function(err, company) {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
+
+
 exports.updateInfoCompany = function(req, res) {
   const data = req.body.data;
   const companyId = req.body.id;
@@ -256,6 +271,7 @@ exports.newTransportUnity = function(req, res) {
   const data = req.body;
   const companyId = data.companyId;
   const transports = data.transports;
+  transports._id = new mongoose.Types.ObjectId();
   CompanyModel.update(
     { _id: companyId },
     { $push: { transports: transports } },

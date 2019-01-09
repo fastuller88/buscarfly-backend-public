@@ -18,12 +18,29 @@ exports.listTimeTable = function(req, res) {
     else {
       let result = company ? company.timetables : [];
       let timetables = [];
+      if(result.length==0) res.status(200).send({ message: "OK", data: result });
+
+      // var getTimeTables = new Promise(function(resolve, reject){
+      //   resolve("hola")
+      // });
+      // getTimeTables.then((res)=>{
+      //   console.log(res)
+      // });
+
+      let contador = 0;
       _.each(result, timetable => {
         getToursInTimeTable(companyId, timetable._id).then(function(tours) {
-          timetable.tours = tours;
+          let now = moment().format("YYYY-MM-DD");
+          //console.log(now);
+          timetable.tours = _.filter(tours, (tour)=>{return tour.shortdate == now});
+          timetable.total = tours.length;
           timetables.push(timetable);
-          if (result.indexOf(timetable) + 1 == result.length) {
-            res.status(200).send({ message: "OK", data: timetables });
+          console.log(result.indexOf(timetable)+1)
+          console.log(result.length)
+          contador++;
+          if (contador == result.length) {
+            let sortTimTab = _.sortBy(timetables, 'date_created');
+            res.status(200).send({ message: "OK", data: sortTimTab.reverse() });
           }
         });
       });
@@ -55,6 +72,7 @@ exports.newTimeTable = function(req, res) {
   const companyId = data.companyId;
   const timetable = data.data;
   timetable._id = new mongoose.Types.ObjectId();
+  timetable.date_created = moment().format();
 
   CompanyModel.update(
     { _id: companyId },
@@ -123,6 +141,7 @@ exports.newTour = function(req, res) {
     tour.id_company = companyId;
     tour.id_timetable = timetableId;
     tour._id = mongoose.Types.ObjectId();
+    tour.date_created = moment().format();
     return tour;
   });
   Tour.insertMany(tours, function(err) {

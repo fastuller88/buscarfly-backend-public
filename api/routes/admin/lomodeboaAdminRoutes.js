@@ -30,6 +30,10 @@ module.exports = function(app) {
   app.route('/lomodeboa/admin/template/new')
     .post(lomodeboaAdminController.newTemplate);
 
+  //eliminar template
+  app.route('/lomodeboa/admin/template/delete')
+    .post(lomodeboaAdminController.deleteTemplate)
+
   //agregar un nuevo precio
   app.route('/lomodeboa/admin/price/new')
     .post(lomodeboaAdminController.newPrice)
