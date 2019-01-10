@@ -87,7 +87,7 @@ exports.deleteRoute = function(req, res) {
 
   CompanyModel.findOneAndUpdate(
     { _id: idCompany },
-    { $pull: { routes: { trayecto: trayecto } } },
+    { $pull: { routes: { _id: new mongoose.Types.ObjectId(trayecto) } } },
     function(err, company) {
       if (err) res.status(500).send({ message: err });
       else res.status(200).send({ message: "OK" });
@@ -282,15 +282,52 @@ exports.newTransportUnity = function(req, res) {
   );
 };
 
+
+
+//actualizar  unidad de transporte
+exports.updateTransportUnity = function(req, res) {
+  console.log("Intentando actualizar unidad de transporte");
+  const data = req.body;
+  const companyId = data.companyId;
+  const transport = data.transports;
+  transport._id = new mongoose.Types.ObjectId(transport._id);
+
+  let filtro = {
+    $and: [{ _id: companyId }, { "transports._id": mongoose.Types.ObjectId(transport._id) }]
+  };
+
+  CompanyModel.updateOne(
+     { _id: companyId },
+    { $pull: { transports: {"_id":  mongoose.Types.ObjectId(transport._id) }} },
+    (err, msg) => {
+      console.log(msg);
+      if (err) res.status(500).send({ message: err });
+      else {
+        CompanyModel.update(
+          { _id: companyId },
+          { $push: { transports: transport } },
+          (err, msg) => {
+            if (err) res.status(500).send({ message: err });
+            else res.status(200).send({ message: "OK" });
+          }
+        );
+      };
+    }
+  );
+};
+
+
 exports.deleteTransportUnity = function(req, res) {
   console.log("Intentando eliminar unidad de transporte");
   const data = req.body;
   const companyId = data.companyId;
   const transport = data.transport;
-  CompanyModel.findOneAndUpdate(
+  console.log(transport.number)
+  CompanyModel.update(
     { _id: companyId },
-    { $pull: { transports: transport } },
+    { $pull: { transports: {"_id":  mongoose.Types.ObjectId(transport._id) }} },
     (err, company) => {
+      //console.log(company)
       if (err) res.status(500).send({ message: err });
       else res.status(200).send({ message: "OK" });
     }
@@ -368,7 +405,7 @@ exports.findRoute = function(req, res) {
   console.log("Intentando encontrar ruta " + routeName);
   CompanyModel.findOne(
     {
-      $and: [{ _id: companyId }, { "routes.name": routeName }]
+      $and: [{ _id: companyId }, { "routes._id": new mongoose.Types.ObjectId(routeName)}]
     },
     function(err, company) {
       if (err) {
@@ -376,7 +413,7 @@ exports.findRoute = function(req, res) {
         res.status(500).send({ message: err });
       } else {
         let result = _.filter(company.routes, route => {
-          return route.name == routeName;
+          return route._id == routeName;
         });
         console.log(result);
         res.status(200).send({ message: "OK", data: result });

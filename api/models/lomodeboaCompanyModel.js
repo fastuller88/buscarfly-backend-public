@@ -81,7 +81,8 @@ TransportSchema = new Schema({
   owner: String,
   floor: String,
   color: String,
-  seats: [new Schema({floor: String, number: Number})]
+  company: String,
+  seats: [new Schema({floor: Number, number: String})]
 });
 
 
@@ -142,9 +143,9 @@ RouteSchema = new Schema({
   trayecto_extendido: {
     type: String,
   },
-  isreserva: {
-    type: Boolean
-  },
+  // isreserva: {
+  //   type: Boolean
+  // },
   fecha_creacion: {
     type: Date,
     default: Date.now

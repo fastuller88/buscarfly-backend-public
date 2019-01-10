@@ -22,6 +22,10 @@ module.exports = function(app) {
   app.route('/lomodeboa/admin/transport/new')
     .post(lomodeboaAdminController.newTransportUnity);
 
+  //agregar un nueva unidad de tranporte a la compania
+  app.route('/lomodeboa/admin/transport/update')
+    .post(lomodeboaAdminController.updateTransportUnity);
+
   //eliminar una unidad de transporte
   app.route('/lomodeboa/admin/transport/delete')
     .post(lomodeboaAdminController.deleteTransportUnity);
