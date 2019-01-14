@@ -66,6 +66,28 @@ exports.newRoute = function(req, res) {
   }
 };
 
+exports.updateRoute = function(req, res) {
+  console.log("Intentando actualizar ruta");
+  const data = req.body;
+  const userId = data.userId;
+  const companyId = new mongoose.Types.ObjectId(data.companyId);
+  let route = data.data;
+  route._id = new mongoose.Types.ObjectId(route._id);
+  //console.log(route);
+  CompanyModel.updateOne(
+    { _id: companyId, "routes._id": route._id },
+    {
+      $set: {
+        "routes.$": route
+      }
+    },
+    function(err, result) {
+      if (err) console.log(err);
+      else res.status(200).send({ message: "Ruta registrada correctamente" });
+    }
+  );
+};
+
 exports.findCompany = function(req, res) {
   const companyId = req.params.id;
   CompanyModel.findOne({ _id: companyId }, (err, company) => {
@@ -101,14 +123,13 @@ exports.deleteTemplate = function(req, res) {
   let template = req.body.template;
   CompanyModel.findOneAndUpdate(
     { _id: idCompany },
-    { $pull: { templates: template}},
+    { $pull: { templates: template } },
     function(err, company) {
       if (err) res.status(500).send({ message: err });
       else res.status(200).send({ message: "OK" });
     }
   );
 };
-
 
 exports.updateInfoCompany = function(req, res) {
   const data = req.body.data;
@@ -282,8 +303,6 @@ exports.newTransportUnity = function(req, res) {
   );
 };
 
-
-
 //actualizar  unidad de transporte
 exports.updateTransportUnity = function(req, res) {
   console.log("Intentando actualizar unidad de transporte");
@@ -293,12 +312,15 @@ exports.updateTransportUnity = function(req, res) {
   transport._id = new mongoose.Types.ObjectId(transport._id);
 
   let filtro = {
-    $and: [{ _id: companyId }, { "transports._id": mongoose.Types.ObjectId(transport._id) }]
+    $and: [
+      { _id: companyId },
+      { "transports._id": mongoose.Types.ObjectId(transport._id) }
+    ]
   };
 
   CompanyModel.updateOne(
-     { _id: companyId },
-    { $pull: { transports: {"_id":  mongoose.Types.ObjectId(transport._id) }} },
+    { _id: companyId },
+    { $pull: { transports: { _id: mongoose.Types.ObjectId(transport._id) } } },
     (err, msg) => {
       console.log(msg);
       if (err) res.status(500).send({ message: err });
@@ -311,21 +333,20 @@ exports.updateTransportUnity = function(req, res) {
             else res.status(200).send({ message: "OK" });
           }
         );
-      };
+      }
     }
   );
 };
-
 
 exports.deleteTransportUnity = function(req, res) {
   console.log("Intentando eliminar unidad de transporte");
   const data = req.body;
   const companyId = data.companyId;
   const transport = data.transport;
-  console.log(transport.number)
+  console.log(transport.number);
   CompanyModel.update(
     { _id: companyId },
-    { $pull: { transports: {"_id":  mongoose.Types.ObjectId(transport._id) }} },
+    { $pull: { transports: { _id: mongoose.Types.ObjectId(transport._id) } } },
     (err, company) => {
       //console.log(company)
       if (err) res.status(500).send({ message: err });
@@ -405,7 +426,10 @@ exports.findRoute = function(req, res) {
   console.log("Intentando encontrar ruta " + routeName);
   CompanyModel.findOne(
     {
-      $and: [{ _id: companyId }, { "routes._id": new mongoose.Types.ObjectId(routeName)}]
+      $and: [
+        { _id: companyId },
+        { "routes._id": new mongoose.Types.ObjectId(routeName) }
+      ]
     },
     function(err, company) {
       if (err) {
@@ -422,6 +446,4 @@ exports.findRoute = function(req, res) {
   );
 };
 
-
 //ingresar un timetable en company
-

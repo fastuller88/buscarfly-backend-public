@@ -1,49 +1,60 @@
-'use strict';
+"use strict";
 module.exports = function(app) {
-  var lomodeboaAdminController = require('../../controllers/admin/lomodeboaAdminController');
+  var lomodeboaAdminController = require("../../controllers/admin/lomodeboaAdminController");
   // var lomodeboaConfigurationController = require('../controllers/lomodeboaConfigurationController');
 
-  app.route('/lomodeboa/routes/new')
-    .post(lomodeboaAdminController.newRoute)
+  app.route("/lomodeboa/routes/new").post(lomodeboaAdminController.newRoute);
 
-  app.route('/lomodeboa/routes/delete')
-    .post(lomodeboaAdminController.deleteRoute)
+  app
+    .route("/lomodeboa/routes/update")
+    .post(lomodeboaAdminController.updateRoute);
 
-  app.route('/lomodeboa/admin/company/:id')
-    .get(lomodeboaAdminController.findCompany)
+  app
+    .route("/lomodeboa/routes/delete")
+    .post(lomodeboaAdminController.deleteRoute);
 
-  app.route('/lomodeboa/admin/company')
-    .post(lomodeboaAdminController.updateInfoCompany)
+  app
+    .route("/lomodeboa/admin/company/:id")
+    .get(lomodeboaAdminController.findCompany);
 
-  app.route('/lomodeboa/upload')
-    .post(lomodeboaAdminController.upload);
+  app
+    .route("/lomodeboa/admin/company")
+    .post(lomodeboaAdminController.updateInfoCompany);
+
+  app.route("/lomodeboa/upload").post(lomodeboaAdminController.upload);
 
   //agregar un nueva unidad de tranporte a la compania
-  app.route('/lomodeboa/admin/transport/new')
+  app
+    .route("/lomodeboa/admin/transport/new")
     .post(lomodeboaAdminController.newTransportUnity);
 
   //agregar un nueva unidad de tranporte a la compania
-  app.route('/lomodeboa/admin/transport/update')
+  app
+    .route("/lomodeboa/admin/transport/update")
     .post(lomodeboaAdminController.updateTransportUnity);
 
   //eliminar una unidad de transporte
-  app.route('/lomodeboa/admin/transport/delete')
+  app
+    .route("/lomodeboa/admin/transport/delete")
     .post(lomodeboaAdminController.deleteTransportUnity);
 
   //agregar un nueva unidad de tranporte a la compania
-  app.route('/lomodeboa/admin/template/new')
+  app
+    .route("/lomodeboa/admin/template/new")
     .post(lomodeboaAdminController.newTemplate);
 
   //eliminar template
-  app.route('/lomodeboa/admin/template/delete')
-    .post(lomodeboaAdminController.deleteTemplate)
+  app
+    .route("/lomodeboa/admin/template/delete")
+    .post(lomodeboaAdminController.deleteTemplate);
 
   //agregar un nuevo precio
-  app.route('/lomodeboa/admin/price/new')
-    .post(lomodeboaAdminController.newPrice)
+  app
+    .route("/lomodeboa/admin/price/new")
+    .post(lomodeboaAdminController.newPrice);
 
   //recuperar una ruta
-  app.route('/lomodeboa/admin/find/route/:id/:route')
-    .get(lomodeboaAdminController.findRoute)
-
+  app
+    .route("/lomodeboa/admin/find/route/:id/:route")
+    .get(lomodeboaAdminController.findRoute);
 };

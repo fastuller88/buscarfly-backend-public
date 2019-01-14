@@ -1,41 +1,41 @@
-'use strict';
+"use strict";
 
-var mongoose = require('mongoose');
+var mongoose = require("mongoose");
 
 var Schema = mongoose.Schema;
 
-var RouteSchema = {}
+var RouteSchema = {};
 
-var ScheduleSchema = {}
+var ScheduleSchema = {};
 
-var PlaceSchema = {}
+var PlaceSchema = {};
 
-var CompanySchema = {}
+var CompanySchema = {};
 
-var TransportSchema = {}
+var TransportSchema = {};
 
-var TemaplateSchema = {}
+var TemaplateSchema = {};
 
-var TimeTableSchema = {}
+var TimeTableSchema = {};
 
 CompanySchema = new Schema({
   cooperativa: {
-    type: String,
+    type: String
   },
   tipo: {
-    type: String,
+    type: String
   },
   direccion: {
-    type: String,
+    type: String
   },
   email: {
-    type: String,
+    type: String
   },
   telefono: {
-    type: String,
+    type: String
   },
   web: {
-    type: String,
+    type: String
   },
   logo: String,
   verificado: {
@@ -49,8 +49,7 @@ CompanySchema = new Schema({
   routes: [RouteSchema],
   transports: [TransportSchema],
   templates: [TemaplateSchema],
-  timetables: [TimeTableSchema],
-
+  timetables: [TimeTableSchema]
 });
 
 TimeTableSchema = new Schema({
@@ -64,13 +63,15 @@ TemaplateSchema = new Schema({
   _id: Schema.Types.ObjectId,
   name: String,
   active: Boolean,
-  tours:[{
-    _id: String,
-    departure: String,
-    overbooking: Boolean,
-    lead: String,
-    route: RouteSchema
-  }]
+  tours: [
+    {
+      _id: String,
+      departure: String,
+      overbooking: Boolean,
+      lead: String,
+      route: RouteSchema
+    }
+  ]
 });
 
 TransportSchema = new Schema({
@@ -82,49 +83,48 @@ TransportSchema = new Schema({
   floor: String,
   color: String,
   company: String,
-  seats: [new Schema({floor: Number, number: String})]
+  seats: [new Schema({ floor: Number, number: String })]
 });
-
 
 PlaceSchema = new Schema({
   _id: {
-    type: String,
+    type: String
   },
   administrative: {
-    type: String,
+    type: String
   },
   city: {
-    type: String,
+    type: String
   },
   country: {
-    type: String,
+    type: String
   },
   countryCode: {
-    type: String,
+    type: String
   },
   county: {
-    type: String,
+    type: String
   },
-  latlng:{
-    lat:{
+  latlng: {
+    lat: {
       type: String
     },
-    lng:{
+    lng: {
       type: String
     }
   },
   name: {
-    type: String,
+    type: String
   },
   suburb: {
-    type: String,
+    type: String
   },
   type: {
-    type: String,
+    type: String
   },
   value: {
-    type: String,
-  },
+    type: String
+  }
 });
 
 RouteSchema = new Schema({
@@ -132,16 +132,16 @@ RouteSchema = new Schema({
     type: Schema.Types.ObjectId
   },
   trayecto: {
-    type: String,
+    type: String
   },
   name: {
-    type: String,
+    type: String
   },
   trayecto_corto: {
-    type: String,
+    type: String
   },
   trayecto_extendido: {
-    type: String,
+    type: String
   },
   // isreserva: {
   //   type: Boolean
@@ -153,35 +153,30 @@ RouteSchema = new Schema({
   tracks: [ScheduleSchema]
 });
 
-
-
-
 ScheduleSchema = new Schema({
-  _id: {
-    type: Schema.Types.ObjectId
-  },
+  _id: String,
   lugar_origen: [PlaceSchema],
   lugar_destino: [PlaceSchema],
   tramo: {
-    type: String,
+    type: String
   },
   tramo_corto: {
-    type: String,
+    type: String
   },
   tramo_extendido: {
-    type: String,
+    type: String
   },
   hora_salida: {
-    type: String,
+    type: String
   },
   duracion: {
-    type: String,
+    type: String
   },
   isreservable: {
     type: Boolean
   }
 });
 
-module.exports = mongoose.model('Companies_', CompanySchema);
-module.exports = mongoose.model('Routes', RouteSchema);
-module.exports = mongoose.model('Schedules', ScheduleSchema);
+module.exports = mongoose.model("Companies_", CompanySchema);
+module.exports = mongoose.model("Routes", RouteSchema);
+module.exports = mongoose.model("Schedules", ScheduleSchema);
