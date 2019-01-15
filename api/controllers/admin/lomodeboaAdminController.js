@@ -388,12 +388,13 @@ exports.newPrice = function(req, res) {
   let tracks = _.map(route.tracks, track => {
     let tr = _.map(track.prices, (price, index) => {
       if (index == track.prices.length - 1) price._id = idPrice;
+      else price._id = new mongoose.Types.ObjectId(price._id);
       return price;
     });
     return tr;
   });
 
-  console.log(tracks);
+  //console.log(tracks);
 
   //console.log(route)
   console.log(
@@ -418,6 +419,84 @@ exports.newPrice = function(req, res) {
     }
   );
 };
+
+//agregar nuevo grupo de precios
+exports.updatePrice = function(req, res) {
+  const data = req.body;
+  const companyId = data.companyId;
+  const routeId = data.route;
+  const prices = data.prices;
+  let idRoute = mongoose.Types.ObjectId(routeId);
+  const idPrice = mongoose.Types.ObjectId(prices[0]._id);
+  let filtro = {
+    $and: [{ _id: companyId }, { "routes._id": idRoute }]
+  };
+  console.log(
+    "Intentando actualizar precios para company " +
+      companyId +
+      " en ruta " +
+      routeId +
+      " y precio " + idPrice
+  );
+  let query = { _id: companyId };
+  _.each(prices, (price, index)=>{
+    //console.log(price.types)
+    price._id = mongoose.Types.ObjectId(price._id);
+    CompanyModel.updateOne(
+      filtro,
+      { $set: { "routes.$[].tracks.$[track].prices.$[pri]": price } },
+      {
+        arrayFilters: [{ "pri._id": idPrice}, {"track.id":index} ]
+      },
+      function(err, company) {
+        if (err) {
+          console.log(err);
+          //res.status(500).send({ message: err });
+        } else {
+          console.log(company);
+           if (prices.indexOf(price) + 1 == prices.length) res.status(200).send({ message: "OK" });
+        }
+      }
+    );
+
+  });
+
+};
+
+//agregar nuevo grupo de precios
+exports.deletePrice = function(req, res) {
+  const data = req.body;
+  const companyId = data.companyId;
+  const routeId = data.route;
+  const price = data.price;
+  let idRoute = mongoose.Types.ObjectId(routeId);
+  const idPrice = mongoose.Types.ObjectId(price._id);
+  console.log(
+    "Intentando eliminar precios para company " +
+      companyId +
+      " en ruta " + idRoute +
+      " y precio " + idPrice
+  );
+
+  let filtro = {
+    $and: [{ _id: companyId }]
+  };
+
+    CompanyModel.updateMany(
+      filtro,
+      { $pull: { "routes.$[].tracks.$[].prices" : {_id:idPrice} } },    
+      function(err, company) {
+        if (err) {
+          console.log(err);
+          res.status(500).send({ message: err });
+        } else {
+          console.log(company);
+          res.status(200).send({ message: "OK" });
+        }
+      }
+    );
+};
+
 
 //retornar una ruta
 exports.findRoute = function(req, res) {

@@ -52,6 +52,14 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/price/new")
     .post(lomodeboaAdminController.newPrice);
+  //actualizar precio
+  app
+    .route("/lomodeboa/admin/price/update")
+    .post(lomodeboaAdminController.updatePrice);
+  //actualizar precio
+  app
+    .route("/lomodeboa/admin/price/delete")
+    .post(lomodeboaAdminController.deletePrice);
 
   //recuperar una ruta
   app
