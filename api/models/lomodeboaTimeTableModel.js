@@ -20,13 +20,7 @@ var TourSchema = new Schema({
     _id: Schema.Types.ObjectId,
     name: String
   },
-  route: {
-    _id: Schema.Types.ObjectId,
-    trayecto: String,
-    trayecto_corto: String,
-    name: String,
-    color: String
-  },
+  route: {},
   date_created: String
 });
 

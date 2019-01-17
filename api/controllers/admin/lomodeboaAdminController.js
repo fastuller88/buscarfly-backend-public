@@ -361,10 +361,30 @@ exports.newTemplate = function(req, res) {
   const data = req.body;
   const companyId = data.companyId;
   const templates = data.templates;
-  CompanyModel.update(
+  templates._id = mongoose.Types.ObjectId();
+  CompanyModel.updateOne(
     { _id: companyId },
     { $push: { templates: templates } },
     (err, msg) => {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    }
+  );
+};
+
+
+//actualizar  template
+exports.updateTemplate = function(req, res) {
+  console.log("Intentando registrar nueva unidad de transporte");
+  const data = req.body;
+  const companyId = data.companyId;
+  const templates = data.templates;
+  templates._id =  mongoose.Types.ObjectId(templates._id);
+  CompanyModel.updateOne(
+    { _id: companyId, "templates._id" : templates._id },
+    { $set: { "templates.$": templates } },
+    (err, msg) => {
+      //console.log(msg)
       if (err) res.status(500).send({ message: err });
       else res.status(200).send({ message: "OK" });
     }

@@ -43,6 +43,11 @@ module.exports = function(app) {
     .route("/lomodeboa/admin/template/new")
     .post(lomodeboaAdminController.newTemplate);
 
+  //agregar un nueva unidad de tranporte a la compania
+  app
+    .route("/lomodeboa/admin/template/update")
+    .post(lomodeboaAdminController.updateTemplate);
+
   //eliminar template
   app
     .route("/lomodeboa/admin/template/delete")

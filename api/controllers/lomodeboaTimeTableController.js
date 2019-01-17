@@ -137,18 +137,86 @@ exports.newTour = function(req, res) {
       " timetable " +
       timetableId
   );
-  let tours = _.map(data.data, tour => {
-    tour.id_company = companyId;
-    tour.id_timetable = timetableId;
-    tour._id = mongoose.Types.ObjectId();
-    tour.date_created = moment().format();
-    return tour;
+
+  configTours(data).then(function(tours) {
+    //console.log(tours)
+    Tour.insertMany(tours, function(err) {
+      if (err) res.status(500).send({ message: err });
+      else res.status(200).send({ message: "OK" });
+    });
+
   });
-  Tour.insertMany(tours, function(err) {
-    if (err) res.status(500).send({ message: err });
-    else res.status(200).send({ message: "OK" });
+
+
+};
+
+
+// obtener los tours de un determinado timetable
+var configTours = function(data) {
+  return new Promise(function(resolve, reject) {
+  const companyId = mongoose.Types.ObjectId(data.companyId);
+  const timetableId = mongoose.Types.ObjectId(data.timetableId);
+  let contador = 0;
+  let listTours = [];
+    _.each(data.data, tour => {
+      CompanyModel.findOne(
+        {$and: [ { _id: companyId }]},
+        function(err, company) {
+          if (err)
+            console.log(err);
+         else {
+            let result = _.filter(company.routes, route => {
+              return route._id == tour.route._id;
+            });
+            let ruta = result[0];
+
+            let rutaCustom = _.map(ruta.tracks, (track)=>{
+              let priceCustom = _.filter(track.prices, (price)=>{
+                return price._id == tour.prices._id;
+              });
+              let departure = sumOfTimes(tour.departure, track.tiempo_acumulado_salida);
+              track.prices = priceCustom[0];
+              track.departure = departure;
+              return track;
+            });
+
+            //descomentar result.tracks si se qiere conservar solo el precio del track asignado
+            //se tiene que cambiar el update en ese caso
+            result.tracks = rutaCustom;
+            //console.log(result[0]);
+            //console.log(rutaCustom);
+            
+            let tourCustom = {
+              _id : mongoose.Types.ObjectId(),
+              id_company : companyId,
+              id_timetable : timetableId,
+              date: tour.date,
+              date_created : moment().format(),
+              shortdate: tour.shortdate,
+              departure: tour.departure,
+              lead: tour.lead,
+              overbooking: tour.overbooking,
+              route: result[0],
+              prices: tour.prices
+            }
+
+            //console.log(tourCustom.route);
+            listTours.push(tourCustom);
+          if (listTours.length === data.data.length) {
+              //console.log(listTours)
+              resolve(listTours);
+          }
+            //res.status(200).send({ message: "OK", data: result });
+          }
+        }
+      );
+    });
+
+
   });
 };
+
+
 
 //agregar tours in tours para un timetable de una company
 exports.updateTours = function(req, res) {
@@ -172,10 +240,12 @@ exports.updateTours = function(req, res) {
     console.log("eliminado todos los tours para " + data.date);
     //elimina los tours del dia DATE
     deleteTours(data).then(function(result) {
-      Tour.insertMany(tours, function(err) {
-        if (err) res.status(500).send({ message: err });
-        else res.status(200).send({ message: "OK" });
-      });
+        configTours(data).then(function(tours) {
+          Tour.insertMany(tours, function(err) {
+            if (err) res.status(500).send({ message: err });
+            else res.status(200).send({ message: "OK" });
+          });
+        });
     });
   }
 };
@@ -354,6 +424,11 @@ var deleteTours = function(data) {
   });
 };
 
+
+
+
+
+
 //eliminar tours en el rango de dias para un template de una company
 exports.deleteTours = function(req, res) {
   console.log("eliminando todos los tours para las fechas");
@@ -373,3 +448,62 @@ exports.deleteTours = function(req, res) {
     });
   });
 };
+
+
+//eliminar tours en el rango de dias para un template de una company
+exports.deleteTimeTable = function(req, res) {
+  console.log("eliminando todos los tours de un timetable");
+  let data = req.body;
+  const companyId = mongoose.Types.ObjectId(data.companyId);
+  let timetableId = mongoose.Types.ObjectId(data.timetableId);
+    //TODO: hay que verificar que no tenga ticket antes de eliminar
+  let listDates = data.dates;
+  _.each(listDates, actualDate => {
+    data.date = actualDate;
+    //console.log(data.date);
+    deleteTours(data).then(function(result) {
+      console.log("se ha elimnado dia " + actualDate);
+      if (listDates.indexOf(actualDate) + 1 == listDates.length) {
+        res.status(200).send({ message: "ok" });
+      }
+    });
+  });
+};
+
+function sumOfTimes(t1, t2) {
+          let times = [0, 0];
+          let time_split1 = (t1 || '').split(':');
+          let time_split2 = (t2 || '').split(':');
+          time_split1[0] = isNaN(parseInt(time_split1[0])) ? 0:parseInt(time_split1[0]);
+          time_split1[1] = isNaN(parseInt(time_split1[1])) ? 0:parseInt(time_split1[1]);
+
+          time_split2[0] = isNaN(parseInt(time_split2[0])) ? 0:parseInt(time_split2[0]);
+          time_split2[1] = isNaN(parseInt(time_split2[1])) ? 0:parseInt(time_split2[1]);
+
+          times[0] = time_split1[0] + time_split2[0];
+          times[1] = time_split1[1] + time_split2[1];
+
+          if (times[1] >= 60) {
+            const hours = (times[1] / 60) << 0;
+            console.log("hours"+hours);
+            times[0] += hours;
+            times[1] -= 60 * hours;
+          }
+          if(times[0] >= 24){
+            let tmp = this.simplificarDays(times[0]);
+            let days = math.fix(times[0] / 24)
+            console.log("tmp" + tmp)
+            console.log("tmp" + days)
+            times[0] =  tmp;
+            //times[1] -= 60 * hours;
+          }
+          console.log(times)
+
+          return ('0' + times[0]).slice(-2) + ':' + ('0' + times[1]).slice(-2);
+
+}
+
+function simplificarDays(t){
+  let dias = math.fix(t / 24)
+  return t - dias * 24;
+}

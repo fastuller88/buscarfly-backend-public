@@ -30,6 +30,11 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/timetable/delete")
     .post(lomodeboaTimeTableControllers.deleteTours);
+  //delete tours in day
+
+  app
+    .route("/lomodeboa/admin/timetable/delete_all")
+    .post(lomodeboaTimeTableControllers.deleteTimeTable);
 
 //******************************************************************//
   //agregar un nuevo tours
