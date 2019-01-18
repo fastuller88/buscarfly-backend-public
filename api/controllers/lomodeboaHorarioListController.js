@@ -3,9 +3,9 @@ const moment = require('moment');
 let mongoose = require('mongoose');
 var _ = require('underscore');
 var _l = require('lodash');
-let CompanyModel = mongoose.model('Companies_');
+let Tours = mongoose.model('Tours');
 let tiempoHoraAntesSalida = 1
-
+var _ = require("underscore");
 
 exports.searchSchedules = function(req, res) {
   console.log('Intentando recuperar horarios')
@@ -20,7 +20,7 @@ exports.searchSchedules = function(req, res) {
   let resultado_horarios =[];
 
   let horaSalida = "00:00"
-  let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("MM-DD-YYYY")
+  let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
   let nowDayOfWeek = moment(date_salida, "DD-MM-YYYY").format("dddd")
 
 	if(dateSalidaConvert.toString() == nowDate.toString()){
@@ -37,89 +37,56 @@ exports.searchSchedules = function(req, res) {
 
   if(company==-1){
   		filter = [
-					{"unidades.horarios.lugar_origen.city": salida.city},
-					{"unidades.horarios.lugar_origen.country": salida.country},
-					//{salidaCityOrElse : salida.name},
-					{"unidades.horarios.lugar_destino.city": destino.city},
-					{"unidades.horarios.lugar_destino.country":destino.country},
-					//{destinoCityOrElse : destino.name}
+					{"route.tracks.lugar_origen.city": salida.city},
+					{"route.tracks.lugar_origen.country": salida.country},
+					{"route.tracks.lugar_destino.city": destino.city},
+					{"route.tracks.lugar_destino.country":destino.country},
 				]
   }else{
   		filter = [
-					{"unidades.horarios.lugar_origen.city": salida.city},
-					{"unidades.horarios.lugar_origen.country": salida.country},
-					//{salidaCityOrElse : salida.name},
-					{"unidades.horarios.lugar_destino.city": destino.city},
-					{"unidades.horarios.lugar_destino.country":destino.country},
-					//{destinoCityOrElse : destino.name},
-					{"_id" : company}
+					{"route.tracks.lugar_origen.city": salida.city},
+					{"route.tracks.lugar_origen.country": salida.country},
+					{"route.tracks.lugar_destino.city": destino.city},
+					{"route.tracks.lugar_destino.country":destino.country},
+					{"id_company" : company}
 				]
   }
 
-	CompanyModel.find(
+
+
+
+
+	Tours.find(
 	{
 		$and: filter
-	}
-	).lean().exec(function(err, data){
+	},
+	function(err, data){
 		if(err){
       	res.status(500).send({message: 'Error al crear buscar horarios: ${err}'})
       }else{
 		   let len = data.length;
-		   //console.log("Numero de empresas resultado :" + len)
+		   console.log("Numero de empresas resultado :" + len)
+		   let tracks = [];
+		   _.each(data, (tour)=>{
+		   	_.each(tour.route.tracks, track=>{
+		   		if(track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida)
+		   			tracks.push(track);
+		   	});
+		   });
 
-		   let resultado =[]
+		   let result = _.filter(tracks, track=>{
+		  		return track.lugar_origen.city == salida.city && track.lugar_destino.city == destino.city
+		   });
 
-		  	for(let i=0; i< data.length; i++){
-		  		for(let j=0; j< data[i].unidades.length; j++){
-		  			for(let k=0; k< data[i].unidades[j].horarios.length; k++){
-		  				console.log(data[i].unidades[j].horarios[k].lugar_destino[destinoCityOrElse])
-		  				console.log(destino.name)
-		  					if(data[i].unidades[j].horarios[k].lugar_origen.city===salida.city
-		  						&& data[i].unidades[j].horarios[k].lugar_destino.city===destino.city
-		  						&& (data[i].unidades[j].horarios[k].hora_salida >= horaSalida)
-		  						&& _.contains(data[i].unidades[j].horarios[k].dias, _l.upperFirst(nowDayOfWeek))
-		  						&& data[i].unidades[j].horarios[k].lugar_origen[salidaCityOrElse] === salida.name
-		  						&& data[i].unidades[j].horarios[k].lugar_destino[destinoCityOrElse] === destino.name
-		  						&& data[i].unidades[j].horarios[k].isreservable === true
-		  						){
-
-		  						let duracion = moment(data[i].unidades[j].horarios[k].duracion, 'HH:mm').format('HH:mm');
-		  						let duracion_horas = moment.duration(duracion)
-								let time_salida = moment(data[i].unidades[j].horarios[k].hora_salida, 'HH:mm').format('HH:mm');
-								let time_llegada = moment(time_salida, 'HH:mm').add(duracion_horas).format('HH:mm');
-				  				let new_horarios =
-				  				{
-				  					"id"		  : data[i]._id,
-				  					"idUnidad"	  : data[i].unidades._id,
-				  					"cooperativa" : data[i].cooperativa,
-				  					"logo" 		  : data[i].logo,
-	                  		"ciudad_origen" : data[i].unidades[j].horarios[k].lugar_origen.city,
-				  					"pais_origen" : data[i].unidades[j].horarios[k].lugar_origen.country,
-				  					"lugar_origen" : data[i].unidades[j].horarios[k].lugar_origen.name,
-				  					"ciudad_destino" : data[i].unidades[j].horarios[k].lugar_destino.city,
-				  					"lugar_destino" : data[i].unidades[j].horarios[k].lugar_destino.name,
-	                  		"pais_destino" : data[i].unidades[j].horarios[k].lugar_destino.country,
-				  					"categoria" 	: data[i].unidades[j].horarios[k].tipo,
-				  					"hora_salida" : time_salida,
-				  					"hora_llegada" : time_llegada,
-				  					"precio"	  : data[i].unidades[j].horarios[k].precio,
-				  					"dias"        : data[i].unidades[j].horarios[k].dias,
-				  					"trayecto" : data[i].unidades[j].trayecto,
-				  					"duracion"   : duracion + ' h',
-				  					"isreserva"   : data[i].unidades[j].isreserva,
-	                  		"id_horarios" :   data[i].unidades[j].horarios[k]._id,
-	                  		"cambios" : "Directo",
-	                  		"tipo" : data[i].tipo,
-	                  		"isreservable": data[i].unidades[j].horarios[k].isreservable
-				  				}
-				  				resultado.push(new_horarios)
-		  					}
-		  			}
-		  		}
-		  	}
-	      //rutaMasCorta(peticion_lorigen, peticion_ldestino)
-		  	let resultado_ordenado = sortByKey(resultado, 'hora_salida')
+		  	let resultado_ordenado = sortByKey(result, 'departure')
+		  	console.log(resultado_ordenado);
 		  	res.send(resultado_ordenado)
+
+//&& track.departure >= horaSalida
+
+	      //rutaMasCorta(peticion_lorigen, peticion_ldestino)
+		  	//let resultado_ordenado = sortByKey(resultado, 'hora_salida')
+		  	//res.send(resultado_ordenado)
 
 	}
 	});

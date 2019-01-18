@@ -6,6 +6,7 @@ const moment = require("moment");
 
 let Tour = mongoose.model("Tours");
 let CompanyModel = mongoose.model("Companies_");
+const math = require('mathjs')
 
 //listar todos los timetables por empresa
 exports.listTimeTable = function(req, res) {
@@ -175,8 +176,16 @@ var configTours = function(data) {
                 return price._id == tour.prices._id;
               });
               let departure = sumOfTimes(tour.departure, track.tiempo_acumulado_salida);
+              let departureSplit = departure.split(":");
+              departure = departureSplit[0]+':'+departureSplit[1];
+              let amountDayDeparture = departureSplit[2];
+              let arrival_time = sumOfTimes(departure, (track.duracion_horas+':'+track.duracion_minutos));
+              let shortdate = moment(tour.shortdate, "YYYY-MM-DD").add(amountDayDeparture, "d").format("YYYY-MM-DD");
+              track.arrival_time = arrival_time;
               track.prices = priceCustom[0];
               track.departure = departure;
+              track.shortdate= shortdate;
+              track.isbooking = priceCustom[0].isbooking;
               return track;
             });
 
@@ -489,17 +498,14 @@ function sumOfTimes(t1, t2) {
             times[0] += hours;
             times[1] -= 60 * hours;
           }
+          let days =0;
           if(times[0] >= 24){
-            let tmp = this.simplificarDays(times[0]);
-            let days = math.fix(times[0] / 24)
-            console.log("tmp" + tmp)
-            console.log("tmp" + days)
+            days = math.fix(times[0] / 24); 
+            let tmp = simplificarDays(times[0]);
             times[0] =  tmp;
-            //times[1] -= 60 * hours;
-          }
-          console.log(times)
 
-          return ('0' + times[0]).slice(-2) + ':' + ('0' + times[1]).slice(-2);
+          }
+          return ('0' + times[0]).slice(-2) + ':' + ('0' + times[1]).slice(-2) + ':'+days
 
 }
 
