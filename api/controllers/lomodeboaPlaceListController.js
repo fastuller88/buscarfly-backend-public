@@ -22,6 +22,7 @@ exports.list_all_places_for_company = function(req, res) {
     err,
     companyPlaces
   ) {
+    console.log(companyPlaces)
     if (err) res.send(err);
     else if (companyPlaces) res.json(companyPlaces.places);
     else res.json([]);
