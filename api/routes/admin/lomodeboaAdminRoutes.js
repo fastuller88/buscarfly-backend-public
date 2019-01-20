@@ -70,4 +70,6 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/find/route/:id/:route")
     .get(lomodeboaAdminController.findRoute);
+
+   
 };

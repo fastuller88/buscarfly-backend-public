@@ -1,5 +1,6 @@
 "use strict";
 
+const config = require('../../config');
 var mongoose = require("mongoose");
 var _ = require("underscore");
 const moment = require("moment");
@@ -463,6 +464,41 @@ exports.deleteTimeTable = function(req, res) {
         });
     });
 };
+
+
+
+exports.createBooking = function(req, res) {
+    const data = req.body;
+    const tourId = mongoose.Types.ObjectId(data.tourId);
+    console.log("registrando booking temporal en tour " + tourId);    
+    const trackId = data.trackId;
+    const booking = data.booking;
+    const endMoment = moment().add(config.MINUTES_ALLOW_FINISH_BOOKING, 'minutes').unix();
+    booking._id = new mongoose.Types.ObjectId();
+    booking.tiempo_fin = endMoment;
+    booking.seats = [];
+    Tour.updateOne({
+            $and: [
+                { _id: tourId}, {"route.tracks.id":trackId },
+            ]
+        }, { $push: { "route.tracks.$.bookings": booking } },
+        (err, resp) => {
+            if (err){
+                console.log(err);
+                res.status(200).send({ message: err })
+            }
+            else {
+                console.log(resp);
+                res.status(200).send({ message: 'OK', id_booking: booking._id })
+            }
+        }
+    );
+};
+
+
+
+
+
 
 function sumOfTimes(t1, t2) {
     let times = [0, 0];

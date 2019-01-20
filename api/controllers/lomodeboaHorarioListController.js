@@ -51,9 +51,6 @@ exports.searchSchedules = function(req, res) {
     }
 
 
-
-
-
     Tours.find({
             $and: filter
         },
@@ -66,6 +63,7 @@ exports.searchSchedules = function(req, res) {
                 let tracks = [];
                 _.each(data, (tour) => {
                     _.each(tour.route.tracks, track => {
+                        track.idTour = tour._id;
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida)
                             tracks.push(track);
                     });

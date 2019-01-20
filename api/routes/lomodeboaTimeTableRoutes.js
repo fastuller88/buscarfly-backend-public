@@ -42,4 +42,9 @@ module.exports = function(app) {
     .route("/lomodeboa/admin/tours/new")
     .post(lomodeboaTimeTableControllers.newTour);
 
+  //agregar un booking
+  app
+    .route("/lomodeboa/admin/booking/new")
+    .post(lomodeboaTimeTableControllers.createBooking);     
+
 };
