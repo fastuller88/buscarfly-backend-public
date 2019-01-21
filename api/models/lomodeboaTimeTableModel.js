@@ -21,7 +21,7 @@ var TourSchema = new Schema({
     name: String
   },
   route: {},
-  seats:[],
+  seats:{},
   date_created: String
 });
 

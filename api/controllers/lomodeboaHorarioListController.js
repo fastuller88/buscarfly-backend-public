@@ -3,9 +3,10 @@ const moment = require('moment');
 let mongoose = require('mongoose');
 var _ = require('underscore');
 var _l = require('lodash');
-let Tours = mongoose.model('Tours');
+let Tour = mongoose.model('Tours');
 let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
+const config = require('../../config');
 
 exports.searchSchedules = function(req, res) {
     console.log('Intentando recuperar horarios')
@@ -51,7 +52,7 @@ exports.searchSchedules = function(req, res) {
     }
 
 
-    Tours.find({
+    Tour.find({
             $and: filter
         },
         function(err, data) {
@@ -85,6 +86,232 @@ exports.searchSchedules = function(req, res) {
             }
         });
 };
+
+
+//hay que borrar posiblmente
+exports.createBooking = function(req, res) {
+    // const data = req.body;
+    // const tourId = mongoose.Types.ObjectId(data.tourId);
+    // console.log("registrando booking temporal en tour " + tourId);
+    // const trackId = data.trackId;
+    // const booking = data.booking;
+    // const endMoment = moment().add(config.MINUTES_ALLOW_FINISH_BOOKING, 'minutes').unix();
+    // booking._id = new mongoose.Types.ObjectId();
+    // booking.tiempo_fin = endMoment;
+    // booking.seats = [];
+    // Tour.updateOne({
+    //         $and: [
+    //             //{ _id: tourId}, {"route.tracks.id":trackId },
+    //             { _id: tourId }
+    //         ]
+    //     }, { $push: { "route.tracks.$.bookings": booking } },
+    //     (err, resp) => {
+    //         if (err) {
+    //             console.log(err);
+    //             res.status(200).send({ message: err })
+    //         } else {
+    //             console.log(resp);
+    //             res.status(200).send({ message: 'OK', id_booking: booking._id })
+    //         }
+    //     }
+    // );
+};
+
+
+//agregar seat al booking en un tour
+exports.bookingSeat = function(req, res) {
+    const data = req.body;
+    const tourId = mongoose.Types.ObjectId(data.tourId);
+    console.log("Intentando reservar asiento " + tourId);
+    const track = data.track;
+    const seat = data.seat;
+    seat.booking_tracks[0].time_expire = moment().add(config.MINUTES_ALLOW_FINISH_BOOKING, 'minutes').unix();
+
+    //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
+
+    Tour.findOne({ _id: tourId, "seats.number": seat.number },
+        (err, tour) => {
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err })
+            } else {
+                //console.log(tour);
+                if (!tour)
+                    createSeat(tourId, seat);
+                 else
+                 	pushTramoInBookingTracks(tourId, seat)
+                //res.status(200).send({ message: 'OK', id_booking: booking._id })
+            }
+        }
+    );
+
+}
+
+function createSeat(tourId, seat) {
+    Tour.updateOne({ _id: tourId }, { $push: { "seats": seat } },
+        (err, res) => {
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err })
+            } else {
+                console.log(res);
+            }
+        }
+    );
+}
+
+function pushTramoInBookingTracks(tourId, seat) {
+	console.log(seat);
+    Tour.updateOne({ _id: tourId, "seats.number": seat.number }, 
+    	{ $push: { "seats.$.booking_tracks": seat.booking_tracks[0] } },
+        (err, res) => {
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err })
+            } else {
+                console.log(res);
+            }
+        }
+    );
+}
+
+
+//recueprar asientos disponibles para un tramo
+exports.getSeatsOfTour = function(req, res) {
+    const tourId = req.params.idTour;
+    const tramo = req.params.tramo;
+    const userId = req.params.idUser;
+    const code = req.params.code;
+
+    //const data = req.body;
+    //const tourId = mongoose.Types.ObjectId(data.tourId);
+    console.log("Recuperando asientos de" + tourId + " para el tramo " + tramo);
+    //const trackId = data.trackId;
+    //const track = data.track
+    findTrack(tourId, tramo).then(function(track) {
+        cleanSeatsExpirate(tourId, track.tramo_extendido, userId, code).then(function(result){
+            findSeatsForTrack(tourId, track.tramo_extendido).then(function(seats) {
+                res.status(200).send({ seats: seats, tramo: track.tramo_extendido })
+            });
+
+        });
+    });
+
+
+
+}
+
+//obtener el nombre del tramo
+var findTrack = function(tourId, trackId) {
+    console.log("Recuperando track de" + tourId + " para el tramo " + trackId);
+    tourId = mongoose.Types.ObjectId(tourId);
+    return new Promise(function(resolve, reject) {
+        Tour.findOne({
+                $and: [{ _id: tourId }]
+            },
+            (err, tours) => {
+                if (err) console.log(err);
+                else {
+                    let track = tours.route.tracks[trackId];
+                    resolve(track);
+                }
+            }
+        );
+    });
+};
+
+
+// limpiar los asientos caducados
+var cleanSeatsExpirate = function(tourId, tramo, seller, code) {
+	console.log(code)
+    console.log("Limpinado seats de" + tourId + " para el tramo " + tramo);
+    tourId = mongoose.Types.ObjectId(tourId);
+    return new Promise(function(resolve, reject) {
+        let filtro = {
+            $and: [{ _id: tourId }, {"seats.booking_tracks.seller": seller}]
+        };
+
+        let filtroPull  = {
+        	$or:
+        	[
+        		{ "seller": seller, "name": tramo, "is_local_sale":true, "is_payment": false}, 
+        		//{ "seller": seller, "name": tramo, "is_local_sale":false, "is_payment": false, time_expire: {$gte: moment().unix()}}
+        	]
+        }
+
+        Tour.updateMany(
+            filtro,
+            { $pull: { "seats.$.booking_tracks": filtroPull }} ,
+            function(err, company) {
+                if (err) {
+                    console.log(err);
+
+                } else {
+                    //console.log(company);
+                    resolve(true)
+                }
+            }
+        );
+    });
+
+}
+
+
+
+
+
+//obtener asientos ocuapdos
+var findSeatsForTrack = function(tourId, tramo) {
+    console.log("Recuperando seats de" + tourId + " para el tramo " + tramo);
+    tourId = mongoose.Types.ObjectId(tourId);
+
+    return new Promise(function(resolve, reject) {
+        Tour.findOne({
+                $and: [{ _id: tourId }]
+            },
+            (err, tours) => {
+                if (err) console.log(err);
+                else {
+                	  let seats = [];
+                    _.each(tours.seats, seat => {
+                        if (!isTrackPartOfPath(tramo, seat.booking_tracks)){
+                            seats.push(seat);
+                        }
+                    });
+                    console.log(seats);
+                    resolve(seats);
+                }
+            }
+        );
+    });
+};
+
+
+function isTrackPartOfPath(track, bookingTracks) {
+    const trackSplit = track.split(" - ");
+    // Para saber si hay dos tramos coincidentes en una reserva, el tramo no esta disponible
+    // Recorrer cada elemento del tramo buscado y tramos reservados
+    let isBooking = true;
+
+    if(bookingTracks.length > 0){
+	    _.each(bookingTracks, bkt => {
+	        const bktSplit = bkt.name.split(" - ");
+	        var contadorTramos = 0;
+	        _.each(bktSplit, sectionBookingTrack => {
+	            _.each(trackSplit, sectionTrack => {
+	                if (sectionTrack == sectionBookingTrack)
+	                    contadorTramos++;
+	                if (contadorTramos >= 2)
+	                    isBooking = false;
+	            });
+	        });
+
+	    });
+	 }
+    return isBooking;
+}
+
+
 
 
 function sortByKey(array, key) {
