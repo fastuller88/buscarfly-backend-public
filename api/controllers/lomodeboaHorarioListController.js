@@ -191,7 +191,7 @@ exports.getSeatsOfTour = function(req, res) {
     findTrack(tourId, tramo).then(function(track) {
         cleanSeatsExpirate(tourId, track.tramo_extendido, userId, code).then(function(result){
             findSeatsForTrack(tourId, track.tramo_extendido).then(function(seats) {
-                res.status(200).send({ seats: seats, tramo: track.tramo_extendido })
+                res.status(200).send({ seats: seats, tramo: track.tramo_extendido, track:track})
             });
 
         });
@@ -213,6 +213,7 @@ var findTrack = function(tourId, trackId) {
                 if (err) console.log(err);
                 else {
                     let track = tours.route.tracks[trackId];
+                    track.unity = tours.unity;
                     resolve(track);
                 }
             }
