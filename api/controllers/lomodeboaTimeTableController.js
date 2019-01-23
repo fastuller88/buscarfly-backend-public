@@ -196,6 +196,7 @@ var configTours = function(data) {
                     //console.log(result[0]);
                     //console.log(rutaCustom);
 
+                    let companyParse = {name: company.cooperativa, adress: company.direccion, telephone: company.telefono, logo:company.logo};
                     let tourCustom = {
                         _id: mongoose.Types.ObjectId(),
                         id_company: companyId,
@@ -208,7 +209,8 @@ var configTours = function(data) {
                         overbooking: tour.overbooking,
                         route: result[0],
                         prices: tour.prices,
-                        unity: tour.unity
+                        unity: tour.unity,
+                        company: companyParse
                     };
 
                     //console.log(tourCustom.route);

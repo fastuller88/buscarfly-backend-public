@@ -22,7 +22,8 @@ var TourSchema = new Schema({
   },
   route: {},
   seats:{},
-  date_created: String
+  date_created: String,
+  company: {}
 });
 
 module.exports = mongoose.model("Tours", TourSchema);

@@ -140,7 +140,7 @@ exports.bookingSeat = function(req, res) {
                     createSeat(tourId, seat);
                  else
                  	pushTramoInBookingTracks(tourId, seat)
-                //res.status(200).send({ message: 'OK', id_booking: booking._id })
+                res.status(200).send({ message: 'OK'})
             }
         }
     );
@@ -162,7 +162,7 @@ function createSeat(tourId, seat) {
 
 function pushTramoInBookingTracks(tourId, seat) {
 	console.log(seat);
-    Tour.updateOne({ _id: tourId, "seats.number": seat.number }, 
+    Tour.updateOne({ _id: tourId, "seats.number": seat.number },
     	{ $push: { "seats.$.booking_tracks": seat.booking_tracks[0] } },
         (err, res) => {
             if (err) {
@@ -214,6 +214,7 @@ var findTrack = function(tourId, trackId) {
                 else {
                     let track = tours.route.tracks[trackId];
                     track.unity = tours.unity;
+                    track.company = tours.company;
                     resolve(track);
                 }
             }
@@ -235,24 +236,64 @@ var cleanSeatsExpirate = function(tourId, tramo, seller, code) {
         let filtroPull  = {
         	$or:
         	[
-        		{ "seller": seller, "name": tramo, "is_local_sale":true, "is_payment": false}, 
+        		{ "seller": seller, "name": tramo, "is_local_sale":true, "is_payment": false},
         		//{ "seller": seller, "name": tramo, "is_local_sale":false, "is_payment": false, time_expire: {$gte: moment().unix()}}
         	]
         }
 
-        Tour.updateMany(
-            filtro,
-            { $pull: { "seats.$.booking_tracks": filtroPull }} ,
-            function(err, company) {
-                if (err) {
-                    console.log(err);
+        Tour.findOne({
+                $and: [{ _id: tourId }]
+            },
+            (err, tours) => {
+                if (err) console.log(err);
+                else {
+                    let seats = tours.seats;
+                    let seatsBooking = _.map(seats, seat=>{
+                        let bktBookings = _.filter(seat.booking_tracks, bkt=>{
+                            return bkt.is_payment == true || bkt.name != tramo || bkt.seller != seller || bkt.is_local_sale == false
+                            || (bkt.is_local_sale == true && bkt.time_expire >= moment.unix());
+                        });
+                        seat.booking_tracks = bktBookings;
+                        return seat;
 
-                } else {
-                    //console.log(company);
-                    resolve(true)
+                    });
+
+                    //console.log(seatsBooking)
+
+                    Tour.updateOne({
+                            $and: [{ _id: tourId }]
+                        },
+                        { $set: { seats:seatsBooking } },
+                        (err, tours) => {
+                            if(err)
+                                console.log(err)
+                            else
+                                console.log(tours)
+                                resolve(true)
+
+                        });
+
+
+                    //tours.seats = seatsBooking;
+
                 }
             }
         );
+
+
+        // Tour.updateMany(
+        //     filtro,
+        //     { $pull: { "seats.$.booking_tracks": filtroPull }} ,
+        //     function(err, company) {
+        //         if (err) {
+        //             console.log(err);
+
+        //         } else {
+        //             //console.log(company);
+        //             resolve(true)
+        //         }
+        //     }
+        // );
     });
 
 }
@@ -293,7 +334,7 @@ function isTrackPartOfPath(track, bookingTracks) {
     // Para saber si hay dos tramos coincidentes en una reserva, el tramo no esta disponible
     // Recorrer cada elemento del tramo buscado y tramos reservados
     let isBooking = true;
-
+    if(bookingTracks){
     if(bookingTracks.length > 0){
 	    _.each(bookingTracks, bkt => {
 	        const bktSplit = bkt.name.split(" - ");
@@ -309,7 +350,43 @@ function isTrackPartOfPath(track, bookingTracks) {
 
 	    });
 	 }
+    }
     return isBooking;
+}
+
+
+
+//agregar seat al booking en un tour
+exports.payBookingSeat = function(req, res) {
+    const data = req.body;
+    const tourId = mongoose.Types.ObjectId(data.tourId);
+    console.log("Intentando pagar asientos " + tourId);
+    const passangers = data.passangers;
+    const track = data.track;
+
+    //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
+    let options = {upsert: true, new: true, setDefaultsOnInsert: true};
+    _.each(passangers, passanger=>{
+        let number = parseInt(passanger.number);
+        console.log("reservado asiento " + number + " para el tramo " + track);
+        Tour.updateOne(
+            { _id: tourId},
+            { $set: { "seats.$[seat].booking_tracks.$[bkt].passanger": passanger, "seats.$[seat].booking_tracks.$[bkt].is_payment" : true  } },
+            {arrayFilters: [{ "seat.number": number }, { "bkt.name": track }]},
+            (err, tour) => {
+                if (err) {
+                    console.log(err);
+                    res.status(200).send({ message: err })
+                } else {
+                    console.log(tour);
+                    if(passangers.indexOf(passanger) +1 == passangers.length)
+                        res.status(200).send({ message: 'OK'})
+                }
+            }
+        );
+
+    });
+   
 }
 
 

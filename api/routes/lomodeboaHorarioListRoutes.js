@@ -18,4 +18,11 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/tour/seats/:idTour/:tramo/:idUser/:code")
     .get(lomodeboaHorarioListControllers.getSeatsOfTour);
+
+// pagar booking
+  //agregar un booking
+  app
+    .route("/lomodeboa/admin/seat/booking/pay")
+    .post(lomodeboaHorarioListControllers.payBookingSeat);
+
 };
