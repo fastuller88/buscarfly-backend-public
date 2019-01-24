@@ -2,7 +2,26 @@ var app = require('./app');
 var port = 3000;
 var https	 = require('https');
 var fs		 = require('fs');
-app.listen(port);
+const server = app.listen(port);
+
+const io = require('socket.io')(server);
+
+io.sockets.on('connection', function(socket) {
+  socket.on('disconnect', function () {
+  	console.log("++++++++++++++++++++ a user disconnect con socket id: "+socket.id);
+  });
+   console.log("++++++++++++++++++++ a user connected con socket id: "+socket.id);
+    socket.on('room', function(room) {
+    	console.log("******************** user connected in room (tour) " +room)
+        socket.join(room);
+		    socket.on('SEND_MESSAGE', function(data) {
+		    	console.log("--------------------- asiento "+data.number);
+		   	io.sockets.in(room).emit('MESSAGE', data);
+		   	//socket.broadcast.to(room).emit('MESSAGE', data);
+		    });
+    });
+});
+
 /*
 var credentials = {
 	key: fs.readFileSync("./ssl/mitierra.key", 'utf8'), //la clave SSL, que es el primer archivo que generamos ;)
