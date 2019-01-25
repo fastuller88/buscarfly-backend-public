@@ -14,10 +14,15 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/admin/seat/booking")
     .post(lomodeboaHorarioListControllers.bookingSeat);
-
+//obtener la lista de asientos ocupados y borrar los quen han caducado
   app
     .route("/lomodeboa/admin/tour/seats/:idTour/:tramo/:idUser/:code")
     .get(lomodeboaHorarioListControllers.getSeatsOfTour);
+
+//recargar la lista de asientos ocupados sin borrar los propios
+  app
+    .route("/lomodeboa/admin/tour/reload/seats/:idTour/:tramo/:idUser/:code")
+    .get(lomodeboaHorarioListControllers.getReloadSeatsOfTour);    
 
 // pagar booking
   //agregar un booking
