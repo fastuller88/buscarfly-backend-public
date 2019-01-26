@@ -516,7 +516,7 @@ exports.findRoute = function(req, res) {
                     });
                     res.status(200).send({ message: "OK", data: result });
                 } else {
-                    res.status(200).send({ message: "OK", data: [] });
+                    res.status(500).send({ message: "Ruta no enonctrada", data: [] });
                 }
             }
         }
