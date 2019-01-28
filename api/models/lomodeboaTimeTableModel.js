@@ -21,6 +21,7 @@ var TourSchema = new Schema({
     name: String
   },
   route: {},
+  //amount_seats_booking: Number,
   seats:{},
   date_created: String,
   company: {}

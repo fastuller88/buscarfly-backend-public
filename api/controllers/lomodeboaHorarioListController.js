@@ -63,10 +63,14 @@ exports.searchSchedules = function(req, res) {
                 console.log("Numero de empresas resultado :" + len)
                 let tracks = [];
                 _.each(data, (tour) => {
+                    let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
                     _.each(tour.route.tracks, track => {
                         track.idTour = tour._id;
-                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida)
+                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida){
+                            track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
+                            track.amount_seats_unity = amountSeatsUnity;
                             tracks.push(track);
+                        }
                     });
                 });
 
@@ -85,6 +89,26 @@ exports.searchSchedules = function(req, res) {
 
             }
         });
+};
+
+function getAoumntSeatsUnity(floors) {
+    let numberSeatsUnity = 0;
+    _.each(floors, floor=>{ numberSeatsUnity+= parseInt(floor.number)});
+    return numberSeatsUnity;
+}
+
+function getAmoutSeatsAviablesInTour(track, seats){
+    console.log("recuperando número de asientos reservados para el tramo "+track);
+    console.log(seats)
+    let seatsBooking = _.filter(seats, seat=>{
+        let seatBkt = _.filter(seat.booking_tracks, bkt=>{
+            return bkt.name === track
+        });
+        return seatBkt.length > 0;
+    });
+    let numberSeatsBooking = seatsBooking.length;
+    console.log("******** asientos reservados *** : " + numberSeatsBooking)
+    return numberSeatsBooking;
 };
 
 
@@ -135,11 +159,27 @@ exports.bookingSeat = function(req, res) {
                 res.status(200).send({ message: err })
             } else {
                 //console.log(tour);
-                if (!tour)
+                if (!tour){
+                    //crear asiento si no existe
                     createSeat(tourId, seat);
+                    res.status(200).send({ message: 'OK' })
+                }
                 else
-                    pushTramoInBookingTracks(tourId, seat)
-                res.status(200).send({ message: 'OK' })
+                    //function(tourId, number, tramo)
+                    chekSeatAviability(data.tourId, seat.number, seat.booking_tracks[0].name).then(function(result)
+                        {
+                            if(result == true){
+                                console.log("********************** asiento DISPONIBLE")
+                                pushTramoInBookingTracks(tourId, seat);
+                                res.status(200).send({ message: 'OK' })
+                            }
+                            else{
+                                 console.log("********************** asiento no disponible")
+                                 res.status(500).send({ message: "Bussy" })
+                            }
+                        });
+
+
             }
         }
     );
@@ -147,11 +187,13 @@ exports.bookingSeat = function(req, res) {
 }
 
 function createSeat(tourId, seat) {
-    Tour.updateOne({ _id: tourId }, { $push: { "seats": seat } },
+    Tour.updateOne({ _id: tourId }, {
+        //$inc: {amount_seats_booking: 1 },
+        $push: { "seats": seat} 
+    },
         (err, res) => {
             if (err) {
                 console.log(err);
-                res.status(200).send({ message: err })
             } else {
                 console.log(res);
             }
@@ -172,6 +214,43 @@ function pushTramoInBookingTracks(tourId, seat) {
         }
     );
 }
+
+
+//obtener el nombre del tramo
+var chekSeatAviability = function(tourId, number, tramo) {
+    console.log("Verificando disponibilidad para track de" + tourId + " para el tramo " + tramo + "en el asiento: " + number);
+    tourId = mongoose.Types.ObjectId(tourId);
+    //number = parseInt(number);
+    return new Promise(function(resolve, reject) {
+        Tour.findOne({
+                $and: [{ _id: tourId, "seats.number" : number}]
+            },
+            (err, tours) => {
+                if (err){
+                    console.log(err);
+                    reject();
+                }
+                else {
+                    //console.log(tours)
+
+                    let seatToBook = _.filter(tours.seats, seat =>{
+                        return seat.number == number;
+                    });
+
+                    let sbkt = _.filter(seatToBook[0].booking_tracks, bkt=>{
+                        return bkt.name == tramo;
+                    });
+                    console.log("00000000000000000000000000000000000000")
+                    //console.log(sbkt)
+                    let isAviableSeat = sbkt.length > 0 ? false : true;
+                    console.log("++++++++++--+ is aviabe" + isAviableSeat);
+                    resolve(isAviableSeat);
+                }
+            }
+        );
+    });
+};
+
 
 
 //recueprar asientos disponibles para un tramo
@@ -228,7 +307,14 @@ var findTrack = function(tourId, trackId) {
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
                         track.company = tours.company;
-                        resolve(track);
+                        let nowDate = moment().format("YYYY-MM-DD");
+                        let nowTime = moment().format('HH:mm').toString();
+                        let dateDepartureTour = tours.shortdate;
+                        let timeDepartureTour = tours.departure;
+                        if(nowDate <= dateDepartureTour && nowTime <= timeDepartureTour)
+                            resolve(track);
+                        else
+                            reject("El tour ya no esta disponible");
                     } catch (err) {
                         console.log(err)
                         reject(err);
@@ -378,9 +464,9 @@ exports.payBookingSeat = function(req, res) {
     _.each(passangers, passanger => {
         let number = parseInt(passanger.number);
         console.log("reservado asiento " + number + " para el tramo " + track);
-        Tour.updateOne({ _id: tourId }, 
-            { $set: { "seats.$[seat].booking_tracks.$[bkt].passanger": passanger, 
-            "seats.$[seat].booking_tracks.$[bkt].is_payment": true } }, 
+        Tour.updateOne({ _id: tourId },
+            { $set: { "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
+            "seats.$[seat].booking_tracks.$[bkt].is_payment": true } },
             { arrayFilters: [{ "seat.number": number }, { "bkt.name": track }] },
             (err, tour) => {
                 if (err) {
@@ -410,8 +496,8 @@ exports.unBookingSeat = function(req, res) {
     console.log("------ quitando track ---- " + track + " ------ en el asiento -----" + number) ;
     //console.log(seat);
 
-    Tour.updateOne({ _id: tourId, "seats.booking_tracks.name": track , "seats.number": number}, 
-        { $pull: { "seats.$.booking_tracks" : {name: track}}}, 
+    Tour.updateOne({ _id: tourId, "seats.booking_tracks.name": track , "seats.number": number},
+        { $pull: { "seats.$.booking_tracks" : {name: track}}},
         (err, tour) => {
             if (err) {
                 console.log(err);
