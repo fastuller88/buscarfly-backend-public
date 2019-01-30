@@ -43,5 +43,14 @@ module.exports = function(app) {
     .post(lomodeboaTimeTableControllers.newTour);
 
 
+  //agregar un solo tour
+  app
+    .route("/lomodeboa/admin/timetable/one/insert")
+    .post(lomodeboaTimeTableControllers.addOneTour);
+
+  //agregar un solo tour
+  app
+    .route("/lomodeboa/admin/timetable/one/update")
+    .post(lomodeboaTimeTableControllers.updateOneTour);
 
 };

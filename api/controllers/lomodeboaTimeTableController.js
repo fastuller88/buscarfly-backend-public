@@ -258,6 +258,40 @@ exports.updateTours = function(req, res) {
     }
 };
 
+
+//esta es otra versión de update tours para cuando se hace un por uno y no 
+//toda la lista como versión previa 
+exports.addOneTour = function(req, res) {
+    const data = req.body;
+    const companyId = mongoose.Types.ObjectId(data.companyId);
+    let timetableId = mongoose.Types.ObjectId(data.timetableId);
+    console.log(
+        "Intentando registrar tours in timetables en company " +
+        companyId +
+        " timetable " +
+        timetableId
+    );
+    let tours = _.map(data.data, tour => {
+        tour.id_company = companyId;
+        tour.id_timetable = timetableId;
+        tour._id = mongoose.Types.ObjectId();
+        return tour;
+    });
+    //console.log(tours);
+    if (_.has(data, "date")) {
+        //elimina los tours del dia DATE
+        //deleteTours(data).then(function(result) {
+            configTours(data).then(function(tours) {
+                Tour.insertMany(tours, function(err) {
+                    if (err) res.status(500).send({ message: err });
+                    else res.status(200).send({ message: "OK" });
+                });
+            });
+        //});
+    }
+};
+
+
 //retornar los tours de un dia especifico en el timetable
 exports.findToursInTimeTable = function(req, res) {
     //console.log(req.params)
@@ -409,23 +443,68 @@ var deleteTours = function(data) {
         const companyId = mongoose.Types.ObjectId(data.companyId);
         const timeTableId = mongoose.Types.ObjectId(data.timetableId);
         let date = moment(data.date, "DD-MM-YYYY").format("YYYY-MM-DD");
-        Tour.deleteMany({
+        // Tour.deleteMany({
+        //         $and: [
+        //             { id_company: companyId },
+        //             { id_timetable: timeTableId },
+        //             { shortdate: date }
+        //         ]
+        //     },
+        //     err => {
+        //         if (err) console.log(err);
+        //         else {
+        //             console.log("eliminados correctamente");
+        //             resolve();
+        //         }
+        //     }
+        // );
+        Tour.find({
                 $and: [
                     { id_company: companyId },
                     { id_timetable: timeTableId },
                     { shortdate: date }
                 ]
             },
-            err => {
+            (err, tours) => {
                 if (err) console.log(err);
                 else {
-                    console.log("eliminados correctamente");
-                    resolve();
+                    _.each(tours, tour=>{
+                        tryToDeleteOneTour(tour);
+                        if (tours.indexOf(tour) + 1 == tours.length) {
+                            resolve()
+                        }
+                    })
                 }
             }
         );
+
     });
 };
+
+
+function tryToDeleteOneTour(tour){
+    let seats = tour.seats;
+    let counterBooking = 0;
+    _.each(seats, (seat)=>{
+        let tracksBooked = _.filter(seat.booking_tracks, (bkt)=>{
+          return bkt.is_payment == true
+        });
+        if(tracksBooked.length > 0)
+          counterBooking++;
+    });
+    if(counterBooking == 0){
+        Tour.deleteOne(
+            {_id: tour._id },
+            (err) => {
+                if (err) console.log(err);
+                else {
+                    console.log("eliminado correctamente " + tour._id);
+                }
+            }
+        );
+    }
+
+}
 
 //eliminar tours en el rango de dias para un template de una company
 exports.deleteTours = function(req, res) {
@@ -466,8 +545,6 @@ exports.deleteTimeTable = function(req, res) {
         });
     });
 };
-
-
 
 
 

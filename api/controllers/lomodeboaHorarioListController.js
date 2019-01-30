@@ -189,7 +189,7 @@ exports.bookingSeat = function(req, res) {
 function createSeat(tourId, seat) {
     Tour.updateOne({ _id: tourId }, {
         //$inc: {amount_seats_booking: 1 },
-        $push: { "seats": seat} 
+        $push: { "seats": seat}
     },
         (err, res) => {
             if (err) {
@@ -423,7 +423,7 @@ var findSeatsForTrack = function(tourId, tramo) {
     });
 };
 
-
+//determinia si un track es parte de una ruta
 function isTrackPartOfPath(track, bookingTracks) {
     const trackSplit = track.split(" - ");
     // Para saber si hay dos tramos coincidentes en una reserva, el tramo no esta disponible
@@ -510,6 +510,35 @@ exports.unBookingSeat = function(req, res) {
     );
 }
 
+
+// actualizar campos en el tour
+exports.changeInTour = function(req, res) {
+    const data = req.body;
+    const tourId = mongoose.Types.ObjectId(data.tourId);
+    const value = data.value;
+    const attr = String(data.attr).trim();
+    console.log("Cambiando atributo " + attr + " al valor " + value + " del tour " + tourId);
+    Tour.findOne({ _id: tourId, },
+        (err, tour) => {
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err });
+            } else {
+               tour[attr] = value;
+               return tour.save();
+
+            }
+        }
+    ).then(tour=>{
+       notifyChangesInTour();
+       res.status(200).send({ message: 'OK', data: tour });
+    })
+}
+
+
+function notifyChangesInTour(){
+    //TODO: enviar correo electrónico notificando cambios en el tour
+};
 
 
 

@@ -34,5 +34,10 @@ module.exports = function(app) {
         .route("/lomodeboa/admin/seat/unbooking")
         .post(lomodeboaHorarioListControllers.unBookingSeat);
 
+    //actualizar unity en un tour
+    app
+        .route("/lomodeboa/admin/tour/change_in_tour")
+        .post(lomodeboaHorarioListControllers.changeInTour);
+
 
 };
