@@ -291,6 +291,10 @@ exports.addOneTour = function(req, res) {
     }
 };
 
+exports.updateOneTour = function(req, res) {
+
+};
+
 
 //retornar los tours de un dia especifico en el timetable
 exports.findToursInTimeTable = function(req, res) {
