@@ -45,12 +45,17 @@ module.exports = function(app) {
 
   //agregar un solo tour
   app
-    .route("/lomodeboa/admin/timetable/one/insert")
+    .route("/lomodeboa/admin/timetable/tour/one/insert")
     .post(lomodeboaTimeTableControllers.addOneTour);
 
   //agregar un solo tour
   app
-    .route("/lomodeboa/admin/timetable/one/update")
+    .route("/lomodeboa/admin/timetable/tour/one/update")
     .post(lomodeboaTimeTableControllers.updateOneTour);
+
+  // eliminar un tour
+  app
+    .route("/lomodeboa/admin/timetable/tour/one/delete")
+    .post(lomodeboaTimeTableControllers.deleteOneTour);
 
 };

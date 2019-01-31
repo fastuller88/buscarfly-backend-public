@@ -259,8 +259,8 @@ exports.updateTours = function(req, res) {
 };
 
 
-//esta es otra versión de update tours para cuando se hace un por uno y no 
-//toda la lista como versión previa 
+//esta es otra versión de update tours para cuando se hace un por uno y no
+//toda la lista como versión previa
 exports.addOneTour = function(req, res) {
     const data = req.body;
     const companyId = mongoose.Types.ObjectId(data.companyId);
@@ -292,8 +292,53 @@ exports.addOneTour = function(req, res) {
 };
 
 exports.updateOneTour = function(req, res) {
+    console.log("intentando actualizar tour")
+    let data = req.body;
+    const tour = data.tour;
+    let hasTickets = data.tickets;
+    const messageForPassangers = data.mensaje;
+    //console.log(messageForPassangers)
+    const departure = tour.departure;
+    const unity = tour.unity;
+    if(hasTickets){
+        Tour.updateOne(
+            {_id: tour._id },
+            { $set: {"departure":  departure, "unity": unity}},
+            (err, to) => {
+                if (err){
+                    console.log(err);
+                    res.status(500).send({ message: err });
+                }
+                else{
+                    notifyAllPassanger(tour, messageForPassangers);
+                    console.log(to);
+                    res.status(200).send({ message: "OK" });
+                }
+            }
+        );
+    }else{
+        Tour.updateOne(
+            {_id: tour._id },
+            {$set: tour}, {upsert:true},
+            (err, to) => {
+                if (err){
+                    console.log(err);
+                    res.status(500).send({ message: err });
+                }
+                else{
+                    console.log(to);
+                    res.status(200).send({ message: "OK" });
+                }
+            }
+        );        
+    }
 
 };
+
+function notifyAllPassanger(tour, message){
+    console.log("TODO: notificar pasajeros " + message)
+    //TODO: enviar correos electrónico informando el cambio
+}
 
 
 //retornar los tours de un dia especifico en el timetable
@@ -486,7 +531,26 @@ var deleteTours = function(data) {
 };
 
 
-function tryToDeleteOneTour(tour){
+//eliminar tours en el rango de dias para un template de una company
+
+exports.deleteOneTour = function(req, res) {
+    console.log("eliminando un tour");
+    let data = req.body;
+    let tour = data.tour;
+    tryToDeleteOneTour(tour).then(result => {
+        if(result)
+            res.status(200).send({ message: "ok" });
+        else
+            res.status(500).send({ message: "No se puede eliminar" });
+    });
+};
+
+
+
+//eliminar tour si no tiene asientos reservados
+var tryToDeleteOneTour = function(tour) {
+    //console.log(data)
+    return new Promise(function(resolve, reject) {
     let seats = tour.seats;
     let counterBooking = 0;
     _.each(seats, (seat)=>{
@@ -500,14 +564,16 @@ function tryToDeleteOneTour(tour){
         Tour.deleteOne(
             {_id: tour._id },
             (err) => {
-                if (err) console.log(err);
-                else {
+                if (err)
+                    console.log(err)
+                else{
                     console.log("eliminado correctamente " + tour._id);
+                    resolve(true)
                 }
             }
         );
-    }
-
+    }else resolve(false)
+    })
 }
 
 //eliminar tours en el rango de dias para un template de una company
