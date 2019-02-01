@@ -517,12 +517,16 @@ var deleteTours = function(data) {
             (err, tours) => {
                 if (err) console.log(err);
                 else {
-                    _.each(tours, tour=>{
-                        tryToDeleteOneTour(tour);
-                        if (tours.indexOf(tour) + 1 == tours.length) {
-                            resolve()
-                        }
-                    })
+                    if(tours.length > 0){
+                        _.each(tours, tour=>{
+                            tryToDeleteOneTour(tour);
+                            if (tours.indexOf(tour) + 1 == tours.length) {
+                                resolve()
+                            }
+                        })
+                    }else{
+                        reject()
+                    }
                 }
             }
         );
@@ -592,7 +596,11 @@ exports.deleteTours = function(req, res) {
             if (listDates.indexOf(actualDate) + 1 == listDates.length) {
                 res.status(200).send({ message: "ok" });
             }
-        });
+        }, err=>{
+            console.log(err)
+            res.status(500).send({message: "problemas en la eliminación"})
+            }
+        );
     });
 };
 
