@@ -91,6 +91,61 @@ exports.searchSchedules = function(req, res) {
         });
 };
 
+
+// recuperar los tour de un dia para una empresa
+
+exports.searchSchedulesOneDay = function(req, res) {
+    console.log('Intentando recuperar horarios de una empresa para un día específico')
+    const data = req.body;
+    const nowDate = moment().format("YYYY-MM-DD")
+    let date_salida = data.date_salida
+    let company = data.companyId
+    let resultado_horarios = [];
+    let horaSalida = "00:00"
+    let now =  moment().format('HH:mm').toString();
+    let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
+    let tiempoHoraAntesSalida = -2;
+    if (dateSalidaConvert.toString() == nowDate.toString()) {
+        console.log("misma fecha")
+        horaSalida = moment().add(tiempoHoraAntesSalida, "hour").format('HH:mm').toString();
+    }
+    let filter = [
+        { "id_company": company }
+    ];
+
+    Tour.find({
+            $and: filter
+        },
+        function(err, data) {
+            if (err) {
+                res.status(500).send({ message: 'Error al crear buscar horarios: ${err}' })
+            } else {
+                let len = data.length;
+                console.log("Numero de empresas resultado :" + len)
+                let tracks = [];
+                _.each(data, (tour) => {
+                    let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
+                    _.each(tour.route.tracks, track => {
+                        track.idTour = tour._id;
+                        track.unity = tour.unity;
+                        if(track.departure >= now) track.status = "ontime"; else track.status = "let";
+                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida){
+                            track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
+                            track.amount_seats_unity = amountSeatsUnity;
+
+                            track.color = tour.route.color;
+                            tracks.push(track);
+                        }
+                    });
+                });
+                let resultado_ordenado = sortByKey(tracks, 'departure')
+                res.send(resultado_ordenado)
+            }
+        });
+};
+
+
+
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;
     _.each(floors, floor=>{ numberSeatsUnity+= parseInt(floor.number)});

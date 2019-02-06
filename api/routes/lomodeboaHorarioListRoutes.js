@@ -39,5 +39,8 @@ module.exports = function(app) {
         .route("/lomodeboa/admin/tour/change_in_tour")
         .post(lomodeboaHorarioListControllers.changeInTour);
 
+    // buscar todos los tours de un determinado dia para una empresa
+    app.route('/lomodeboa/schedule/find/oneday')
+        .post(lomodeboaHorarioListControllers.searchSchedulesOneDay);
 
 };
