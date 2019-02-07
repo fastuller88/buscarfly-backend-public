@@ -14,7 +14,7 @@ var HorarioSchema = new Schema({
   },
   dias: {
     type: String,
-  }, 
+  },
   tipo: {
     type: String,
   },
@@ -23,7 +23,7 @@ var HorarioSchema = new Schema({
   },
   isreserva: {
     type: Boolean,
-  }       
+  }
 });
 
 var TrayectoSchema = new Schema({
@@ -33,23 +33,23 @@ var TrayectoSchema = new Schema({
   },
   lugar_origen: {
     type: String,
-  }, 
+  },
   pais_origen: {
     type: String,
-  },    
+  },
   ciudad_destino: {
     type: String,
   },
   lugar_destino: {
     type: String,
-  }, 
+  },
   pais_destino: {
     type: String,
   },
   via: {
     type: String,
   },
-  horario: HorarioSchema  
+  horario: HorarioSchema
 });
 
 
@@ -60,7 +60,7 @@ var CompanieSchema = new Schema({
   },
   tipo: {
     type: String,
-  }, 
+  },
   direccion: {
     type: String,
   },
@@ -71,7 +71,7 @@ var CompanieSchema = new Schema({
     type: String,
   },
   trayecto: TrayectoSchema
-           
+
 });
 
 module.exports = mongoose.model('Companies', CompanieSchema);

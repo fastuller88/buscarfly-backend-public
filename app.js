@@ -17,6 +17,7 @@ require('./api/models/lomodeboaCompanyModel');
 require('./api/models/lomodeboaCompanyPlacesModel');
 require('./api/models/lomodeboaPlacesModel');
 require('./api/models/lomodeboaTimeTableModel');
+require('./api/models/lomodeboaPaymentsModel');
 
 
 

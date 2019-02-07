@@ -1,0 +1,29 @@
+"use strict";
+var mongoose = require("mongoose");
+var Schema = mongoose.Schema;
+
+var PaymentsSchema = {};
+var DetailPaymentSchema = {};
+
+PaymentsSchema = new Schema({
+  _id: Schema.Types.ObjectId,
+  id_tour: Schema.Types.ObjectId,
+  date_created: String,
+  total: Number,
+  status: String,
+  client: {},
+  agent: Schema.Types.ObjectId,
+  channel: String,
+  detail:[DetailPaymentSchema]
+});
+
+DetailPaymentSchema = new Schema({
+  track_name: String,
+  seat_number: Number,
+  name_passanger: String,
+  type_passanger: String,
+  total: Number
+});
+
+module.exports = mongoose.model("DetailPayment", DetailPaymentSchema);
+module.exports = mongoose.model("Payments", PaymentsSchema);

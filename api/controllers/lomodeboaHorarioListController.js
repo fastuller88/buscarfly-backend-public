@@ -4,6 +4,7 @@ let mongoose = require('mongoose');
 var _ = require('underscore');
 var _l = require('lodash');
 let Tour = mongoose.model('Tours');
+let Payment = mongoose.model('Payments');
 let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
 const config = require('../../config');
@@ -145,6 +146,50 @@ exports.searchSchedulesOneDay = function(req, res) {
 };
 
 
+//buscar todos los tickets de una empresa por rango de fechas
+exports.findTickets = function(req, res) {
+    console.log('Intentando recuperar tickets de una empresa para un rango de fechas y otros filros')
+    const data = req.body;
+    let companyId = data.companyId
+
+
+    //let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
+
+
+    let filter = [
+        { "id_company": companyId }
+    ];
+
+    Tour.find({
+            $and: filter
+        },
+        function(err, data) {
+            if (err) {
+                res.status(500).send({ message: 'Error al buscar tickets: ${err}' })
+            } else {
+                let len = data.length;
+                console.log("Numero de tours resultado :" + len)
+                let listSeatsBooked = [];
+                _.each(data, (tour) => {
+                    _.each(tour.seats, seat=>{
+                        if(seat.booking_tracks.length > 0){
+                            _.each(seat.booking_tracks, bkt=>{
+                                bkt.number = seat.number;
+                                listSeatsBooked.push(bkt);
+                            });
+                        }
+
+                    });
+
+                });
+
+                let resultado_ordenado = sortByKey(listSeatsBooked, 'date_created')
+                res.send(resultado_ordenado)
+            }
+        });
+};
+
+
 
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;
@@ -204,6 +249,7 @@ exports.bookingSeat = function(req, res) {
     console.log("Intentando reservar asiento " + tourId);
     const seat = data.seat;
     seat.booking_tracks[0].time_expire = moment().add(config.MINUTES_ALLOW_FINISH_BOOKING, 'minutes').unix();
+    seat.booking_tracks[0].date_created = moment().format();
 
     //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
 
@@ -318,7 +364,7 @@ exports.getSeatsOfTour = function(req, res) {
     findTrack(tourId, tramo).then(function(track) {
             cleanSeatsExpirate(tourId, track.tramo_extendido, userId, code).then(function(result) {
                 findSeatsForTrack(tourId, track.tramo_extendido).then(function(seats) {
-                    res.status(200).send({ seats: seats, tramo: track.tramo_extendido, track: track })
+                    res.status(200).send({ seats: seats, tramo: track.tramo_extendido, track: track, tramo_cities: track.tramo })
                 });
 
             });
@@ -505,6 +551,44 @@ function isTrackPartOfPath(track, bookingTracks) {
 }
 
 
+function createPayment(tourId, track, passangers, paymentData){
+    let detailPayment = _.map(passangers, passanger=>{
+        const booking = {
+            track_name: track,
+            seat_number: passanger.number,
+            name_passanger: passanger.name + ' ' + passanger.last_name,
+            type_passanger: passanger.type_passanger,
+            total: passanger.value
+        }
+        return booking;
+    });
+
+    const payment = {
+        _id: mongoose.Types.ObjectId(paymentData.id),
+        id_tour: mongoose.Types.ObjectId(tourId),
+        date_created: moment().format(),
+        total: paymentData.total,
+        status: 'successful',
+        client: paymentData.payer,
+        channel: paymentData.channel,
+        agent: mongoose.Types.ObjectId(paymentData.agent),
+        detail: detailPayment
+
+    }
+
+    Payment.insertMany(payment, function(err) {
+        if (err) {
+            console.log(err)
+            return false;
+        }
+        else{
+            return true
+        }
+    });
+
+
+}
+
 
 //agregar seat al booking en un tour
 exports.payBookingSeat = function(req, res) {
@@ -512,7 +596,12 @@ exports.payBookingSeat = function(req, res) {
     const tourId = mongoose.Types.ObjectId(data.tourId);
     console.log("Intentando pagar asientos " + tourId);
     const passangers = data.passangers;
+    const paymentData = data.payment;
     const track = data.track;
+    const trackCities = data.trackCities;
+    const idPayment = new mongoose.Types.ObjectId();
+    paymentData.id = idPayment;
+
 
     //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
     let options = { upsert: true, new: true, setDefaultsOnInsert: true };
@@ -520,8 +609,14 @@ exports.payBookingSeat = function(req, res) {
         let number = parseInt(passanger.number);
         console.log("reservado asiento " + number + " para el tramo " + track);
         Tour.updateOne({ _id: tourId },
-            { $set: { "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
-            "seats.$[seat].booking_tracks.$[bkt].is_payment": true } },
+            {
+                $set: {
+                    "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
+                    "seats.$[seat].booking_tracks.$[bkt].is_payment": true,
+                    "seats.$[seat].booking_tracks.$[bkt].status": 'paid',
+                    "seats.$[seat].booking_tracks.$[bkt].payments": [idPayment],
+                }
+            },
             { arrayFilters: [{ "seat.number": number }, { "bkt.name": track }] },
             (err, tour) => {
                 if (err) {
@@ -529,8 +624,10 @@ exports.payBookingSeat = function(req, res) {
                     res.status(200).send({ message: err })
                 } else {
                     console.log(tour);
-                    if (passangers.indexOf(passanger) + 1 == passangers.length)
-                        res.status(200).send({ message: 'OK' })
+                    if (passangers.indexOf(passanger) + 1 == passangers.length){
+                        createPayment(tourId, trackCities, passangers, paymentData);
+                        res.status(200).send({ message: 'OK' });
+                    }
                 }
             }
         );
