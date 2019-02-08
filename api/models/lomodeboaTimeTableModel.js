@@ -27,4 +27,17 @@ var TourSchema = new Schema({
   company: {}
 });
 
+
+var CounterSchema = new Schema({
+  _id: {
+    type: String
+  },
+  id_company: Schema.Types.ObjectId,
+  sequence_value: {
+    type: Number
+  }
+})
+
+
+module.exports = mongoose.model('Counters', CounterSchema);
 module.exports = mongoose.model("Tours", TourSchema);

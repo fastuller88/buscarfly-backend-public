@@ -11,7 +11,7 @@ var CompanyPlacesSchema = {}
 CompanyPlacesSchema = new Schema({
   id_company: Schema.Types.ObjectId,
   places: [PlaceSchema]
-           
+
 });
 
 PlaceSchema = new Schema({
@@ -20,13 +20,13 @@ PlaceSchema = new Schema({
   },
   city: {
     type: String,
-  },  
+  },
   country: {
     type: String,
   },
   countryCode: {
     type: String,
-  },  
+  },
   county: {
     type: String,
   },
@@ -36,20 +36,20 @@ PlaceSchema = new Schema({
     },
     lng:{
       type: String
-    }    
+    }
   },
   name: {
     type: String,
-  },     
+  },
   suburb: {
     type: String,
-  },    
+  },
   type: {
     type: String,
-  },     
+  },
   value: {
     type: String,
-  },   
+  },
 });
 
 
