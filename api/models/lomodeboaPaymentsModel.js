@@ -7,7 +7,6 @@ var DetailPaymentSchema = {};
 
 PaymentsSchema = new Schema({
   _id: Schema.Types.ObjectId,
-  id_tour: [],
   date_created: String,
   total: Number,
   status: String,

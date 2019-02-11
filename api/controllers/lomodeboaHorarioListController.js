@@ -69,7 +69,7 @@ exports.searchSchedules = function(req, res) {
                     let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
                     _.each(tour.route.tracks, track => {
                         track.idTour = tour._id;
-                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida){
+                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
                             track.amount_seats_unity = amountSeatsUnity;
                             tracks.push(track);
@@ -105,7 +105,7 @@ exports.searchSchedulesOneDay = function(req, res) {
     let company = data.companyId
     let resultado_horarios = [];
     let horaSalida = "00:00"
-    let now =  moment().format('HH:mm').toString();
+    let now = moment().format('HH:mm').toString();
     let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
     let tiempoHoraAntesSalida = -2;
     if (dateSalidaConvert.toString() == nowDate.toString()) {
@@ -131,8 +131,9 @@ exports.searchSchedulesOneDay = function(req, res) {
                     _.each(tour.route.tracks, track => {
                         track.idTour = tour._id;
                         track.unity = tour.unity;
-                        if(track.departure >= now) track.status = "ontime"; else track.status = "let";
-                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida){
+                        if (track.departure >= now) track.status = "ontime";
+                        else track.status = "let";
+                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
                             track.amount_seats_unity = amountSeatsUnity;
 
@@ -157,7 +158,7 @@ exports.findTickets = function(req, res) {
     let trackName = data.track;
     let passangerName = data.passanger;
     let codeTicket = data.codeTicket;
-    console.log('Intentando recuperar tickets de una empresa entre'+ since+' y '+until);
+    console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
     console.log('codeti' + codeTicket);
 
 
@@ -176,21 +177,23 @@ exports.findTickets = function(req, res) {
                 console.log("Numero de tours resultado :" + len)
                 let listSeatsBooked = [];
                 _.each(data, (tour) => {
-                    _.each(tour.seats, seat=>{
-                        if(seat.booking_tracks.length > 0){
-                            _.each(seat.booking_tracks, bkt=>{
+                    _.each(tour.seats, seat => {
+                        if (seat.booking_tracks.length > 0) {
+                            _.each(seat.booking_tracks, bkt => {
                                 bkt.number = seat.number;
                                 let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
                                 console.log("fecha booking convertida " + dateBooking);
-                                let isBetween = dateBooking.isBetween(since,until);
+                                let isBetween = dateBooking.isBetween(since, until);
                                 console.log("Booking esta entre las fechas " + isBetween);
                                 let isTrack = trackName == "" ? true : (trackName == bkt.track)
-                                let fullName = bkt.passanger.name +' '+ bkt.passanger.last_name;
-                                let isPassanger = passangerName == ""
-                                ? true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
-                                let isCodeTicket = codeTicket == "" || !bkt.ticket_code
-                                ? true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);                                
-                                if(isBetween && isTrack && isPassanger && isCodeTicket){
+                                let fullName = 'Temporal';
+                                if(bkt.passanger)
+                                    fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
+                                let isPassanger = passangerName == "" ?
+                                    true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+                                let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
+                                    true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
+                                if (isBetween && isTrack && isPassanger && isCodeTicket) {
                                     listSeatsBooked.push(bkt);
                                 }
                             });
@@ -211,16 +214,17 @@ exports.findTickets = function(req, res) {
 
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;
-    _.each(floors, floor=>{ numberSeatsUnity+= parseInt(floor.number)});
+    _.each(floors, floor => { numberSeatsUnity += parseInt(floor.number) });
     return numberSeatsUnity;
 }
 
-function getAmoutSeatsAviablesInTour(track, seats){
-    console.log("recuperando número de asientos reservados para el tramo "+track);
+function getAmoutSeatsAviablesInTour(track, seats) {
+    console.log("recuperando número de asientos reservados para el tramo " + track);
     console.log(seats)
-    let seatsBooking = _.filter(seats, seat=>{
-        let seatBkt = _.filter(seat.booking_tracks, bkt=>{
-            return bkt.name === track
+    let seatsBooking = _.filter(seats, seat => {
+        let seatBkt = _.filter(seat.booking_tracks, bkt => {
+            return !isTrackPartOfPath(track, seat.booking_tracks)            
+            //return bkt.name === track
         });
         return seatBkt.length > 0;
     });
@@ -268,6 +272,7 @@ exports.bookingSeat = function(req, res) {
     const seat = data.seat;
     seat.booking_tracks[0].time_expire = moment().add(config.MINUTES_ALLOW_FINISH_BOOKING, 'minutes').unix();
     seat.booking_tracks[0].date_created = moment().format();
+    seat.booking_tracks[0].seller = mongoose.Types.ObjectId(seat.booking_tracks[0].seller);
     Tour.findOne({ _id: tourId, "seats.number": seat.number },
         (err, tour) => {
             if (err) {
@@ -276,25 +281,22 @@ exports.bookingSeat = function(req, res) {
             } else {
                 //console.log(tour);
                 seat.booking_tracks[0].id_ticket = new mongoose.Types.ObjectId();
-                if (!tour){
+                if (!tour) {
                     //crear asiento si no existe
                     createSeat(tourId, seat);
-                    res.status(200).send({ message: 'OK' })
-                }
-                else
+                    res.status(200).send({ message: 'OK', data: seat })
+                } else
                     //function(tourId, number, tramo)
-                    chekSeatAviability(data.tourId, seat.number, seat.booking_tracks[0].name).then(function(result)
-                        {
-                            if(result == true){
-                                console.log("********************** asiento DISPONIBLE")
-                                pushTramoInBookingTracks(tourId, seat);
-                                res.status(200).send({ message: 'OK' })
-                            }
-                            else{
-                                 console.log("********************** asiento no disponible")
-                                 res.status(500).send({ message: "Bussy" })
-                            }
-                        });
+                    chekSeatAviability(data.tourId, seat.number, seat.booking_tracks[0].name).then(function(result) {
+                        if (result == true) {
+                            console.log("********************** asiento DISPONIBLE")
+                            pushTramoInBookingTracks(tourId, seat);
+                            res.status(200).send({ message: 'OK', data: seat })
+                        } else {
+                            console.log("********************** asiento no disponible")
+                            res.status(500).send({ message: "Bussy" })
+                        }
+                    });
 
 
             }
@@ -305,9 +307,9 @@ exports.bookingSeat = function(req, res) {
 
 function createSeat(tourId, seat) {
     Tour.updateOne({ _id: tourId }, {
-        //$inc: {amount_seats_booking: 1 },
-        $push: { "seats": seat}
-    },
+            //$inc: {amount_seats_booking: 1 },
+            $push: { "seats": seat }
+        },
         (err, res) => {
             if (err) {
                 console.log(err);
@@ -340,21 +342,20 @@ var chekSeatAviability = function(tourId, number, tramo) {
     //number = parseInt(number);
     return new Promise(function(resolve, reject) {
         Tour.findOne({
-                $and: [{ _id: tourId, "seats.number" : number}]
+                $and: [{ _id: tourId, "seats.number": number }]
             },
             (err, tours) => {
-                if (err){
+                if (err) {
                     console.log(err);
                     reject();
-                }
-                else {
+                } else {
                     //console.log(tours)
 
-                    let seatToBook = _.filter(tours.seats, seat =>{
+                    let seatToBook = _.filter(tours.seats, seat => {
                         return seat.number == number;
                     });
 
-                    let sbkt = _.filter(seatToBook[0].booking_tracks, bkt=>{
+                    let sbkt = _.filter(seatToBook[0].booking_tracks, bkt => {
                         return bkt.name == tramo;
                     });
                     console.log("00000000000000000000000000000000000000")
@@ -426,9 +427,9 @@ var findTrack = function(tourId, trackId) {
                         track.company = tours.company;
                         let nowDate = moment().format("YYYY-MM-DD");
                         let nowTime = moment().format('HH:mm').toString();
-                        let dateDepartureTour = tours.shortdate;
-                        let timeDepartureTour = tours.departure;
-                        if(nowDate <= dateDepartureTour && nowTime <= timeDepartureTour)
+                        let dateDepartureTour = track.shortdate;
+                        let timeDepartureTour = track.departure;
+                        if ((nowDate == dateDepartureTour && nowTime <= timeDepartureTour) || (nowDate < dateDepartureTour))
                             resolve(track);
                         else
                             reject("El tour ya no esta disponible");
@@ -566,46 +567,24 @@ function isTrackPartOfPath(track, bookingTracks) {
     return isBooking;
 }
 
-
-function createPayment(tourId, track, passangers, paymentData){
-    let toursIdReservation = [];
-    let parseIdReservation = {id:tourId}
-    toursIdReservation.push(parseIdReservation);
-    let detailPayment = _.map(passangers, passanger=>{
-
-        Tour.findOne({
-                $and: [{ _id: tourId }]
-            },
-            (err, tour) => {
-                if (err) console.log(err);
-                else {
-                let seatFound = _.filter(tour.seats, (seat)=>{
-                    return seat.number = passanger.number;
-                });
-                let bktFound = _.filter(seatFound[0].booking_tracks, bkt=>{
-                    return bkt.name == track;
-                });
-                
-               //passanger.id_ticket = bktFound[0].id_ticket;
-                console.log("xxxxxxxxxxxx bkt encontrado pare el payment xxxxxxxxxx " + seatFound);
-                }
-            }
-        );
-
+// crea el documento de pago
+//NOTE: cuando son multiples trayectos se recibira del mismo pasajero varios tickets
+function createPayment(tourId, track, passangers, paymentData) {
+    let detailPayment = _.map(passangers, passanger => {
         const booking = {
             track_name: track,
             seat_number: passanger.number,
             name_passanger: passanger.name + ' ' + passanger.last_name,
             type_passanger: passanger.type_passanger,
             total: passanger.value,
-            //id_ticket: passanger.id_ticket
+            id_ticket: mongoose.Types.ObjectId(passanger.id_ticket),
+            id_tour: mongoose.Types.ObjectId(tourId),
         }
         return booking;
     });
 
     const payment = {
         _id: mongoose.Types.ObjectId(paymentData.id),
-        id_tour: toursIdReservation,
         date_created: moment().format(),
         total: paymentData.total,
         status: 'successful',
@@ -616,17 +595,11 @@ function createPayment(tourId, track, passangers, paymentData){
 
     }
 
-
-
-
-
-
     Payment.insertMany(payment, function(err) {
         if (err) {
             console.log(err)
             return false;
-        }
-        else{
+        } else {
             return true
         }
     });
@@ -647,50 +620,48 @@ exports.payBookingSeat = function(req, res) {
     const idPayment = new mongoose.Types.ObjectId();
     paymentData.id = idPayment;
 
-    let dataCounter = {sequenceName: "tickets", companyId: mongoose.Types.ObjectId(data.companyId)}
+    let dataCounter = { sequenceName: "tickets", companyId: mongoose.Types.ObjectId(data.companyId) }
 
 
-        //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
-        let options = { upsert: true, new: true, setDefaultsOnInsert: true };
-        _.each(passangers, passanger => {
-            let number = parseInt(passanger.number);
-            console.log("reservado asiento " + number + " para el tramo " + track);
+    //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
+    let options = { upsert: true, new: true, setDefaultsOnInsert: true };
+    _.each(passangers, passanger => {
+        let number = parseInt(passanger.number);
+        console.log("reservado asiento " + number + " para el tramo " + track);
 
-            helpers.getNextSequenceValue(dataCounter, function(err, contador) {
-                let cadena = Math.random().toString(36).substr(2, 5);
-                let ticketNumberCompose = contador.sequence_value+"-"+cadena;
-                console.log("++++++++++++++++contador+++++++++++++++ "+ticketNumberCompose);
-                Tour.updateOne({ _id: tourId },
-                    {
-                        $set: {
-                            "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
-                            "seats.$[seat].booking_tracks.$[bkt].is_payment": true,
-                            "seats.$[seat].booking_tracks.$[bkt].status": 'paid',
-                            "seats.$[seat].booking_tracks.$[bkt].payments": [idPayment],
-                            "seats.$[seat].booking_tracks.$[bkt].ticket_code": ticketNumberCompose
-                        }
-                    },
-                    { arrayFilters: [{ "seat.number": number }, { "bkt.name": track }] },
-                    (err, tour) => {
-                        if (err) {
-                            console.log(err);
-                            res.status(200).send({ message: err })
-                        } else {
-                            console.log(tour);
-                            if (passangers.indexOf(passanger) + 1 == passangers.length){
-                                createPayment(tourId, trackCities, passangers, paymentData);
-                                res.status(200).send({ message: 'OK' });
-                            }
+        helpers.getNextSequenceValue(dataCounter, function(err, contador) {
+            let cadena = Math.random().toString(36).substr(2, 5);
+            let ticketNumberCompose = contador.sequence_value + "-" + cadena;
+            console.log("++++++++++++++++contador+++++++++++++++ " + ticketNumberCompose);
+            Tour.updateOne({ _id: tourId }, {
+                    $set: {
+                        "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
+                        "seats.$[seat].booking_tracks.$[bkt].is_payment": true,
+                        "seats.$[seat].booking_tracks.$[bkt].status": 'paid',
+                        "seats.$[seat].booking_tracks.$[bkt].payments": [idPayment],
+                        "seats.$[seat].booking_tracks.$[bkt].ticket_code": ticketNumberCompose
+                    }
+                }, { arrayFilters: [{ "seat.number": number }, { "bkt.name": track }] },
+                (err, tour) => {
+                    if (err) {
+                        console.log(err);
+                        res.status(200).send({ message: err })
+                    } else {
+                        console.log(tour);
+                        if (passangers.indexOf(passanger) + 1 == passangers.length) {
+                            createPayment(tourId, trackCities, passangers, paymentData);
+                            res.status(200).send({ message: 'OK' });
                         }
                     }
-                );                
-            });
-
-
-
-
-
+                }
+            );
         });
+
+
+
+
+
+    });
 
 }
 
@@ -703,11 +674,10 @@ exports.unBookingSeat = function(req, res) {
     const seat = data.seat;
     const track = seat.booking_tracks[0].name;
     let number = parseInt(seat.number);
-    console.log("------ quitando track ---- " + track + " ------ en el asiento -----" + number) ;
+    console.log("------ quitando track ---- " + track + " ------ en el asiento -----" + number);
     //console.log(seat);
 
-    Tour.updateOne({ _id: tourId, "seats.booking_tracks.name": track , "seats.number": number},
-        { $pull: { "seats.$.booking_tracks" : {name: track}}},
+    Tour.updateOne({ _id: tourId, "seats.booking_tracks.name": track, "seats.number": number }, { $pull: { "seats.$.booking_tracks": { name: track } } },
         (err, tour) => {
             if (err) {
                 console.log(err);
@@ -734,19 +704,19 @@ exports.changeInTour = function(req, res) {
                 console.log(err);
                 res.status(200).send({ message: err });
             } else {
-               tour[attr] = value;
-               return tour.save();
+                tour[attr] = value;
+                return tour.save();
 
             }
         }
-    ).then(tour=>{
-       notifyChangesInTour();
-       res.status(200).send({ message: 'OK', data: tour });
+    ).then(tour => {
+        notifyChangesInTour();
+        res.status(200).send({ message: 'OK', data: tour });
     })
 }
 
 
-function notifyChangesInTour(){
+function notifyChangesInTour() {
     //TODO: enviar correo electrónico notificando cambios en el tour
 };
 
