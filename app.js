@@ -49,6 +49,7 @@ var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
 var routesAdmin = require('./api/routes/admin/lomodeboaAdminRoutes');
 var routesSchedule = require('./api/routes/lomodeboaHorarioListRoutes');
 var routesTimeTable = require('./api/routes/lomodeboaTimeTableRoutes');
+var routesPayment = require('./api/routes/lomodeboaPaymentRoutes');
 
 
 routesUser(app);
@@ -61,6 +62,7 @@ routesHoliday(app);
 routesAdmin(app);
 routesSchedule(app);
 routesTimeTable(app);
+routesPayment(app);
 
 
 module.exports = app;

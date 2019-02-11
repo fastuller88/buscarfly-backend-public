@@ -13,7 +13,8 @@ PaymentsSchema = new Schema({
   client: {},
   agent: Schema.Types.ObjectId,
   channel: String,
-  detail:[DetailPaymentSchema]
+  detail:[DetailPaymentSchema],
+  id_company: Schema.Types.ObjectId
 });
 
 DetailPaymentSchema = new Schema({

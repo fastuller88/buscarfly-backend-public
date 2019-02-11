@@ -6,6 +6,7 @@ var _l = require('lodash');
 let Tour = mongoose.model('Tours');
 let Payment = mongoose.model('Payments');
 let Counters = mongoose.model('Counters');
+let Users = mongoose.model('Usuarios');
 let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
 const config = require('../../config');
@@ -131,6 +132,8 @@ exports.searchSchedulesOneDay = function(req, res) {
                     _.each(tour.route.tracks, track => {
                         track.idTour = tour._id;
                         track.unity = tour.unity;
+                        track.sales = {local:0.00, internet:0.00}
+                        track.id_company = tour.id_company;
                         if (track.departure >= now) track.status = "ontime";
                         else track.status = "let";
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
@@ -150,6 +153,7 @@ exports.searchSchedulesOneDay = function(req, res) {
 
 
 //buscar todos los tickets de una empresa por rango de fechas
+//FIXE: Esto se tiene que arreglar, en algunos casos no devuelve las lista completa debido a los procesos asyc
 exports.findTickets = function(req, res) {
     const data = req.body;
     let companyId = data.companyId
@@ -157,7 +161,9 @@ exports.findTickets = function(req, res) {
     let until = moment(data.until, "DD-MM-YYYY").add(1, "days");
     let trackName = data.track;
     let passangerName = data.passanger;
+    let agentName = data.agent;
     let codeTicket = data.codeTicket;
+    let tourId = data.tour;
     console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
     console.log('codeti' + codeTicket);
 
@@ -181,10 +187,15 @@ exports.findTickets = function(req, res) {
                         if (seat.booking_tracks.length > 0) {
                             _.each(seat.booking_tracks, bkt => {
                                 bkt.number = seat.number;
+                                let track = _.map(tour.route.tracks, track=>{
+                                    if(track.tramo_corto == bkt.name)
+                                        return track
+                                });
+                                bkt.departure = track[0] ? track[0].departure : '';
                                 let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
-                                console.log("fecha booking convertida " + dateBooking);
+                                //console.log("fecha booking convertida " + dateBooking);
                                 let isBetween = dateBooking.isBetween(since, until);
-                                console.log("Booking esta entre las fechas " + isBetween);
+                                //console.log("Booking esta entre las fechas " + isBetween);
                                 let isTrack = trackName == "" ? true : (trackName == bkt.track)
                                 let fullName = 'Temporal';
                                 if(bkt.passanger)
@@ -193,24 +204,51 @@ exports.findTickets = function(req, res) {
                                     true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
                                 let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
                                     true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
-                                if (isBetween && isTrack && isPassanger && isCodeTicket) {
+                                let isTour = tourId == "" ? true : tour._id == tourId;
+                                if (isBetween && isTrack && isPassanger && isCodeTicket && isTour) {
                                     listSeatsBooked.push(bkt);
                                 }
                             });
                         }
 
                     });
-
+                if(data.indexOf(tour) + 1 == data.length){
+                    setUsersInSeats(listSeatsBooked).then(function(result) {
+                        //console.log(result)
+                        let attrSort = tourId == '' ? 'date_created' : 'number'
+                        let resultado_ordenado = sortByKey(result, attrSort);
+                        if(attrSort != 'number')
+                            resultado_ordenado = resultado_ordenado.reverse();
+                        res.send(resultado_ordenado);
+                    });
+                 }
                 });
 
-                let resultado_ordenado = sortByKey(listSeatsBooked, 'date_created')
-                resultado_ordenado = resultado_ordenado.reverse();
-                res.send(resultado_ordenado)
+
             }
         });
 };
 
-
+var setUsersInSeats = function(listSeatsBooked, id){
+    return new Promise(function(resolve, reject) {
+       let listSeatsBookedSeted = []
+       _.each(listSeatsBooked, seat=>{
+            let query = { _id: seat.seller };
+            Users.findOne((query), function(err, user) {
+                if(err){
+                   console.log(err)
+                }
+                else{
+                   seat.agent = { name: user.nombre, company: user.company}
+                   listSeatsBookedSeted.push(seat);
+                    if(listSeatsBooked.indexOf(seat) + 1 == listSeatsBooked.length){
+                        resolve(listSeatsBookedSeted)
+                    }
+                }
+            });
+        });
+    });
+}
 
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;
@@ -223,7 +261,7 @@ function getAmoutSeatsAviablesInTour(track, seats) {
     console.log(seats)
     let seatsBooking = _.filter(seats, seat => {
         let seatBkt = _.filter(seat.booking_tracks, bkt => {
-            return !isTrackPartOfPath(track, seat.booking_tracks)            
+            return !isTrackPartOfPath(track, seat.booking_tracks)
             //return bkt.name === track
         });
         return seatBkt.length > 0;
@@ -569,16 +607,17 @@ function isTrackPartOfPath(track, bookingTracks) {
 
 // crea el documento de pago
 //NOTE: cuando son multiples trayectos se recibira del mismo pasajero varios tickets
-function createPayment(tourId, track, passangers, paymentData) {
+function createPayment(tourId, track, passangers, paymentData, trackDetail, companyId) {
     let detailPayment = _.map(passangers, passanger => {
         const booking = {
             track_name: track,
+            track_detail_name: trackDetail,
             seat_number: passanger.number,
             name_passanger: passanger.name + ' ' + passanger.last_name,
             type_passanger: passanger.type_passanger,
             total: passanger.value,
             id_ticket: mongoose.Types.ObjectId(passanger.id_ticket),
-            id_tour: mongoose.Types.ObjectId(tourId),
+            id_tour: mongoose.Types.ObjectId(tourId)
         }
         return booking;
     });
@@ -591,8 +630,8 @@ function createPayment(tourId, track, passangers, paymentData) {
         client: paymentData.payer,
         channel: paymentData.channel,
         agent: mongoose.Types.ObjectId(paymentData.agent),
-        detail: detailPayment
-
+        detail: detailPayment,
+        id_company:  mongoose.Types.ObjectId(companyId)
     }
 
     Payment.insertMany(payment, function(err) {
@@ -649,7 +688,7 @@ exports.payBookingSeat = function(req, res) {
                     } else {
                         console.log(tour);
                         if (passangers.indexOf(passanger) + 1 == passangers.length) {
-                            createPayment(tourId, trackCities, passangers, paymentData);
+                            createPayment(tourId, trackCities, passangers, paymentData, track, data.companyId);
                             res.status(200).send({ message: 'OK' });
                         }
                     }
