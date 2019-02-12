@@ -330,7 +330,7 @@ exports.updateOneTour = function(req, res) {
                     res.status(200).send({ message: "OK" });
                 }
             }
-        );        
+        );
     }
 
 };
@@ -624,6 +624,105 @@ exports.deleteTimeTable = function(req, res) {
     });
 };
 
+//eliminar timetable de la empresa
+exports.deleteEmptyTimeTable = function(req, res) {
+    console.log("eliminando timetable vacío");
+    let data = req.body;
+    const companyId = mongoose.Types.ObjectId(data.companyId);
+    let timetableId = data.timetableId;
+    //TODO: verificar que el timetable no tenga tours
+    CompanyModel.updateOne(
+      {
+        $and: [{ _id: companyId }, { "timetables._id": timetableId }]
+      },
+      { $pull: { "timetables":  {"_id" : timetableId}} },
+      (err, company) => {
+        if (err){
+            console.log(err);
+            res.status(500).send({ message: err });
+        }else {
+            console.log(company);
+            console.log("eliminado correctamente");
+            res.status(200).send({ message: "ok" });
+        }
+      }
+    );
+};
+
+//cambiar estado del time table
+exports.changeSatusTimeTable = function(req, res) {
+    let data = req.body;
+    let companyId = data.companyId;
+    let timeTableId =  mongoose.Types.ObjectId(data.timetableId);    
+    let status = data.status;
+    console.log("intentando cambiar status de timetable a " + status);
+    hasTourInTimetable(data).then(function(result){
+        if(!result){
+            CompanyModel.updateOne(
+              {
+                $and: [{ _id: companyId }, { "timetables._id": timeTableId }]
+              },
+              { $set: { "timetables.$.active":  status} },
+              (err, company) => {
+                if (err){
+                    console.log(err);
+                    res.status(500).send({ message: err });
+                }else {
+                    //console.log(company);
+                    console.log("actualizado correctamente");
+                    res.status(200).send({ message: "ok" });
+                }
+              }
+            );
+        }else{
+             res.status(500).send({ message: "No se puede eliminar porque tiene recorridos" });
+        }
+    });
+
+};
+
+
+
+
+//retorna si se puede o no archivar o eliminar un timetable. Solo se puede archivar los que no tienen
+//tours pendientes
+function hasTourInTimetable(data) {
+    return new Promise(function(resolve, reject) {
+        let companyId = data.companyId;
+        let now = moment().format("YYYY-MM-DD");
+        let timeTableId =  mongoose.Types.ObjectId(data.timetableId);
+        console.log(
+            "****** ejecuntado hasTourTimeTables ******* " +
+            timeTableId +
+            " de la empresa " +
+            companyId +
+            "para la fecha " +
+            now
+        );
+        Tour.find({
+                $and: [
+                    { id_company: companyId },
+                    { id_timetable: timeTableId }
+                ]
+            },
+            function(err, tours) {
+                console.log("-----------"+tours.length)
+                if (err) {
+                    resolve(false);
+                } else {
+                    let result = _.filter(tours, tour => {
+                        return !moment(now).isAfter(moment(tour.shortdate, "YYYY-MM-DD")) ||  now == tour.shortdate
+                    });
+                    console.log(result.length)
+                    if (result.length == 0){
+                        resolve(false)
+                    }else {
+                        resolve(true)
+                    }
+                }
+            });
+    });
+}
 
 
 function sumOfTimes(t1, t2) {

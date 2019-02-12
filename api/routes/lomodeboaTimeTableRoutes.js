@@ -58,4 +58,17 @@ module.exports = function(app) {
     .route("/lomodeboa/admin/timetable/tour/one/delete")
     .post(lomodeboaTimeTableControllers.deleteOneTour);
 
+
+  // eliminar un time table de company
+  app
+    .route("/lomodeboa/admin/timetable/deleteEmpty")
+    .post(lomodeboaTimeTableControllers.deleteEmptyTimeTable);
+
+  // eliminar un time table de company
+  app
+    .route("/lomodeboa/admin/timetable/changeStatus")
+    .post(lomodeboaTimeTableControllers.changeSatusTimeTable);
+
+
+
 };

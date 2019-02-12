@@ -134,6 +134,7 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.unity = tour.unity;
                         track.sales = {local:0.00, internet:0.00}
                         track.id_company = tour.id_company;
+                        track.seats = tour.seats;
                         if (track.departure >= now) track.status = "ontime";
                         else track.status = "let";
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
@@ -623,7 +624,7 @@ function createPayment(tourId, track, passangers, paymentData, trackDetail, comp
     });
 
     const payment = {
-        _id: mongoose.Types.ObjectId(paymentData.id),
+        _id: paymentData.id,
         date_created: moment().format(),
         total: paymentData.total,
         status: 'successful',
@@ -672,12 +673,13 @@ exports.payBookingSeat = function(req, res) {
             let cadena = Math.random().toString(36).substr(2, 5);
             let ticketNumberCompose = contador.sequence_value + "-" + cadena;
             console.log("++++++++++++++++contador+++++++++++++++ " + ticketNumberCompose);
+            let paymentBkt = {id_payment: paymentData.id, channel: paymentData.channel, total: passanger.value, status: 'successful'}
             Tour.updateOne({ _id: tourId }, {
                     $set: {
                         "seats.$[seat].booking_tracks.$[bkt].passanger": passanger,
                         "seats.$[seat].booking_tracks.$[bkt].is_payment": true,
                         "seats.$[seat].booking_tracks.$[bkt].status": 'paid',
-                        "seats.$[seat].booking_tracks.$[bkt].payments": [idPayment],
+                        "seats.$[seat].booking_tracks.$[bkt].payments": [paymentBkt],
                         "seats.$[seat].booking_tracks.$[bkt].ticket_code": ticketNumberCompose
                     }
                 }, { arrayFilters: [{ "seat.number": number }, { "bkt.name": track }] },
