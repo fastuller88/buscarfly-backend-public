@@ -19,28 +19,48 @@ var TemaplateSchema = {};
 var TimeTableSchema = {};
 
 CompanySchema = new Schema({
-  cooperativa: {
-    type: String
+  _id: Schema.Types.ObjectId,
+  name: {
+    type: String,
   },
-  tipo: {
-    type: String
+  legal_name: {
+    type: String,
   },
-  direccion: {
-    type: String
+  number_indetification: {
+    type: String,
   },
-  email: {
-    type: String
+  language: {
+    type: String,
   },
-  telefono: {
-    type: String
+  currency: {
+    type: String,
+  },
+  timezone: {
+    type: String,
+  },
+  address: {
+    type: String,
+  },
+  country: {
+    type: String,
+  },
+  email_notifications: {
+    type: String,
+  },
+  phone: {
+    type: String,
   },
   web: {
-    type: String
+    type: String,
   },
   logo: String,
-  verificado: {
+  status: {
+    type: String,
+    default: 'initial'
+  },
+  private: {
     type: Boolean,
-    default: false
+    default: true
   },
   fecha_creacion: {
     type: Date,

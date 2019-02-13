@@ -3,6 +3,8 @@ var app = express();
 var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
+
+
 Usuario = require('./api/models/lomodeboaUserModel');
 Place = require('./api/models/lomodeboaPlaceModel');
 Companie = require('./api/models/lomodeboaCompanieModel');
@@ -42,7 +44,7 @@ app.use(function(req, res, next) {
 var routesUser = require('./api/routes/lomodeboaUserListRoutes');
 var routesMain = require('./api/routes/lomodeboaMainListRoutes');
 var routesPlace = require('./api/routes/lomodeboaPlaceListRoutes');
-var routesCompanie = require('./api/routes/lomodeboaCompanieListRoutes');
+var routesCompany = require('./api/routes/lomodeboaCompanyListRoutes');
 var routesBooking = require('./api/routes/lomodeboaBookingListRoutes');
 var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportListRoutes');
 var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
@@ -55,7 +57,7 @@ var routesPayment = require('./api/routes/lomodeboaPaymentRoutes');
 routesUser(app);
 routesMain(app);
 routesPlace(app);
-routesCompanie(app);
+routesCompany(app);
 routesBooking(app);
 routesVirtualTransport(app);
 routesHoliday(app);

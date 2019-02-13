@@ -77,6 +77,3 @@ var CompanieSchema = new Schema({
 module.exports = mongoose.model('Companies', CompanieSchema);
 module.exports = mongoose.model('Trayectos', TrayectoSchema);
 module.exports = mongoose.model('Horarios', HorarioSchema);
-
-
-

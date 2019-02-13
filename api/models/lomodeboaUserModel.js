@@ -1,48 +1,47 @@
 'use strict';
-var mongoose = require('mongoose');  
+var mongoose = require('mongoose');
 var Schema = mongoose.Schema;
 
 var UserSchema = new Schema({
-  nombre: {
+  _id: {
+    type: Schema.Types.ObjectId
+  },  
+  name: {
     type: String,
     required: 'El nombre de usuario es requerido'
   },
-  numero_id: {
-    type: String
-  },
   company: {
     type: Schema.Types.ObjectId
-  },  
-  telefono: {
+  },
+  phone: {
     type: String
-  },    
+  },
   email: {
     type: String,
     required: 'El email es neceario'
-  },     
-  clave: {
+  },
+  password: {
     type: String,
     required: 'La clave es necesaria'
-  },  
-  fecha_creacion: {
+  },
+  date_creation: {
     type: Date,
     default: Date.now
   },
-  estado: {
+  status: {
     type: [{
       type: String,
-      enum: ['activo', 'desactivo']
+      enum: ['enable', 'disabled']
     }],
-    default: ['activo']
+    default: ['enable']
   },
-  verificado: Boolean,
-  tipo: String,
-  reset_clave_token: {
+  rol: String,
+  reset_password_token: {
     type: String
-  }  
+  }
 });
 
-module.exports = mongoose.model('Usuarios', UserSchema);
+module.exports = mongoose.model('Users', UserSchema);
 
 
 

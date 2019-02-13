@@ -21,7 +21,7 @@ var cabecera='<div style="background:#004fa6"><img src="http://mitierra.sot.gob.
 var  footer = ""
 
 
-Usuario = mongoose.model('Usuarios');
+Usuario = mongoose.model('Users');
 
 let CompanyModel = mongoose.model('Companies_');
 
@@ -30,7 +30,7 @@ exports.reset_password_token = function(req, res) {
   var isTokenValid = false;
   var mensaje = "Nada";
   var token = req.body.token;
-  var query = { reset_clave_token: token };
+  var query = { reset_password_token: token };
   Usuario.find((query), function(err, user) {
     if(err)
       res.send(err);
@@ -40,7 +40,7 @@ exports.reset_password_token = function(req, res) {
         bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
           .then(function(hashedPassword) {
               var query2 = { _id: user[0]._id };
-              var update = {clave: hashedPassword, reset_clave_token: "ninguna"};
+              var update = {password: hashedPassword, reset_password_token: "ninguna"};
               Usuario.findOneAndUpdate(
                 query2,
                 update,
@@ -60,7 +60,7 @@ exports.reset_password = function(req, res) {
   var query = { email: req.params.email };
   Usuario.findOneAndUpdate(
     query,
-    {$set:{reset_clave_token:services.createTokenReset(req.params.email)}}, { new: true },
+    {$set:{reset_password_token:services.createTokenReset(req.params.email)}}, { new: true },
     function(err, user) {
       if (err) res.status(500).send({message: 'No se encuentra usuario: ${err}'});
       if(user){
@@ -101,7 +101,7 @@ exports.verificar_usuario = function(req, res) {
        console.log(err);
     }else{
       if(user[0]){
-        bcrypt.compare(req.params.password, user[0].clave).then(function (samepassword){
+        bcrypt.compare(req.params.password, user[0].password).then(function (samepassword){
           if(samepassword){
             CompanyModel.findOne(({_id: user[0].company}), function(err, company) {
               res.status(200).send({
@@ -125,11 +125,12 @@ exports.crear_usuario = function(req, res) {
   bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
     .then(function(hashedPassword) {
             const new_user = new Usuario({
-              nombre: req.body.nombre,
-              telefono: req.body.telefono,
+              _id: mongoose.Types.ObjectId(),
+              name: req.body.nombre,
+              phone: req.body.telefono,
               email: req.body.email,
-              clave: hashedPassword,
-              tipo: "companie"
+              password: hashedPassword,
+              rol: "administrator"
             });
             new_user.save((err, user) => {
               if (err) {
@@ -157,14 +158,13 @@ exports.crear_usuario = function(req, res) {
 function createCompanie(data, idUser){
   return new Promise ((resolve, reject) => {
     let newCompany = new CompanyModel({
-      "cooperativa" : data.nombre,
-      "tipo" : "",
-      "direccion" : "",
+      _id: mongoose.Types.ObjectId(),
+      "name" : "",
+      "address" : "",
       "email" : data.email,
-      "telefono" : data.telefono,
+      "phone" : data.telefono,
       "web" : "",
       "logo": "",
-      "unidades": []
     });
     newCompany.save((err, company) => {
       if(err) {
@@ -200,7 +200,7 @@ function llenarPlantillaSingUpMail(usr){
 }
 
 function llenarPlantillaResetPasswordMail(usr){
-  let enlace = frontend+"/account/reset?token="+usr.reset_clave_token;
+  let enlace = frontend+"/account/reset?token="+usr.reset_password_token;
   return {
     destinatario: usr.email,
     asunto:"Restablecer contraseña",
