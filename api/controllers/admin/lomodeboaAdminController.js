@@ -70,7 +70,7 @@ exports.updateRoute = function(req, res) {
     const userId = data.userId;
     const companyId = new mongoose.Types.ObjectId(data.companyId);
     let route = data.data;
-    route._id = new mongoose.Types.ObjectId(route._id);
+    route._id = mongoose.Types.ObjectId(route._id);
     //console.log(route);
     CompanyModel.updateOne({ _id: companyId, "routes._id": route._id }, {
             $set: {
@@ -442,8 +442,8 @@ exports.updatePrice = function(req, res) {
         //console.log(price.types)
         price._id = mongoose.Types.ObjectId(price._id);
         CompanyModel.updateOne(
-            filtro, { $set: { "routes.$[].tracks.$[track].prices.$[pri]": price } }, {
-                arrayFilters: [{ "pri._id": idPrice }, { "track.id": index }]
+            filtro, { $set: { "routes.$[route].tracks.$[track].prices.$[pri]": price } }, {
+                arrayFilters: [{"route._id":idRoute},{ "pri._id": idPrice }, { "track.id": index }]
             },
             function(err, company) {
                 if (err) {
@@ -502,7 +502,8 @@ exports.findRoute = function(req, res) {
     CompanyModel.findOne({
             $and: [
                 { _id: companyId },
-                { "routes._id": new mongoose.Types.ObjectId(routeName) }
+                { "routes._id": mongoose.Types.ObjectId(routeName) },
+
             ]
         },
         function(err, company) {
