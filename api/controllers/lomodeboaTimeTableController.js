@@ -626,28 +626,33 @@ exports.deleteTimeTable = function(req, res) {
 
 //eliminar timetable de la empresa
 exports.deleteEmptyTimeTable = function(req, res) {
-    console.log("eliminando timetable vacío");
+    console.log("intenando eliminar timetable vacío...");
     let data = req.body;
     const companyId = mongoose.Types.ObjectId(data.companyId);
-    let timetableId = data.timetableId;
-    //TODO: verificar que el timetable no tenga tours
-    CompanyModel.updateOne(
-      {
-        $and: [{ _id: companyId }, { "timetables._id": timetableId }]
-      },
-      { $pull: { "timetables":  {"_id" : timetableId}} },
-      (err, company) => {
-        if (err){
-            console.log(err);
-            res.status(500).send({ message: err });
-        }else {
-            console.log(company);
-            console.log("eliminado correctamente");
-            res.status(200).send({ message: "ok" });
+    let timetableId =  mongoose.Types.ObjectId(data.timetableId);
+    hasTourTimetable(data).then(function(result){
+          if(!result){
+            CompanyModel.updateOne(
+              {
+                $and: [{ _id: companyId }, { "timetables._id": timetableId }]
+              },
+              { $pull: { "timetables":  {"_id" : timetableId}} },
+              (err, company) => {
+                if (err){
+                    console.log(err);
+                    res.status(500).send({ message: err });
+                }else {
+                    console.log(company);
+                    console.log("eliminado correctamente");
+                    res.status(200).send({ message: "ok" });
+                }
+              }
+            );
+        }else{
+            res.status(500).send({ message: "El timetable tiene tours" });
         }
-      }
-    );
-};
+    });
+}
 
 //cambiar estado del time table
 exports.changeSatusTimeTable = function(req, res) {
@@ -656,7 +661,7 @@ exports.changeSatusTimeTable = function(req, res) {
     let timeTableId =  mongoose.Types.ObjectId(data.timetableId);    
     let status = data.status;
     console.log("intentando cambiar status de timetable a " + status);
-    hasTourInTimetable(data).then(function(result){
+    hasTourTimetable(data).then(function(result){
         if(!result){
             CompanyModel.updateOne(
               {
@@ -686,7 +691,7 @@ exports.changeSatusTimeTable = function(req, res) {
 
 //retorna si se puede o no archivar o eliminar un timetable. Solo se puede archivar los que no tienen
 //tours pendientes
-function hasTourInTimetable(data) {
+function hasTourTimetable(data) {
     return new Promise(function(resolve, reject) {
         let companyId = data.companyId;
         let now = moment().format("YYYY-MM-DD");
