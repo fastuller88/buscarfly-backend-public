@@ -22,7 +22,7 @@ exports.list_all_places_for_company = function(req, res) {
     err,
     companyPlaces
   ) {
-    console.log(companyPlaces)
+    //console.log(companyPlaces)
     if (err) res.send(err);
     else if (companyPlaces) res.json(companyPlaces.places);
     else res.json([]);
@@ -90,6 +90,26 @@ exports.save_new_place = function(req, res) {
     return res
       .status(500)
       .send({ message: "No se ha registrado ningún place" });
+};
+
+exports.deletePlace = function(req, res){
+  console.log("*********** intentando eliminar lugar **************");
+  const place = req.body.place;
+  const companyId = mongoose.Types.ObjectId(req.body.companyId);
+  const placeId = mongoose.Types.ObjectId(place._id);
+  let filter = [{ id_company: companyId }, { "places._id": placeId }];
+  CompanyPlacesModel.update(
+    { $and: filter },
+    { $pull: { "places": {"_id":placeId} } },
+    function(err, place) {
+      if (err) {
+        console.log(err);
+        res.status(500).send({ message: err });
+      } else {
+         console.log(place);
+         res.status(200).send({ message: "OK" });
+      }
+    });
 };
 
 //Agre el place o si no existe agrega y luego agrega
@@ -209,7 +229,7 @@ exports.editPlace = async function(req, res) {
 // };
 
 function addPlacesCompany(companyId, place) {
-  //console.log("dasdasdasd" + companyId)
+  console.log("creando company places e intentar push el nuevo lugar en places");
   const companyPlacesModel = new CompanyPlacesModel({
     id_company: companyId,
     places: []
@@ -221,6 +241,7 @@ function addPlacesCompany(companyId, place) {
 }
 
 function pushPlaceInCompany(companyId, place) {
+  console.log("intendo push en places de company_places")
   let filter = [{ "places.value": place.value }, { id_company: companyId }];
   CompanyPlacesModel.findOne({ $and: filter }, function(err, respuesta) {
     if (!respuesta) {

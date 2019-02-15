@@ -29,15 +29,19 @@ CompanySchema = new Schema({
   number_indetification: {
     type: String,
   },
+  domain:{
+    type: String,
+  },
   language: {
     type: String,
+    default: 'Español'
   },
-  currency: {
-    type: String,
-  },
-  timezone: {
-    type: String,
-  },
+  currencies: [{
+    code: String,
+    name: String,
+    symbol: String
+  }],
+  timezones:[],
   address: {
     type: String,
   },

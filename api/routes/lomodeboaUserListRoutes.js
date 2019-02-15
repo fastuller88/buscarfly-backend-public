@@ -7,11 +7,11 @@ module.exports = function(app) {
 
  //Reset Password with token
   app.route('/lomodeboa/user/auth/reset')
-    .post(lomodeboaUserListController.reset_password_token) 
+    .post(lomodeboaUserListController.reset_password_token)
 
  //Reset Password
   app.route('/lomodeboa/user/auth/reset_password/:email')
-    .get(lomodeboaUserListController.reset_password) 
+    .get(lomodeboaUserListController.reset_password)
 
  //Usuarios
   app.route('/lomodeboa/user/auth/:email/:password')
@@ -23,7 +23,11 @@ module.exports = function(app) {
   app.route('/lomodeboa/user/auth/:email')
     .get(lomodeboaUserListController.verificar_usuario_email)
 
+//verificar si ya existe el dominio
+  app.route('/lomodeboa/user/auth/domain/name/:domain')
+    .get(lomodeboaUserListController.isDomainTaked);
+
   app.route('/lomodeboa/user')
-    .post(lomodeboaUserListController.crear_usuario);    
-    
+    .post(lomodeboaUserListController.crear_usuario);
+
 };

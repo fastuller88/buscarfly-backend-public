@@ -36,4 +36,9 @@ module.exports = function(app) {
   app
     .route("/lomodeboa/places/edit")
     .post(lomodeboaPlaceListControllers.editPlace);
+
+  //eliminar un lugar
+  app
+    .route("/lomodeboa/places/delete")
+    .post(lomodeboaPlaceListControllers.deletePlace);
 };

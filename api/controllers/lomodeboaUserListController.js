@@ -81,6 +81,22 @@ exports.verificar_email_existe = function(req, res) {
   });
 };
 
+
+
+//verificar si ya existe el dominio 
+exports.isDomainTaked = function(req, res) {
+ console.log("consultando dominio para " + req.params.domain);
+ var query = { domain: req.params.domain };
+  CompanyModel.find((query), function(err, company) {
+    if(err)
+      res.send(err);
+    if(company.length > 0) res.status(200).send({message:'fail'})
+    else res.status(200).send({message:'ok'})
+
+   });
+};
+
+
 exports.verificar_usuario_email = function(req, res) {
  var query = { email: req.params.email };
   Usuario.find((query), function(err, user) {
@@ -111,6 +127,7 @@ exports.verificar_usuario = function(req, res) {
                 companyId: user[0].company,
                 logo: company.logo,
                 userEmail: user[0].email,
+                domain: company.domain,
               })
             })
 
@@ -126,7 +143,7 @@ exports.crear_usuario = function(req, res) {
     .then(function(hashedPassword) {
             const new_user = new Usuario({
               _id: mongoose.Types.ObjectId(),
-              name: req.body.nombre,
+              name: req.body.user,
               phone: req.body.telefono,
               email: req.body.email,
               password: hashedPassword,
@@ -138,7 +155,7 @@ exports.crear_usuario = function(req, res) {
                 res.status(500).send({message: 'Error al crear usuario: ${err}'})
               }
               else{
-                createCompanie(new_user, user._id).then(function (company){
+                createCompanie(new_user, user._id, req.body).then(function (company){
                     res.status(200).send({
                       idToken: services.createToken(new_user),
                       localId: new_user._id,
@@ -155,11 +172,15 @@ exports.crear_usuario = function(req, res) {
     })
 };
 
-function createCompanie(data, idUser){
+function createCompanie(data, idUser, comp){
   return new Promise ((resolve, reject) => {
     let newCompany = new CompanyModel({
       _id: mongoose.Types.ObjectId(),
-      "name" : "",
+      "name" : comp.name,
+      "domain": comp.domain,
+      "country": comp.country,
+      "timezones": comp.timezone,
+      "currencies": comp.currencies,
       "address" : "",
       "email" : data.email,
       "phone" : data.telefono,
