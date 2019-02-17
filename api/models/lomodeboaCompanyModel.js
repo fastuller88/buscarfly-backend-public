@@ -32,10 +32,8 @@ CompanySchema = new Schema({
   domain:{
     type: String,
   },
-  language: {
-    type: String,
-    default: 'Español'
-  },
+  languages: [],
+  alt_spellings: {},
   currencies: [{
     code: String,
     name: String,

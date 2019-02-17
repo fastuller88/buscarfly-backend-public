@@ -181,6 +181,8 @@ function createCompanie(data, idUser, comp){
       "country": comp.country,
       "timezones": comp.timezone,
       "currencies": comp.currencies,
+      "alt_spellings" : comp.altSpellings,
+      "languages": comp.languages,
       "address" : "",
       "email" : data.email,
       "phone" : data.telefono,
