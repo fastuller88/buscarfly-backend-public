@@ -39,7 +39,7 @@ CompanySchema = new Schema({
     name: String,
     symbol: String
   }],
-  timezones:[],
+  timezones:{},
   address: {
     type: String,
   },

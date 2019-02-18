@@ -174,12 +174,16 @@ exports.crear_usuario = function(req, res) {
 
 function createCompanie(data, idUser, comp){
   return new Promise ((resolve, reject) => {
+    let timezones = {
+      default: comp.timezone[0],
+      options: comp.timezone
+    }
     let newCompany = new CompanyModel({
       _id: mongoose.Types.ObjectId(),
       "name" : comp.name,
       "domain": comp.domain,
       "country": comp.country,
-      "timezones": comp.timezone,
+      "timezones": timezones,
       "currencies": comp.currencies,
       "alt_spellings" : comp.altSpellings,
       "languages": comp.languages,
