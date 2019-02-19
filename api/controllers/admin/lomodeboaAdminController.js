@@ -124,11 +124,19 @@ exports.deleteTemplate = function(req, res) {
 };
 
 exports.updateInfoCompany = function(req, res) {
+    console.log("intentando actualizar información de company")
+    //TODO: verificar que el dominio este libre antes
     const data = req.body.data;
     const companyId = req.body.id;
     let query = { _id: companyId };
-    CompanyModel.findOneAndUpdate(query, data, function(err, company) {
-        res.status(200).send({ message: "OK", company: company });
+    CompanyModel.updateOne(query, data, 
+        function(err, company) {
+        if(err)
+            res.status(500).send({ message: err });
+        else{
+            console.log(company)
+            res.status(200).send({ message: "OK", company: company });
+        }
     });
 };
 

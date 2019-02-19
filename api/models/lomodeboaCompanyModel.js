@@ -49,6 +49,9 @@ CompanySchema = new Schema({
   email_notifications: {
     type: String,
   },
+  email_support: {
+    type: String,
+  },  
   phone: {
     type: String,
   },
@@ -64,7 +67,14 @@ CompanySchema = new Schema({
     type: Boolean,
     default: true
   },
-  fecha_creacion: {
+  terms_service: {
+    type: String,
+  },  
+  date_created: {
+    type: Date,
+    default: Date.now
+  },
+  date_last_update: {
     type: Date,
     default: Date.now
   },
