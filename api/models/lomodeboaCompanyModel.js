@@ -78,6 +78,7 @@ CompanySchema = new Schema({
     type: Date,
     default: Date.now
   },
+  payout:[],
   routes: [RouteSchema],
   transports: [TransportSchema],
   templates: [TemaplateSchema],
