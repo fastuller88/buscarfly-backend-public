@@ -83,7 +83,7 @@ exports.verificar_email_existe = function(req, res) {
 
 
 
-//verificar si ya existe el dominio 
+//verificar si ya existe el dominio
 exports.isDomainTaked = function(req, res) {
  console.log("consultando dominio para " + req.params.domain);
  var query = { domain: req.params.domain };
@@ -162,7 +162,7 @@ exports.crear_usuario = function(req, res) {
                       expiresIn: moment().add(dias_expiracion, 'days').unix(),
                       companyId: company._id,
                       userEmail: new_user.email,
-                      logo: company.logo
+                      logo: company.logo,
                     })
                     var cuerpoMail = llenarPlantillaSingUpMail(new_user);
                     mail.enviarMail(cuerpoMail);
@@ -192,6 +192,25 @@ function createCompanie(data, idUser, comp){
       "phone" : data.telefono,
       "web" : "",
       "logo": "",
+      "timetables": [
+        {
+          _id:mongoose.Types.ObjectId(),
+          name: 'Default',
+          active: true,
+          date_created: moment().format()
+        }
+      ],
+      "transports":[
+        {
+          _id: mongoose.Types.ObjectId(),
+          number: 'Default',
+          owner: 'Default',
+          floor: '1',
+          company: comp.name,
+          color:"#5151c9",
+          seats:[{floor:'1',number:'8'}]
+        }
+      ]
     });
     newCompany.save((err, company) => {
       if(err) {
