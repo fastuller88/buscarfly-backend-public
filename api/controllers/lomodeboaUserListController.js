@@ -90,20 +90,33 @@ exports.isDomainTaked = function(req, res) {
   CompanyModel.find((query), function(err, company) {
     if(err)
       res.send(err);
-    if(company.length > 0) res.status(200).send({message:'fail'})
-    else res.status(200).send({message:'ok'})
+    if(company.length > 0){
+      console.log("dominio existe")
+      res.status(200).send({message:'fail'})
+    }
+    else{
+      console.log("dominio no existe")
+      res.status(200).send({message:'ok'})
+    }
 
    });
 };
 
 
 exports.verificar_usuario_email = function(req, res) {
+console.log("cosultaod correo para " + req.params.email)
  var query = { email: req.params.email };
   Usuario.find((query), function(err, user) {
     if(err)
       res.send(err);
-    if(user.length > 0) res.status(200).send({message:'fail'})
-    else res.status(200).send({message:'ok'})
+    if(user.length > 0){
+      console.log("correo existe");
+      res.status(200).send({message:'fail'})
+    }
+    else{ 
+      console.log("correo no existe")
+      res.status(200).send({message:'ok'})
+    }
 
    });
 };
@@ -139,6 +152,7 @@ exports.verificar_usuario = function(req, res) {
 };
 
 exports.crear_usuario = function(req, res) {
+  console.log("intentado crear usuario");
   bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
     .then(function(hashedPassword) {
             const new_user = new Usuario({
@@ -155,6 +169,7 @@ exports.crear_usuario = function(req, res) {
                 res.status(500).send({message: 'Error al crear usuario: ${err}'})
               }
               else{
+                console.log("usuario creado "+ new_user.name);
                 createCompanie(new_user, user._id, req.body).then(function (company){
                     res.status(200).send({
                       idToken: services.createToken(new_user),
