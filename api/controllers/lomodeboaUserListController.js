@@ -16,6 +16,7 @@ var url_imagen = frontend + '/static/img';
 moment.locale('es');
 var mensajes = require('../services/contentMail')
 var cabecera='<div style="background:#004fa6"><img src="http://mitierra.sot.gob.ec/static/img/banner_sot_correo.png" /></div>';
+const config = require('../../config')
 
 
 var  footer = ""
@@ -254,7 +255,7 @@ function updateUserCompany(idUser, idCompany){
 function llenarPlantillaSingUpMail(usr){
   return {
     destinatario: usr.email,
-    asunto:"Bienvenido a Buscarfly",
+    asunto:`Bienvenido a ${confi.APP_NAME}`,
     html: mensajes.message_welcome()
 
   }

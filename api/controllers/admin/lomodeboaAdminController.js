@@ -19,10 +19,10 @@ let PlacesModel = mongoose.model("Places_");
 let TimeTable = mongoose.model("Tours");
 
 function upsertRoutes(companyId, routes) {
-    routes = _.map(routes, item => {
-        item._id = new mongoose.Types.ObjectId();
-        return item;
-    });
+    // routes = _.map(routes, item => {
+    //     item._id = new mongoose.Types.ObjectId();
+    //     return item;
+    // });
 
     for (let i = 0; i < routes.length; i++) {
         //CompanyModel.update({ _id: companyId }, { $pusht: { 'unidades': { $each: routes } } }, (err, msg) => {
@@ -49,6 +49,9 @@ exports.newRoute = function(req, res) {
         const userId = data.userId;
         const companyId = data.companyId;
         let unidades = data.data;
+        unidades = unidades[0];
+        unidades._id =  new mongoose.Types.ObjectId();
+        unidades = [unidades];
 
         CompanyModel.findOne({ _id: companyId }, (err, company) => {
             if (err) {
@@ -60,7 +63,7 @@ exports.newRoute = function(req, res) {
             } else console.log("Company no encontrada id " + companyId);
         });
 
-        res.status(200).send({ message: "Ruta registrada correctamente" });
+        res.status(200).send({ message: "Ruta registrada correctamente", data: unidades });
     }
 };
 

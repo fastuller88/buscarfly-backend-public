@@ -1,5 +1,6 @@
 'use strict';
 const nodemailer = require('nodemailer');
+const config = require('../../config')
 
 // Generate test SMTP service account from ethereal.email
 // Only needed if you don't have a real mail account for testing
@@ -22,7 +23,7 @@ function enviarMail(mail){
 
         // setup email data with unicode symbols
         let mailOptions = {
-            from: '"Equipo Buscarfly" <smtp-user@example.invalid>', // sender address
+            from: `"${config.APP_NAME}" <smtp-user@example.invalid>`, // sender address
             to: mail.destinatario, // list of receivers
             bcc: 'fastuller88@gmail.com',
             subject: mail.asunto, // Subject line
