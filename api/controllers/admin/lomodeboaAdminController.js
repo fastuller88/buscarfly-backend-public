@@ -118,8 +118,11 @@ exports.deleteTemplate = function(req, res) {
     console.log("Intentando eliminar template");
     let idCompany = req.body.companyId;
     let template = req.body.template;
-    CompanyModel.findOneAndUpdate({ _id: idCompany }, { $pull: { templates: template } },
+    // console.log(template)
+    CompanyModel.updateOne({ _id: idCompany, "templates._id" : mongoose.Types.ObjectId(template._id)}, 
+        { $pull: { templates: {"_id":mongoose.Types.ObjectId(template._id)} } },
         function(err, company) {
+            console.log(company)
             if (err) res.status(500).send({ message: err });
             else res.status(200).send({ message: "OK" });
         }
