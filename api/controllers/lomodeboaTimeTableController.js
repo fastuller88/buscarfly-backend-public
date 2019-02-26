@@ -659,21 +659,25 @@ exports.changeSatusTimeTable = function(req, res) {
     let data = req.body;
     let companyId = data.companyId;
     let timeTableId =  mongoose.Types.ObjectId(data.timetableId);    
-    let status = data.status;
-    console.log("intentando cambiar status de timetable a " + status);
+    console.log(data.status)
+    var status = (/true/i).test(data.status);
+    console.log("****************intentando cambiar status de timetable a " + !status);
     hasTourTimetable(data).then(function(result){
         if(!result){
             CompanyModel.updateOne(
               {
                 $and: [{ _id: companyId }, { "timetables._id": timeTableId }]
               },
-              { $set: { "timetables.$.active":  status} },
+              { $set: { "timetables.$.active":  !status} },
+              // {
+              // arrayFilters: [{"timetable._id":timeTableId}]
+              // },
               (err, company) => {
                 if (err){
                     console.log(err);
                     res.status(500).send({ message: err });
                 }else {
-                    //console.log(company);
+                    console.log(company);
                     console.log("actualizado correctamente");
                     res.status(200).send({ message: "ok" });
                 }

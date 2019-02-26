@@ -181,7 +181,7 @@ exports.findTickets = function(req, res) {
                 res.status(500).send({ message: 'Error al buscar tickets: ${err}' })
             } else {
                 let len = data.length;
-                console.log("Numero de tours resultado :" + len)
+                console.log("En busqueda de tickets. Numero de tours resultado :" + len)
                 let listSeatsBooked = [];
                 _.each(data, (tour) => {
                     _.each(tour.seats, seat => {
@@ -213,15 +213,21 @@ exports.findTickets = function(req, res) {
                         }
 
                     });
+                console.log("enconrteados ...... " + listSeatsBooked.length)
                 if(data.indexOf(tour) + 1 == data.length){
-                    setUsersInSeats(listSeatsBooked).then(function(result) {
-                        //console.log(result)
-                        let attrSort = tourId == '' ? 'date_created' : 'number'
-                        let resultado_ordenado = sortByKey(result, attrSort);
-                        if(attrSort != 'number')
-                            resultado_ordenado = resultado_ordenado.reverse();
-                        res.send(resultado_ordenado);
-                    });
+                    if(listSeatsBooked.length>0){
+                        setUsersInSeats(listSeatsBooked).then(function(result) {
+                            //console.log("+++++++++++"+result)
+                            let attrSort = tourId == '' ? 'date_created' : 'number'
+                            let resultado_ordenado = sortByKey(result, attrSort);
+                            if(attrSort != 'number')
+                                resultado_ordenado = resultado_ordenado.reverse();
+                            res.send(resultado_ordenado);
+                        });                        
+
+                    }else{
+                         res.send([]);
+                    }
                  }
                 });
 
@@ -233,7 +239,8 @@ exports.findTickets = function(req, res) {
 var setUsersInSeats = function(listSeatsBooked, id){
     return new Promise(function(resolve, reject) {
        let listSeatsBookedSeted = []
-       _.each(listSeatsBooked, seat=>{
+       _.each(listSeatsBooked, (seat, index)=>{
+            console.log(index+1);
             let query = { _id: seat.seller };
             Users.findOne((query), function(err, user) {
                 if(err){
@@ -242,6 +249,8 @@ var setUsersInSeats = function(listSeatsBooked, id){
                 else{
                    seat.agent = { name: user.nombre, company: user.company}
                    listSeatsBookedSeted.push(seat);
+                   //console.log(listSeatsBooked.indexOf(seat));
+                   console.log("long----- " + listSeatsBooked.length);
                     if(listSeatsBooked.indexOf(seat) + 1 == listSeatsBooked.length){
                         resolve(listSeatsBookedSeted)
                     }
