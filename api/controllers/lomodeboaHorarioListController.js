@@ -165,14 +165,16 @@ exports.findTickets = function(req, res) {
     let codeTicket = data.codeTicket;
     let tourId = data.tour;
     console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
-    console.log('codeti' + codeTicket);
+    //console.log('codeti' + codeTicket);
     let filter = [
         { "id_company": companyId }
     ];
     Tour.find({$and: filter}).populate('seats.booking_tracks.seller', 'name')
         .exec(function(err, data){
-        if (err) 
+        if (err) {
             console.log(err);
+            res.status(200).send({ message: err })
+        }
         else{
             let listSeatsBooked = [];
             // console.log(data[1].seats[0].booking_tracks[0].seller);
@@ -181,6 +183,7 @@ exports.findTickets = function(req, res) {
                     if (seat.booking_tracks.length > 0) {
                         _.each(seat.booking_tracks, bkt => {
                             bkt.number = seat.number;
+                            bkt.unity = tour.unity;
                             let track = _.map(tour.route.tracks, track=>{
                                 if(track.tramo_corto == bkt.name)
                                     return track
@@ -196,16 +199,22 @@ exports.findTickets = function(req, res) {
                                 fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
                             let isPassanger = passangerName == "" ?
                                 true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+
+                            let fullNameSeller = bkt.seller ? bkt.seller.name : 'Temporal';
+
+                            let isAgent = agentName == "" ?
+                                true : (fullNameSeller.toLowerCase().indexOf(agentName.toLowerCase()) > -1);
+
                             let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
                                 true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
                             let isTour = tourId == "" ? true : tour._id == tourId;
-                            if (isBetween && isTrack && isPassanger && isCodeTicket && isTour) {
+                            if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent) {
                                 listSeatsBooked.push(bkt);
                             }
                         });
                     }
 
-                }); 
+                });
 
                 if(data.indexOf(tour) + 1 == data.length){
                     if(listSeatsBooked.length>0){
@@ -214,17 +223,17 @@ exports.findTickets = function(req, res) {
                             if(attrSort != 'number')
                                 resultado_ordenado = resultado_ordenado.reverse();
 
-                            console.log(resultado_ordenado)
-                            res.send(resultado_ordenado);
-                                   
+                            //console.log(resultado_ordenado);
+                            res.status(200).send(resultado_ordenado);
+
 
                     }else{
                          res.send([]);
                     }
-                 }                                       
+                 }
         });
     }
-    });            
+    });
 
     // Tour.find({
     //         $and: filter
@@ -282,7 +291,7 @@ exports.findTickets = function(req, res) {
     //                         if(attrSort != 'number')
     //                             resultado_ordenado = resultado_ordenado.reverse();
     //                         res.send(resultado_ordenado);
-    //                     });                        
+    //                     });
 
     //                 }else{
     //                      res.send([]);

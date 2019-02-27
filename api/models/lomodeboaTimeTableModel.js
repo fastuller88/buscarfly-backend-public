@@ -11,7 +11,7 @@ var Schema = mongoose.Schema;
 
 
 var PaymentSchema = new Schema({
-  id_payment: Schema.Types.ObjectId,
+  id_payment: {type: Schema.Types.ObjectId, ref: 'Payments'},
   channel: String,
   total: String,
   status: String
@@ -30,6 +30,9 @@ var BktSchema = new Schema({
   id_ticket: Schema.Types.ObjectId,
   ticket_code: String,
   seller: {type: Schema.Types.ObjectId, ref: 'Users'},
+  number: String,
+  departure: String,
+  unity:{},
   passanger: {
     // name: String,
     // last_name: String,
