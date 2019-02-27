@@ -154,7 +154,6 @@ exports.searchSchedulesOneDay = function(req, res) {
 
 
 //buscar todos los tickets de una empresa por rango de fechas
-//FIXE: Esto se tiene que arreglar, en algunos casos no devuelve las lista completa debido a los procesos asyc
 exports.findTickets = function(req, res) {
     const data = req.body;
     let companyId = data.companyId
@@ -167,98 +166,158 @@ exports.findTickets = function(req, res) {
     let tourId = data.tour;
     console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
     console.log('codeti' + codeTicket);
-
-
     let filter = [
         { "id_company": companyId }
     ];
-
-    Tour.find({
-            $and: filter
-        },
-        function(err, data) {
-            if (err) {
-                res.status(500).send({ message: 'Error al buscar tickets: ${err}' })
-            } else {
-                let len = data.length;
-                console.log("En busqueda de tickets. Numero de tours resultado :" + len)
-                let listSeatsBooked = [];
-                _.each(data, (tour) => {
-                    _.each(tour.seats, seat => {
-                        if (seat.booking_tracks.length > 0) {
-                            _.each(seat.booking_tracks, bkt => {
-                                bkt.number = seat.number;
-                                let track = _.map(tour.route.tracks, track=>{
-                                    if(track.tramo_corto == bkt.name)
-                                        return track
-                                });
-                                bkt.departure = track[0] ? track[0].departure : '';
-                                let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
-                                //console.log("fecha booking convertida " + dateBooking);
-                                let isBetween = dateBooking.isBetween(since, until);
-                                //console.log("Booking esta entre las fechas " + isBetween);
-                                let isTrack = trackName == "" ? true : (trackName == bkt.track)
-                                let fullName = 'Temporal';
-                                if(bkt.passanger)
-                                    fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
-                                let isPassanger = passangerName == "" ?
-                                    true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
-                                let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
-                                    true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
-                                let isTour = tourId == "" ? true : tour._id == tourId;
-                                if (isBetween && isTrack && isPassanger && isCodeTicket && isTour) {
-                                    listSeatsBooked.push(bkt);
-                                }
+    Tour.find({$and: filter}).populate('seats.booking_tracks.seller', 'name')
+        .exec(function(err, data){
+        if (err) 
+            console.log(err);
+        else{
+            let listSeatsBooked = [];
+            // console.log(data[1].seats[0].booking_tracks[0].seller);
+            _.each(data, (tour) => {
+                _.each(tour.seats, seat => {
+                    if (seat.booking_tracks.length > 0) {
+                        _.each(seat.booking_tracks, bkt => {
+                            bkt.number = seat.number;
+                            let track = _.map(tour.route.tracks, track=>{
+                                if(track.tramo_corto == bkt.name)
+                                    return track
                             });
-                        }
+                            bkt.departure = track[0] ? track[0].departure : '';
+                            let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
+                            //console.log("fecha booking convertida " + dateBooking);
+                            let isBetween = dateBooking.isBetween(since, until);
+                            //console.log("Booking esta entre las fechas " + isBetween);
+                            let isTrack = trackName == "" ? true : (trackName == bkt.track)
+                            let fullName = 'Temporal';
+                            if(bkt.passanger)
+                                fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
+                            let isPassanger = passangerName == "" ?
+                                true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+                            let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
+                                true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
+                            let isTour = tourId == "" ? true : tour._id == tourId;
+                            if (isBetween && isTrack && isPassanger && isCodeTicket && isTour) {
+                                listSeatsBooked.push(bkt);
+                            }
+                        });
+                    }
 
-                    });
-                console.log("enconrteados ...... " + listSeatsBooked.length)
+                }); 
+
                 if(data.indexOf(tour) + 1 == data.length){
                     if(listSeatsBooked.length>0){
-                        setUsersInSeats(listSeatsBooked).then(function(result) {
-                            //console.log("+++++++++++"+result)
                             let attrSort = tourId == '' ? 'date_created' : 'number'
-                            let resultado_ordenado = sortByKey(result, attrSort);
+                            let resultado_ordenado = sortByKey(listSeatsBooked, attrSort);
                             if(attrSort != 'number')
                                 resultado_ordenado = resultado_ordenado.reverse();
+
+                            console.log(resultado_ordenado)
                             res.send(resultado_ordenado);
-                        });                        
+                                   
 
                     }else{
                          res.send([]);
                     }
-                 }
-                });
-
-
-            }
+                 }                                       
         });
+    }
+    });            
+
+    // Tour.find({
+    //         $and: filter
+    //     },
+    //     function(err, data) {
+    //         if (err) {
+    //             res.status(500).send({ message: 'Error al buscar tickets: ${err}' })
+    //         } else {
+    //             let len = data.length;
+    //             console.log("En busqueda de tickets. Numero de tours resultado :" + len)
+    //             let listSeatsBooked = [];
+    //             _.each(data, (tour) => {
+    //                 _.each(tour.seats, seat => {
+    //                     if (seat.booking_tracks.length > 0) {
+    //                         _.each(seat.booking_tracks, bkt => {
+    //                             bkt.number = seat.number;
+    //                             let track = _.map(tour.route.tracks, track=>{
+    //                                 if(track.tramo_corto == bkt.name)
+    //                                     return track
+    //                             });
+    //                             bkt.departure = track[0] ? track[0].departure : '';
+    //                             let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
+    //                             //console.log("fecha booking convertida " + dateBooking);
+    //                             let isBetween = dateBooking.isBetween(since, until);
+    //                             //console.log("Booking esta entre las fechas " + isBetween);
+    //                             let isTrack = trackName == "" ? true : (trackName == bkt.track)
+    //                             let fullName = 'Temporal';
+    //                             if(bkt.passanger)
+    //                                 fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
+    //                             let isPassanger = passangerName == "" ?
+    //                                 true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+    //                             let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
+    //                                 true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
+    //                             let isTour = tourId == "" ? true : tour._id == tourId;
+    //                             if (isBetween && isTrack && isPassanger && isCodeTicket && isTour) {
+    //                                 listSeatsBooked.push(bkt);
+    //                             }
+    //                         });
+    //                     }
+
+    //                 });
+
+
+
+
+
+
+    //             // console.log("enconrteados ...... " + listSeatsBooked.length)
+    //             if(data.indexOf(tour) + 1 == data.length){
+    //                 if(listSeatsBooked.length>0){
+    //                     setUsersInSeats(listSeatsBooked).then(function(result) {
+    //                         //console.log("+++++++++++"+result)
+    //                         let attrSort = tourId == '' ? 'date_created' : 'number'
+    //                         let resultado_ordenado = sortByKey(result, attrSort);
+    //                         if(attrSort != 'number')
+    //                             resultado_ordenado = resultado_ordenado.reverse();
+    //                         res.send(resultado_ordenado);
+    //                     });                        
+
+    //                 }else{
+    //                      res.send([]);
+    //                 }
+    //              }
+    //             });
+
+
+    //         }
+    //     });
 };
 
-var setUsersInSeats = function(listSeatsBooked, id){
-    return new Promise(function(resolve, reject) {
-       let listSeatsBookedSeted = []
-       _.each(listSeatsBooked, (seat, index)=>{
-            console.log(index+1);
-            let query = { _id: seat.seller };
-            Users.findOne((query), function(err, user) {
-                if(err){
-                   console.log(err)
-                }
-                else{
-                   seat.agent = { name: user.nombre, company: user.company}
-                   listSeatsBookedSeted.push(seat);
-                   //console.log(listSeatsBooked.indexOf(seat));
-                   console.log("long----- " + listSeatsBooked.length);
-                    if(listSeatsBooked.indexOf(seat) + 1 == listSeatsBooked.length){
-                        resolve(listSeatsBookedSeted)
-                    }
-                }
-            });
-        });
-    });
-}
+// var setUsersInSeats = function(listSeatsBooked, id){
+//     return new Promise(function(resolve, reject) {
+//        let listSeatsBookedSeted = []
+//        _.each(listSeatsBooked, (seat, index)=>{
+//             console.log(index+1);
+//             let query = { _id: seat.seller };
+//             Users.findOne((query), function(err, user) {
+//                 if(err){
+//                    console.log(err)
+//                 }
+//                 else{
+//                    seat.agent = { name: user.nombre, company: user.company}
+//                    listSeatsBookedSeted.push(seat);
+//                    //console.log(listSeatsBooked.indexOf(seat));
+//                    // console.log("long----- " + listSeatsBooked.length);
+//                     if(listSeatsBooked.indexOf(seat) + 1 == listSeatsBooked.length){
+//                         resolve(listSeatsBookedSeted)
+//                     }
+//                 }
+//             });
+//         });
+//     });
+// }
 
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;

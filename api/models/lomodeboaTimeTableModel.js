@@ -6,6 +6,55 @@ var Schema = mongoose.Schema;
 
 //let Company = require('./lomodeboaCompanyModel');
 
+
+//let User = require('./lomodeboaUserModel');
+
+
+var PaymentSchema = new Schema({
+  id_payment: Schema.Types.ObjectId,
+  channel: String,
+  total: String,
+  status: String
+});
+
+
+var BktSchema = new Schema({
+  name: String,
+  track: String,
+  is_local_sale: Boolean,
+  is_payment: Boolean,
+  status: String,
+  code: String,
+  time_expire: Number,
+  date_created: String,
+  id_ticket: Schema.Types.ObjectId,
+  ticket_code: String,
+  seller: {type: Schema.Types.ObjectId, ref: 'Users'},
+  passanger: {
+    // name: String,
+    // last_name: String,
+    // email: String,
+    // type: String,
+    // number: Number,
+    // country: String,
+    // identity_type: String,
+    // identity_number: String,
+    // type_passanger:String,
+    // id_ticket: String,
+    // value:String
+  },
+  payments:[PaymentSchema]
+});
+
+
+var SeatSchema = new Schema({
+  _id: Schema.Types.ObjectId,
+  number: Number,
+  booking_tracks: [BktSchema]
+});
+
+
+
 var TourSchema = new Schema({
   _id: Schema.Types.ObjectId,
   id_company: Schema.Types.ObjectId,
@@ -22,10 +71,12 @@ var TourSchema = new Schema({
   },
   route: {},
   //amount_seats_booking: Number,
-  seats:{},
+  seats:[SeatSchema],
   date_created: String,
   company: {}
 });
+
+
 
 
 var CounterSchema = new Schema({
@@ -41,3 +92,5 @@ var CounterSchema = new Schema({
 
 module.exports = mongoose.model('Counters', CounterSchema);
 module.exports = mongoose.model("Tours", TourSchema);
+
+

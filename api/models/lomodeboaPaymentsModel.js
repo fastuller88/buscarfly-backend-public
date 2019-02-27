@@ -11,7 +11,7 @@ PaymentsSchema = new Schema({
   total: Number,
   status: String,
   client: {},
-  agent: Schema.Types.ObjectId,
+  agent: {type: Schema.Types.ObjectId, ref: 'Users'},
   channel: String,
   detail:[DetailPaymentSchema],
   id_company: Schema.Types.ObjectId
