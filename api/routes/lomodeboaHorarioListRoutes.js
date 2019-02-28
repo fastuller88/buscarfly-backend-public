@@ -43,8 +43,17 @@ module.exports = function(app) {
     app.route('/lomodeboa/schedule/find/oneday')
         .post(lomodeboaHorarioListControllers.searchSchedulesOneDay);
 
-    // buscar todos los tours de una empresa por filtros
+    // buscar todos los tours-tickets de una empresa por filtros
     app.route('/lomodeboa/admin/tickets/find')
         .post(lomodeboaHorarioListControllers.findTickets);
+
+    //recuperar un ticket
+    app.route('/lomodeboa/admin/tickets/getTicket')
+        .post(lomodeboaHorarioListControllers.getTicket);
+
+
+    //recuperar un ticket
+    app.route('/lomodeboa/admin/tickets/cancel')
+        .post(lomodeboaHorarioListControllers.cancelTicket);
 
 };

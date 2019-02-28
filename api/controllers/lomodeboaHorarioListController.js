@@ -184,6 +184,7 @@ exports.findTickets = function(req, res) {
                         _.each(seat.booking_tracks, bkt => {
                             bkt.number = seat.number;
                             bkt.unity = tour.unity;
+                            bkt.id_tour = tour._id;
                             let track = _.map(tour.route.tracks, track=>{
                                 if(track.tramo_corto == bkt.name)
                                     return track
@@ -327,6 +328,83 @@ exports.findTickets = function(req, res) {
 //         });
 //     });
 // }
+
+
+exports.getTicket = function(req, res) {
+    const data = req.body;
+    let idTour = data.idTour;
+    let idTicket = data.idTicket;
+
+    console.log("Intentando recuperar un ticket par tour " + idTour + " con id ticket: " + idTicket);
+
+    let filter = [
+        { "_id" : idTour}
+    ];
+    Tour.findOne({$and: filter}).populate('seats.booking_tracks.seller', 'name')
+        .exec(function(err, data){
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err })
+            }
+            else{
+                if(data){
+                    let ticket = _.filter(data.seats, seat=>{
+                        let ti = _.filter(seat.booking_tracks, bkt=>{
+                            return bkt.id_ticket == idTicket;
+                        });
+                        return ti.length > 0 ? true : false;
+                    });
+
+                    if(ticket){
+                        let ticketParse = ticket[0].booking_tracks;
+                        ticketParse[0].unity = data.unity;
+                        let track = _.map(data.route.tracks, track=>{
+                            if(track.tramo_corto == ticketParse[0].name)
+                                return track
+                        });
+                        console.log(track);
+                        ticketParse[0].departure = track[0] ? track[0].departure : '';
+                        ticketParse[0].shortdate = track[0] ? track[0].shortdate : '';
+
+                        res.status(200).send({ message: "Ok", data: ticketParse })
+                    }else{
+                        res.status(500).send({ message: "No existe ticket" })
+                    }
+
+                }else{
+                     res.status(500).send({ message: "No existe tour" })
+                }
+            }
+         });
+}
+
+
+//agregar seat al booking en un tour
+exports.cancelTicket = function(req, res) {
+    const data = req.body;
+    let idTour = data.idTour;
+    let idTicket = data.idTicket;
+    const number = data.number;
+    console.log("Intentando cancelar ticket " + idTicket +" del tour " + idTour +" asiento " + number );
+    Tour.updateOne({ _id: idTour }, {
+            $set: {
+                "seats.$[seat].booking_tracks.$[bkt].status": "cancel",
+            }
+        }, { arrayFilters: [{ "seat.number": number }, { "bkt.id_ticket": idTicket }] },
+        (err, tour) => {
+            if (err) {
+                console.log(err);
+                res.status(200).send({ message: err })
+            } else {
+                console.log(tour);
+                //update payment createPayment(tourId, trackCities, passangers, paymentData, track, data.companyId);
+                res.status(200).send({ message: 'OK' });
+            }
+        }
+    );
+}
+
+
 
 function getAoumntSeatsUnity(floors) {
     let numberSeatsUnity = 0;

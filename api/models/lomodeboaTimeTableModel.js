@@ -32,6 +32,8 @@ var BktSchema = new Schema({
   seller: {type: Schema.Types.ObjectId, ref: 'Users'},
   number: String,
   departure: String,
+  shortdate: String,
+  id_tour: String,
   unity:{},
   passanger: {
     // name: String,
