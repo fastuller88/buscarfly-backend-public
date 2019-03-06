@@ -36,10 +36,13 @@ app.use(fileUpload({
 
 app.use(function(req, res, next) {
   res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept");
+  res.header("Access-Control-Allow-Headers", "Access-Control-Allow-Headers Origin, Authorization, X-Requested-With, Content-Type, Accept, X-Auth-Token, X-CSRF-TOKEN");
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
   next();
 });
+
+
+
 
 var routesUser = require('./api/routes/lomodeboaUserListRoutes');
 var routesMain = require('./api/routes/lomodeboaMainListRoutes');

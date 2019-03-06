@@ -346,15 +346,16 @@ exports.getTicket = function(req, res) {
                 res.status(200).send({ message: err })
             } else {
                 if (data) {
-                    let ticket = _.filter(data.seats, seat => {
+                    let ticket = [];
+                    _.each(data.seats, seat => {
                         let ti = _.filter(seat.booking_tracks, bkt => {
                             return bkt.id_ticket == idTicket;
                         });
-                        return ti.length > 0 ? true : false;
+                        if(ti.length>0) ticket = [ti];
                     });
-
+                    //console.log(ticket)
                     if (ticket) {
-                        let ticketParse = ticket[0].booking_tracks;
+                        let ticketParse = ticket[0];
                         ticketParse[0].unity = data.unity;
                         let track = _.map(data.route.tracks, track => {
                             if (track.tramo_corto == ticketParse[0].name)

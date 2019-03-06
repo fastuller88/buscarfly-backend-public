@@ -1,4 +1,8 @@
 "use strict";
+
+var middleware = require('../../services/middleware');
+ //.post(middleware.ensureAuthenticated, mitierraListaControles.ingresar_reporte);    
+
 module.exports = function(app) {
   var lomodeboaAdminController = require("../../controllers/admin/lomodeboaAdminController");
   // var lomodeboaConfigurationController = require('../controllers/lomodeboaConfigurationController');
