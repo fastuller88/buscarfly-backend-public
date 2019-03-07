@@ -114,13 +114,29 @@ console.log("cosultaod correo para " + req.params.email)
       console.log("correo existe");
       res.status(200).send({message:'fail'})
     }
-    else{ 
+    else{
       console.log("correo no existe")
       res.status(200).send({message:'ok'})
     }
 
    });
 };
+
+
+function updateTokenUser(query, token){
+  return new Promise ((resolve, reject) => {
+    Usuario.updateOne(
+      query,
+      { $set: {"token":token}},
+      function(err, usr){
+        if(err)
+          reject(err);
+        else
+          resolve()
+      }
+    );
+  });
+}
 
 exports.verificar_usuario = function(req, res) {
   var query = { email: req.params.email };
@@ -133,24 +149,62 @@ exports.verificar_usuario = function(req, res) {
       if(user[0]){
         bcrypt.compare(req.params.password, user[0].password).then(function (samepassword){
           if(samepassword){
-            CompanyModel.findOne(({_id: user[0].company}), function(err, company) {
-              res.status(200).send({
-                idToken: services.createToken(user),
-                localId: user[0]._id, expiresIn:
-                moment().add(dias_expiracion, 'days').unix(),
-                companyId: user[0].company,
-                logo: company.logo,
-                userEmail: user[0].email,
-                domain: company.domain,
-              })
+            let token = services.createToken(user);
+            updateTokenUser(query, token).then(result=>{
+                  CompanyModel.findOne(({_id: user[0].company}), function(err, company) {
+                    res.status(200).send({
+                      idToken: token,
+                      localId: user[0]._id, expiresIn:
+                      moment().add(dias_expiracion, 'days').unix(),
+                      companyId: user[0].company,
+                      logo: company.logo,
+                      userEmail: user[0].email,
+                      domain: company.domain,
+                    })
+                  })
+            }).catch(err =>{
+              res.status(304).send({message: 'Problemas actualizando token'})
             })
-
-          }
+          }else{res.status(304).send({message: 'Contraseña incorrecta'})}
         })
       }else res.status(304).send({message: 'No se encuentra el usuario'})
     }
   });
 };
+
+
+exports.getUserByToken = function(req, res) {
+  console.log("recuperando usuario por token")
+  var query = { token: req.params.token};
+
+    Usuario.findOne(query).populate('company', 'name domain logo')
+        .exec(function(err, user) {
+      if(err)
+        res.status(500).send({message: err});
+      else{
+        if(user){
+           console.log("++++ usuario encontrado con este token")
+            let data = {
+                  idToken: user.token,
+                  localId: user._id,
+                  expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                  companyId: user.company._id,
+                  userEmail: user.email,
+                  logo: user.company.logo,
+                  domain: user.company.domain,
+            }
+            console.log(data)
+            res.status(200).send({data});
+        }else{
+          console.log("--- ningun usuario encontrado con este token")
+           res.status(200).send({});
+        }
+
+      }
+  });
+
+}
+
 
 exports.crear_usuario = function(req, res) {
   console.log("intentado crear usuario");
@@ -162,8 +216,10 @@ exports.crear_usuario = function(req, res) {
               phone: req.body.telefono,
               email: req.body.email,
               password: hashedPassword,
-              rol: "administrator"
+              role: "administrator"
             });
+            let token = services.createToken(new_user);
+            new_user.token = token;
             new_user.save((err, user) => {
               if (err) {
                 console.log(err)
@@ -173,7 +229,7 @@ exports.crear_usuario = function(req, res) {
                 console.log("usuario creado "+ new_user.name);
                 createCompanie(new_user, user._id, req.body).then(function (company){
                     res.status(200).send({
-                      idToken: services.createToken(new_user),
+                      idToken: token,
                       localId: new_user._id,
                       expiresIn: moment().add(dias_expiracion, 'days').unix(),
                       companyId: company._id,

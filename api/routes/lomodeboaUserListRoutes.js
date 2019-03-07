@@ -30,4 +30,7 @@ module.exports = function(app) {
   app.route('/lomodeboa/user')
     .post(lomodeboaUserListController.crear_usuario);
 
+//recuperar usuario por token
+  app.route('/lomodeboa/user/token/:token')
+    .get(lomodeboaUserListController.getUserByToken);
 };

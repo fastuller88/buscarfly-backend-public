@@ -1,44 +1,46 @@
 "use strict";
+const roles = require('../services/roles');
+var middleware = require('../services/middleware');
 module.exports = function(app) {
   var lomodeboaPlaceListControllers = require("../controllers/lomodeboaPlaceListController");
 
   //Obtener lugares
   app
     .route("/lomodeboa/places")
-    .get(lomodeboaPlaceListControllers.list_all_places);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.list_all_places);
 
   //Obtener lugares por empresa
   app
     .route("/lomodeboa/company/places/:company")
-    .get(lomodeboaPlaceListControllers.list_all_places_for_company);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.list_all_places_for_company);
 
   //Obtener lugares por empresa filtro
   app
     .route("/lomodeboa/company/places/filter/:place/:company")
-    .get(lomodeboaPlaceListControllers.filter_places_company);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.filter_places_company);
 
   //Obtener un lugar
   app
     .route("/lomodeboa/places/:lugar/:country")
-    .get(lomodeboaPlaceListControllers.find_one_place);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.find_one_place);
 
   // Filtrar lugares
   app
     .route("/lomodeboa/places/filter/:place/:country")
-    .get(lomodeboaPlaceListControllers.filter_places);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.filter_places);
 
   //ingresar un lugar en lugares companus
   app
     .route("/lomodeboa/places/new")
-    .post(lomodeboaPlaceListControllers.save_new_place);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaPlaceListControllers.save_new_place);
 
   //editar un lugar
   app
     .route("/lomodeboa/places/edit")
-    .post(lomodeboaPlaceListControllers.editPlace);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaPlaceListControllers.editPlace);
 
   //eliminar un lugar
   app
     .route("/lomodeboa/places/delete")
-    .post(lomodeboaPlaceListControllers.deletePlace);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaPlaceListControllers.deletePlace);
 };

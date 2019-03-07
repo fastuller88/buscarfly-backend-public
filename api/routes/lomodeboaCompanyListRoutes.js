@@ -1,4 +1,6 @@
 'use strict';
+const roles = require('../services/roles');
+var middleware = require('../services/middleware');
 module.exports = function(app) {
   var lomodeboaCompanieListControllers = require('../controllers/lomodeboaCompanyController');
   var lomodeboaConfigurationController = require('../controllers/lomodeboaConfigurationController');

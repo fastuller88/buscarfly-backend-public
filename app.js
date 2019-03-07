@@ -3,6 +3,10 @@ var app = express();
 var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
+//var authenticate = require ("./api/services/authentication"); // middleware for doing authentication
+
+// authenticate each request
+// will set `request.user`
 
 
 Usuario = require('./api/models/lomodeboaUserModel');
@@ -36,7 +40,8 @@ app.use(fileUpload({
 
 app.use(function(req, res, next) {
   res.header("Access-Control-Allow-Origin", "*");
-  res.header("Access-Control-Allow-Headers", "Access-Control-Allow-Headers Origin, Authorization, X-Requested-With, Content-Type, Accept, X-Auth-Token, X-CSRF-TOKEN");
+  res.header("Access-Control-Allow-Headers", 
+  	"Access-Control-Allow-Headers Origin, Authorization, X-Requested-With, Content-Type, Accept, X-Auth-Token, X-CSRF-TOKEN");
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, DELETE');
   next();
 });
@@ -69,6 +74,8 @@ routesSchedule(app);
 routesTimeTable(app);
 routesPayment(app);
 
+
+//app.use(authenticate);
 
 module.exports = app;
 

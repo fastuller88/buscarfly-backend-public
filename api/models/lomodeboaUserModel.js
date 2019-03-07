@@ -10,9 +10,7 @@ var UserSchema = new Schema({
     type: String,
     required: 'El nombre de usuario es requerido'
   },
-  company: {
-    type: Schema.Types.ObjectId
-  },
+  company: {type: Schema.Types.ObjectId, ref: 'Companies_'},
   phone: {
     type: String
   },
@@ -35,7 +33,8 @@ var UserSchema = new Schema({
     }],
     default: ['enable']
   },
-  rol: String,
+  role: String,
+  token: String,
   reset_password_token: {
     type: String
   }

@@ -1,79 +1,80 @@
 "use strict";
-
+const roles = require('../../services/roles');
 var middleware = require('../../services/middleware');
- //.post(middleware.ensureAuthenticated, mitierraListaControles.ingresar_reporte);    
 
 module.exports = function(app) {
   var lomodeboaAdminController = require("../../controllers/admin/lomodeboaAdminController");
   // var lomodeboaConfigurationController = require('../controllers/lomodeboaConfigurationController');
 
-  app.route("/lomodeboa/routes/new").post(lomodeboaAdminController.newRoute);
+  app.route("/lomodeboa/routes/new")
+  .post(middleware.ensureAuthenticated(roles.admin),lomodeboaAdminController.newRoute);
 
   app
     .route("/lomodeboa/routes/update")
-    .post(lomodeboaAdminController.updateRoute);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updateRoute);
 
   app
     .route("/lomodeboa/routes/delete")
-    .post(lomodeboaAdminController.deleteRoute);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.deleteRoute);
 
   app
     .route("/lomodeboa/admin/company/:id")
-    .get(lomodeboaAdminController.findCompany);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.findCompany);
 
   app
     .route("/lomodeboa/admin/company")
-    .post(lomodeboaAdminController.updateInfoCompany);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updateInfoCompany);
 
-  app.route("/lomodeboa/upload").post(lomodeboaAdminController.upload);
+  app.route("/lomodeboa/upload")
+  .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.upload);
 
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/transport/new")
-    .post(lomodeboaAdminController.newTransportUnity);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.newTransportUnity);
 
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/transport/update")
-    .post(lomodeboaAdminController.updateTransportUnity);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updateTransportUnity);
 
   //eliminar una unidad de transporte
   app
     .route("/lomodeboa/admin/transport/delete")
-    .post(lomodeboaAdminController.deleteTransportUnity);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.deleteTransportUnity);
 
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/template/new")
-    .post(lomodeboaAdminController.newTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.newTemplate);
 
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/template/update")
-    .post(lomodeboaAdminController.updateTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.updateTemplate);
 
   //eliminar template
   app
     .route("/lomodeboa/admin/template/delete")
-    .post(lomodeboaAdminController.deleteTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.deleteTemplate);
 
   //agregar un nuevo precio
   app
     .route("/lomodeboa/admin/price/new")
-    .post(lomodeboaAdminController.newPrice);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.newPrice);
   //actualizar precio
   app
     .route("/lomodeboa/admin/price/update")
-    .post(lomodeboaAdminController.updatePrice);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updatePrice);
   //actualizar precio
   app
     .route("/lomodeboa/admin/price/delete")
-    .post(lomodeboaAdminController.deletePrice);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.deletePrice);
 
   //recuperar una ruta
   app
     .route("/lomodeboa/admin/find/route/:id/:route")
-    .get(lomodeboaAdminController.findRoute);
+    .get(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.findRoute);
 
-   
+
 };
