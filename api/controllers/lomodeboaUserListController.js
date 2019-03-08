@@ -160,6 +160,7 @@ exports.verificar_usuario = function(req, res) {
                       logo: company.logo,
                       userEmail: user[0].email,
                       domain: company.domain,
+                      role: user[0].role
                     })
                   })
             }).catch(err =>{
@@ -192,6 +193,7 @@ exports.getUserByToken = function(req, res) {
                   userEmail: user.email,
                   logo: user.company.logo,
                   domain: user.company.domain,
+                  role: user.role
             }
             console.log(data)
             res.status(200).send({data});
@@ -235,6 +237,7 @@ exports.crear_usuario = function(req, res) {
                       companyId: company._id,
                       userEmail: new_user.email,
                       logo: company.logo,
+                      role: new_user.role
                     })
                     var cuerpoMail = llenarPlantillaSingUpMail(new_user);
                     mail.enviarMail(cuerpoMail);

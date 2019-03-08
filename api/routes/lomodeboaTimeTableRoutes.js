@@ -42,13 +42,13 @@ module.exports = function(app) {
   //agregar un nuevo tours
   app
     .route("/lomodeboa/admin/tours/new")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaTimeTableControllers.newTour);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaTimeTableControllers.newTour);
 
 
   //agregar un solo tour
   app
     .route("/lomodeboa/admin/timetable/tour/one/insert")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaTimeTableControllers.addOneTour);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaTimeTableControllers.addOneTour);
 
   //actualizar un solo tour
   app
@@ -58,13 +58,13 @@ module.exports = function(app) {
   // eliminar un tour
   app
     .route("/lomodeboa/admin/timetable/tour/one/delete")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaTimeTableControllers.deleteOneTour);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaTimeTableControllers.deleteOneTour);
 
 
   // eliminar un time table de company
   app
     .route("/lomodeboa/admin/timetable/deleteEmpty")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaTimeTableControllers.deleteEmptyTimeTable);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaTimeTableControllers.deleteEmptyTimeTable);
 
   // eliminar un time table de company
   app

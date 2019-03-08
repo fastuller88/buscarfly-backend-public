@@ -394,13 +394,14 @@ exports.cancelTicket = function(req, res) {
         {
             $set: {
                 "seats.$[seat].booking_tracks.$[bkt].status": "cancelled",
+                //vamos a quitar
                 "seats.$[seat].booking_tracks.$[bkt].payments.$[pay].status": "changed",
                 "seats.$[seat].booking_tracks.$[bkt].payments.$[pay].total": value,
                 "seats.$[seat].booking_tracks.$[bkt].passanger.value": value,
             }
         }, { arrayFilters: [{ "seat.number": number }, 
         { "bkt.id_ticket": mongoose.Types.ObjectId(idTicket) },
-        {"pay.status":'successful'}
+        {"pay.status":{$in: ['successful','changed']}}
         ]},
         (err, tour) => {
             if (err) {
@@ -428,7 +429,7 @@ function getAmoutSeatsAviablesInTour(track, seats) {
     console.log(seats)
     let seatsBooking = _.filter(seats, seat => {
         let seatBkt = _.filter(seat.booking_tracks, bkt => {
-            return !isTrackPartOfPath(track, seat.booking_tracks)
+            return !isTrackPartOfPath(track, seat.booking_tracks) && !isBookeabled(track, seat.booking_tracks)
             //return bkt.name === track
         });
         return seatBkt.length > 0;

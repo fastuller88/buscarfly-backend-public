@@ -46,17 +46,17 @@ module.exports = function(app) {
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/template/new")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.newTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.newTemplate);
 
   //agregar un nueva unidad de tranporte a la compania
   app
     .route("/lomodeboa/admin/template/update")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.updateTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updateTemplate);
 
   //eliminar template
   app
     .route("/lomodeboa/admin/template/delete")
-    .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.deleteTemplate);
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.deleteTemplate);
 
   //agregar un nuevo precio
   app
@@ -74,7 +74,7 @@ module.exports = function(app) {
   //recuperar una ruta
   app
     .route("/lomodeboa/admin/find/route/:id/:route")
-    .get(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.findRoute);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.findRoute);
 
 
 };
