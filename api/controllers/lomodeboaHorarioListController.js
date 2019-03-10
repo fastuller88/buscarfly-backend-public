@@ -176,62 +176,67 @@ exports.findTickets = function(req, res) {
                 res.status(200).send({ message: err })
             } else {
                 let listSeatsBooked = [];
-                // console.log(data[1].seats[0].booking_tracks[0].seller);
-                _.each(data, (tour) => {
-                    _.each(tour.seats, seat => {
-                        if (seat.booking_tracks.length > 0) {
-                            _.each(seat.booking_tracks, bkt => {
-                                bkt.number = seat.number;
-                                bkt.unity = tour.unity;
-                                bkt.id_tour = tour._id;
-                                let track = _.map(tour.route.tracks, track => {
-                                    if (track.tramo_corto == bkt.name)
-                                        return track
+                if (data.length > 0) {
+                    _.each(data, (tour) => {
+                        _.each(tour.seats, seat => {
+                            if (seat.booking_tracks.length > 0) {
+                                _.each(seat.booking_tracks, bkt => {
+                                    bkt.number = seat.number;
+                                    bkt.unity = tour.unity;
+                                    bkt.id_tour = tour._id;
+                                    let track = _.map(tour.route.tracks, track => {
+                                        if (track.tramo_corto == bkt.name)
+                                            return track
+                                    });
+                                    bkt.departure = track[0] ? track[0].departure : '';
+                                    bkt.shortdate = tour.shortdate;
+                                    let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
+                                    //console.log("fecha booking convertida " + dateBooking);
+                                    let isBetween = dateBooking.isBetween(since, until);
+                                    //console.log("Booking esta entre las fechas " + isBetween);
+                                    let isTrack = trackName == "" ? true : (trackName == bkt.track)
+                                    let fullName = 'Temporal';
+                                    if (bkt.passanger)
+                                        fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
+                                    let isPassanger = passangerName == "" ?
+                                        true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+
+                                    let fullNameSeller = bkt.seller ? bkt.seller.name : 'Temporal';
+
+                                    let isAgent = agentName == "" ?
+                                        true : (fullNameSeller.toLowerCase().indexOf(agentName.toLowerCase()) > -1);
+
+                                    let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
+                                        true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
+                                    let isTour = tourId == "" ? true : tour._id == tourId;
+                                    if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent) {
+                                        listSeatsBooked.push(bkt);
+                                    }
                                 });
-                                bkt.departure = track[0] ? track[0].departure : '';
-                                let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
-                                //console.log("fecha booking convertida " + dateBooking);
-                                let isBetween = dateBooking.isBetween(since, until);
-                                //console.log("Booking esta entre las fechas " + isBetween);
-                                let isTrack = trackName == "" ? true : (trackName == bkt.track)
-                                let fullName = 'Temporal';
-                                if (bkt.passanger)
-                                    fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
-                                let isPassanger = passangerName == "" ?
-                                    true : (fullName.toLowerCase().indexOf(passangerName.toLowerCase()) > -1);
+                            }
 
-                                let fullNameSeller = bkt.seller ? bkt.seller.name : 'Temporal';
+                        });
 
-                                let isAgent = agentName == "" ?
-                                    true : (fullNameSeller.toLowerCase().indexOf(agentName.toLowerCase()) > -1);
+                        if (data.indexOf(tour) + 1 == data.length) {
 
-                                let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
-                                    true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
-                                let isTour = tourId == "" ? true : tour._id == tourId;
-                                if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent) {
-                                    listSeatsBooked.push(bkt);
-                                }
-                            });
+                            if (listSeatsBooked.length > 0) {
+                                let attrSort = tourId == '' ? 'date_created' : 'number'
+                                let resultado_ordenado = sortByKey(listSeatsBooked, attrSort);
+                                if (attrSort != 'number')
+                                    resultado_ordenado = resultado_ordenado.reverse();
+
+                                //console.log(resultado_ordenado);
+                                res.status(200).send(resultado_ordenado);
+
+
+                            } else {
+                                res.send([]);
+                            }
                         }
-
                     });
-
-                    if (data.indexOf(tour) + 1 == data.length) {
-                        if (listSeatsBooked.length > 0) {
-                            let attrSort = tourId == '' ? 'date_created' : 'number'
-                            let resultado_ordenado = sortByKey(listSeatsBooked, attrSort);
-                            if (attrSort != 'number')
-                                resultado_ordenado = resultado_ordenado.reverse();
-
-                            //console.log(resultado_ordenado);
-                            res.status(200).send(resultado_ordenado);
-
-
-                        } else {
-                            res.send([]);
-                        }
-                    }
-                });
+                } else {
+                    res.send([]);
+                }
             }
         });
 
@@ -351,7 +356,7 @@ exports.getTicket = function(req, res) {
                         let ti = _.filter(seat.booking_tracks, bkt => {
                             return bkt.id_ticket == idTicket;
                         });
-                        if(ti.length>0) ticket = [ti];
+                        if (ti.length > 0) ticket = [ti];
                     });
                     //console.log(ticket)
                     if (ticket) {
@@ -386,12 +391,10 @@ exports.cancelTicket = function(req, res) {
     const number = data.number;
     const value = data.value;
     console.log("Intentando cancelar ticket " + idTicket + " del tour " + idTour + " asiento " + number);
-    Tour.updateOne(
-        { 
-            _id: idTour,  
+    Tour.updateOne({
+            _id: idTour,
             // "seats.booking_tracks.payments.status":"successful"
-        }, 
-        {
+        }, {
             $set: {
                 "seats.$[seat].booking_tracks.$[bkt].status": "cancelled",
                 //vamos a quitar
@@ -399,10 +402,12 @@ exports.cancelTicket = function(req, res) {
                 "seats.$[seat].booking_tracks.$[bkt].payments.$[pay].total": value,
                 "seats.$[seat].booking_tracks.$[bkt].passanger.value": value,
             }
-        }, { arrayFilters: [{ "seat.number": number }, 
-        { "bkt.id_ticket": mongoose.Types.ObjectId(idTicket) },
-        {"pay.status":{$in: ['successful','changed']}}
-        ]},
+        }, {
+            arrayFilters: [{ "seat.number": number },
+                { "bkt.id_ticket": mongoose.Types.ObjectId(idTicket) },
+                { "pay.status": { $in: ['successful', 'changed'] } }
+            ]
+        },
         (err, tour) => {
             if (err) {
                 console.log(err);

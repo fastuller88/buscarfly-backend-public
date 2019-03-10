@@ -1,5 +1,5 @@
 'use strict';
-
+const roles = require('../services/roles');
 var middleware = require('../services/middleware');
 
 module.exports = function(app) {
@@ -27,10 +27,18 @@ module.exports = function(app) {
   app.route('/lomodeboa/user/auth/domain/name/:domain')
     .get(lomodeboaUserListController.isDomainTaked);
 
+// crear usuario y company cuando crea la cuenta
   app.route('/lomodeboa/user')
-    .post(lomodeboaUserListController.crear_usuario);
+    .post(lomodeboaUserListController.createUserAndCompany);
 
 //recuperar usuario por token
   app.route('/lomodeboa/user/token/:token')
     .get(lomodeboaUserListController.getUserByToken);
+
+ //Obtener todos los usuarios de una empresa
+  app.route('/lomodeboa/users/:company')
+    .get(middleware.ensureAuthenticated(roles.admin), lomodeboaUserListController.getUsers)    
+
+  app.route('/lomodeboa/user/new')
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaUserListController.createUser);    
 };

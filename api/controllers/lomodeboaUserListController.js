@@ -15,11 +15,11 @@ var frontend = 'http://localhost:8080';
 var url_imagen = frontend + '/static/img';
 moment.locale('es');
 var mensajes = require('../services/contentMail')
-var cabecera='<div style="background:#004fa6"><img src="http://mitierra.sot.gob.ec/static/img/banner_sot_correo.png" /></div>';
+var cabecera = '<div style="background:#004fa6"><img src="http://mitierra.sot.gob.ec/static/img/banner_sot_correo.png" /></div>';
 const config = require('../../config')
 
 
-var  footer = ""
+var footer = ""
 
 
 Usuario = mongoose.model('Users');
@@ -27,312 +27,365 @@ Usuario = mongoose.model('Users');
 let CompanyModel = mongoose.model('Companies_');
 
 exports.reset_password_token = function(req, res) {
-  var isUserValid = false;
-  var isTokenValid = false;
-  var mensaje = "Nada";
-  var token = req.body.token;
-  var query = { reset_password_token: token };
-  Usuario.find((query), function(err, user) {
-    if(err)
-      res.send(err);
-    if(user.length>0){
-      if(services.verificarTokenReset(token))
-      {
-        bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
-          .then(function(hashedPassword) {
-              var query2 = { _id: user[0]._id };
-              var update = {password: hashedPassword, reset_password_token: "ninguna"};
-              Usuario.findOneAndUpdate(
-                query2,
-                update,
-                function(err, user) {
-                  var cuerpoMail = llenarPlantillaConfirmacionResetPwdMail(user);
-                  mail.enviarMail(cuerpoMail);
-                  res.status(200).send({message:"ok"})
-              });
-          })
-      } else res.status(200).send({message:"El tiempo ha caducado"})
-    } else res.status(200).send({message:"No se encuentra el usuario"})
-  });
+    var isUserValid = false;
+    var isTokenValid = false;
+    var mensaje = "Nada";
+    var token = req.body.token;
+    var query = { reset_password_token: token };
+    Usuario.find((query), function(err, user) {
+        if (err)
+            res.send(err);
+        if (user.length > 0) {
+            if (services.verificarTokenReset(token)) {
+                bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
+                    .then(function(hashedPassword) {
+                        var query2 = { _id: user[0]._id };
+                        var update = { password: hashedPassword, reset_password_token: "ninguna" };
+                        Usuario.findOneAndUpdate(
+                            query2,
+                            update,
+                            function(err, user) {
+                                var cuerpoMail = llenarPlantillaConfirmacionResetPwdMail(user);
+                                mail.enviarMail(cuerpoMail);
+                                res.status(200).send({ message: "ok" })
+                            });
+                    })
+            } else res.status(200).send({ message: "El tiempo ha caducado" })
+        } else res.status(200).send({ message: "No se encuentra el usuario" })
+    });
 };
 
 exports.reset_password = function(req, res) {
-  console.log(req.params.email)
-  var query = { email: req.params.email };
-  Usuario.findOneAndUpdate(
-    query,
-    {$set:{reset_password_token:services.createTokenReset(req.params.email)}}, { new: true },
-    function(err, user) {
-      if (err) res.status(500).send({message: 'No se encuentra usuario: ${err}'});
-      if(user){
-        var cuerpoMail = llenarPlantillaResetPasswordMail(user);
-        mail.enviarMail(cuerpoMail);
-        res.status(200).send({message:'ok'})
-      }else res.status(200).send({message:'No existe el usuario'})
-  });
+    console.log(req.params.email)
+    var query = { email: req.params.email };
+    Usuario.findOneAndUpdate(
+        query, { $set: { reset_password_token: services.createTokenReset(req.params.email) } }, { new: true },
+        function(err, user) {
+            if (err) res.status(500).send({ message: 'No se encuentra usuario: ${err}' });
+            if (user) {
+                var cuerpoMail = llenarPlantillaResetPasswordMail(user);
+                mail.enviarMail(cuerpoMail);
+                res.status(200).send({ message: 'ok' })
+            } else res.status(200).send({ message: 'No existe el usuario' })
+        });
 };
 
 exports.verificar_email_existe = function(req, res) {
-  kickbox.verify(req.params.email, function (err, response) {
-    // Let's see some results
-    if(response.body.result==="deliverable")
-      res.status(200).send({message:'ok'})
-    else
-      res.status(200).send({message:'El email no es posible registrar'})
-  });
+    kickbox.verify(req.params.email, function(err, response) {
+        // Let's see some results
+        if (response.body.result === "deliverable")
+            res.status(200).send({ message: 'ok' })
+        else
+            res.status(200).send({ message: 'El email no es posible registrar' })
+    });
 };
 
 
 
 //verificar si ya existe el dominio
 exports.isDomainTaked = function(req, res) {
- console.log("consultando dominio para " + req.params.domain);
- var query = { domain: req.params.domain };
-  CompanyModel.find((query), function(err, company) {
-    if(err)
-      res.send(err);
-    if(company.length > 0){
-      console.log("dominio existe")
-      res.status(200).send({message:'fail'})
-    }
-    else{
-      console.log("dominio no existe")
-      res.status(200).send({message:'ok'})
-    }
+    console.log("consultando dominio para " + req.params.domain);
+    var query = { domain: req.params.domain };
+    CompanyModel.find((query), function(err, company) {
+        if (err)
+            res.send(err);
+        if (company.length > 0) {
+            console.log("dominio existe")
+            res.status(200).send({ message: 'fail' })
+        } else {
+            console.log("dominio no existe")
+            res.status(200).send({ message: 'ok' })
+        }
 
-   });
+    });
 };
 
 
 exports.verificar_usuario_email = function(req, res) {
-console.log("cosultaod correo para " + req.params.email)
- var query = { email: req.params.email };
-  Usuario.find((query), function(err, user) {
-    if(err)
-      res.send(err);
-    if(user.length > 0){
-      console.log("correo existe");
-      res.status(200).send({message:'fail'})
-    }
-    else{
-      console.log("correo no existe")
-      res.status(200).send({message:'ok'})
-    }
+    console.log("consultando correo para " + req.params.email)
+    var query = { email: req.params.email };
+    Usuario.find((query), function(err, user) {
+        if (err)
+            res.send(err);
+        if (user.length > 0) {
+            console.log("correo existe");
+            res.status(200).send({ message: 'fail' })
+        } else {
+            console.log("correo no existe")
+            res.status(200).send({ message: 'ok' })
+        }
 
-   });
+    });
 };
 
 
-function updateTokenUser(query, token){
-  return new Promise ((resolve, reject) => {
-    Usuario.updateOne(
-      query,
-      { $set: {"token":token}},
-      function(err, usr){
-        if(err)
-          reject(err);
-        else
-          resolve()
-      }
-    );
-  });
+function updateTokenUser(query, token) {
+    return new Promise((resolve, reject) => {
+        Usuario.updateOne(
+            query, { $set: { "token": token } },
+            function(err, usr) {
+                if (err)
+                    reject(err);
+                else
+                    resolve()
+            }
+        );
+    });
 }
 
 exports.verificar_usuario = function(req, res) {
-  var query = { email: req.params.email };
-  var respuesta = 'idToken: null';
-  Usuario.find((query), function(err, user) {
-    if(err){
-       res.send(err);
-       console.log(err);
-    }else{
-      if(user[0]){
-        bcrypt.compare(req.params.password, user[0].password).then(function (samepassword){
-          if(samepassword){
-            let token = services.createToken(user);
-            updateTokenUser(query, token).then(result=>{
-                  CompanyModel.findOne(({_id: user[0].company}), function(err, company) {
-                    res.status(200).send({
-                      idToken: token,
-                      localId: user[0]._id, expiresIn:
-                      moment().add(dias_expiracion, 'days').unix(),
-                      companyId: user[0].company,
-                      logo: company.logo,
-                      userEmail: user[0].email,
-                      domain: company.domain,
-                      role: user[0].role
-                    })
-                  })
-            }).catch(err =>{
-              res.status(304).send({message: 'Problemas actualizando token'})
-            })
-          }else{res.status(304).send({message: 'Contraseña incorrecta'})}
-        })
-      }else res.status(304).send({message: 'No se encuentra el usuario'})
-    }
-  });
+    console.log("intentando iniciar sesión")
+    var query = { email: req.params.email };
+    var respuesta = 'idToken: null';
+    Usuario.findOne((query), function(err, user) {
+        if (err) {
+            res.send(err);
+            console.log(err);
+        } else {
+          console.log(user)
+            if (user) {
+                bcrypt.compare(req.params.password, user.password).then(function(samepassword) {
+                    if (samepassword) {
+                        let token = services.createToken(user);
+                        updateTokenUser(query, token).then(result => {
+                            CompanyModel.findOne(({ _id: user.company }), function(err, company) {
+                                res.status(200).send({
+                                    idToken: token,
+                                    localId: user._id,
+                                    expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                                    companyId: user.company,
+                                    logo: company.logo,
+                                    userEmail: user.email,
+                                    domain: company.domain,
+                                    role: user.role
+                                })
+                            })
+                        }).catch(err => {
+                            res.status(500).send({ message: 'Problemas actualizando token' })
+                        })
+                    } else { res.status(500).send({ message: 'Contraseña incorrecta' }) }
+                })
+            } else{
+              console.log("usuario no encontrado");
+              res.status(500).send({ message: 'No se encuentra el usuario' })
+            }
+        }
+    });
 };
 
 
-exports.getUserByToken = function(req, res) {
-  console.log("recuperando usuario por token")
-  var query = { token: req.params.token};
-
-    Usuario.findOne(query).populate('company', 'name domain logo')
-        .exec(function(err, user) {
-      if(err)
-        res.status(500).send({message: err});
-      else{
-        if(user){
-           console.log("++++ usuario encontrado con este token")
-            let data = {
-                  idToken: user.token,
-                  localId: user._id,
-                  expiresIn: moment().add(dias_expiracion, 'days').unix(),
-                  companyId: user.company._id,
-                  userEmail: user.email,
-                  logo: user.company.logo,
-                  domain: user.company.domain,
-                  role: user.role
-            }
-            console.log(data)
-            res.status(200).send({data});
-        }else{
-          console.log("--- ningun usuario encontrado con este token")
-           res.status(200).send({});
-        }
-
-      }
-  });
-
+exports.getUsers = function(req, res) {
+    var query = { company: req.params.company };
+    Usuario.find((query), function(err, users) {
+        if (err)
+            res.status(500).send(err)
+        res.status(200).send(users)
+    });
 }
 
 
-exports.crear_usuario = function(req, res) {
-  console.log("intentado crear usuario");
-  bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
-    .then(function(hashedPassword) {
+exports.getUserByToken = function(req, res) {
+    console.log("recuperando usuario por token")
+    var query = { token: req.params.token };
+
+    Usuario.findOne(query).populate('company', 'name domain logo')
+        .exec(function(err, user) {
+            if (err)
+                res.status(500).send({ message: err });
+            else {
+                if (user) {
+                    console.log("++++ usuario encontrado con este token")
+                    let data = {
+                        idToken: user.token,
+                        localId: user._id,
+                        expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                        companyId: user.company._id,
+                        userEmail: user.email,
+                        logo: user.company.logo,
+                        domain: user.company.domain,
+                        role: user.role
+                    }
+                    console.log(data)
+                    res.status(200).send({ data });
+                } else {
+                    console.log("--- ningun usuario encontrado con este token")
+                    res.status(200).send({});
+                }
+
+            }
+        });
+
+}
+
+//cuando crea una cuenta se crea el usuario y la company
+exports.createUserAndCompany = function(req, res) {
+    console.log("intentado crear usuario");
+    bcrypt.hash(req.body.password, BCRYPT_SALT_ROUNDS)
+        .then(function(hashedPassword) {
             const new_user = new Usuario({
-              _id: mongoose.Types.ObjectId(),
-              name: req.body.user,
-              phone: req.body.telefono,
-              email: req.body.email,
-              password: hashedPassword,
-              role: "administrator"
+                _id: mongoose.Types.ObjectId(),
+                name: req.body.user,
+                phone: req.body.telefono,
+                email: req.body.email,
+                password: hashedPassword,
+                role: "administrator"
             });
             let token = services.createToken(new_user);
             new_user.token = token;
             new_user.save((err, user) => {
-              if (err) {
-                console.log(err)
-                res.status(500).send({message: 'Error al crear usuario: ${err}'})
-              }
-              else{
-                console.log("usuario creado "+ new_user.name);
-                createCompanie(new_user, user._id, req.body).then(function (company){
-                    res.status(200).send({
-                      idToken: token,
-                      localId: new_user._id,
-                      expiresIn: moment().add(dias_expiracion, 'days').unix(),
-                      companyId: company._id,
-                      userEmail: new_user.email,
-                      logo: company.logo,
-                      role: new_user.role
+                if (err) {
+                    console.log(err)
+                    res.status(500).send({ message: 'Error al crear usuario: ${err}' })
+                } else {
+                    console.log("usuario creado " + new_user.name);
+                    createCompanie(new_user, user._id, req.body).then(function(company) {
+                        res.status(200).send({
+                            idToken: token,
+                            localId: new_user._id,
+                            expiresIn: moment().add(dias_expiracion, 'days').unix(),
+                            companyId: company._id,
+                            userEmail: new_user.email,
+                            logo: company.logo,
+                            role: new_user.role
+                        })
+                        var cuerpoMail = llenarPlantillaSingUpMail(new_user);
+                        mail.enviarMail(cuerpoMail);
                     })
-                    var cuerpoMail = llenarPlantillaSingUpMail(new_user);
-                    mail.enviarMail(cuerpoMail);
-                })
-              }
+                }
             });
-    })
+        })
 };
 
-function createCompanie(data, idUser, comp){
-  return new Promise ((resolve, reject) => {
-    let timezones = {
-      default: comp.timezone[0],
-      options: comp.timezone
-    }
-    let newCompany = new CompanyModel({
-      _id: mongoose.Types.ObjectId(),
-      "name" : comp.name,
-      "domain": comp.domain,
-      "country": comp.country,
-      "timezones": timezones,
-      "currencies": comp.currencies,
-      "alt_spellings" : comp.altSpellings,
-      "languages": comp.languages,
-      "address" : "",
-      "email" : data.email,
-      "phone" : data.telefono,
-      "web" : "",
-      "logo": "",
-      "timetables": [
-        {
-          _id:mongoose.Types.ObjectId(),
-          name: 'Default',
-          active: true,
-          date_created: moment().format()
-        }
-      ],
-      "transports":[
-        {
-          _id: mongoose.Types.ObjectId(),
-          number: 'Default',
-          owner: 'Default',
-          floor: '1',
-          company: comp.name,
-          color:"#5151c9",
-          seats:[{floor:'1',number:'8'}]
-        }
-      ]
+
+
+exports.createUser = function(req, res) {
+    console.log("intentado crear usuario nuevo para una company");
+
+    console.log(req.body)
+
+    const new_user = new Usuario({
+        _id: mongoose.Types.ObjectId(),
+        name: req.body.name,
+        phone: req.body.phone,
+        email: req.body.email,
+        role: req.body.role,
+        status : 'pending',
+        company: mongoose.Types.ObjectId(req.body.company),
+        password: 'EXAMPLE_VALUE_NOT_VALID',
+        reset_password_token: services.createTokenReset(req.body.email)
     });
-    newCompany.save((err, company) => {
-      if(err) {
-        console.log(err);
-      } else {
-        console.log('Saved companie for new user!! ' + company);
-        updateUserCompany(idUser, company._id)
-        resolve(company)
-      }
+    // console.log(new_user)
+
+    new_user.save((err, user) => {
+        if (err) {
+            console.log(err)
+            res.status(500).send({ message: 'Error al crear usuario: ${err}' })
+        } else {
+            console.log("usuario creado " + new_user.name);
+            var cuerpoMail = llenarPlantillaResetPasswordMailForNewUser(user);
+            mail.enviarMail(cuerpoMail);            
+            res.status(200).send({message:"OK"});
+        }
+    });
+
+};
+
+exports.logout = function(req, res) {
+
+};
+
+
+function createCompanie(data, idUser, comp) {
+    return new Promise((resolve, reject) => {
+        let timezones = {
+            default: comp.timezone[0],
+            options: comp.timezone
+        }
+        let newCompany = new CompanyModel({
+            _id: mongoose.Types.ObjectId(),
+            "name": comp.name,
+            "domain": comp.domain,
+            "country": comp.country,
+            "timezones": timezones,
+            "currencies": comp.currencies,
+            "alt_spellings": comp.altSpellings,
+            "languages": comp.languages,
+            "address": "",
+            "email": data.email,
+            "phone": data.telefono,
+            "web": "",
+            "logo": "",
+            "timetables": [{
+                _id: mongoose.Types.ObjectId(),
+                name: 'Default',
+                active: true,
+                date_created: moment().format()
+            }],
+            "transports": [{
+                _id: mongoose.Types.ObjectId(),
+                number: 'Default',
+                owner: 'Default',
+                floor: '1',
+                company: comp.name,
+                color: "#5151c9",
+                seats: [{ floor: '1', number: '8' }]
+            }]
+        });
+        newCompany.save((err, company) => {
+            if (err) {
+                console.log(err);
+            } else {
+                console.log('Saved companie for new user!! ' + company);
+                updateUserCompany(idUser, company._id)
+                resolve(company)
+            }
+        })
     })
-  })
 }
 
-function updateUserCompany(idUser, idCompany){
-  let query = { _id:  idUser};
-  let update = {company: idCompany};
-  Usuario.findOneAndUpdate(
-    query,
-    update,
-    function(err, user) {
-      console.log("Updated company in user")
-  });
+function updateUserCompany(idUser, idCompany) {
+    let query = { _id: idUser };
+    let update = { company: idCompany };
+    Usuario.findOneAndUpdate(
+        query,
+        update,
+        function(err, user) {
+            console.log("Updated company in user")
+        });
 }
 
 
-function llenarPlantillaSingUpMail(usr){
-  return {
-    destinatario: usr.email,
-    asunto:`Bienvenido a ${confi.APP_NAME}`,
-    html: mensajes.message_welcome()
+function llenarPlantillaSingUpMail(usr) {
+    return {
+        destinatario: usr.email,
+        asunto: `Bienvenido a ${config.APP_NAME}`,
+        html: mensajes.message_welcome()
 
-  }
+    }
 }
 
-function llenarPlantillaResetPasswordMail(usr){
-  let enlace = frontend+"/account/reset?token="+usr.reset_password_token;
-  return {
-    destinatario: usr.email,
-    asunto:"Restablecer contraseña",
-    html: mensajes.reset_pass_message(enlace)
-  }
+function llenarPlantillaResetPasswordMail(usr) {
+    let enlace = frontend + "/account/reset?token=" + usr.reset_password_token;
+    return {
+        destinatario: usr.email,
+        asunto: "Restablecer contraseña",
+        html: mensajes.reset_pass_message(enlace)
+    }
 }
 
-function llenarPlantillaConfirmacionResetPwdMail(usr){
-  return {
-    destinatario: usr.email,
-    asunto:"Confirmación de cambio de contraseña",
-    html: mensajes.reset_pass_confirm_message(usr)
-  }
+function llenarPlantillaResetPasswordMailForNewUser(usr) {
+    let enlace = frontend + "/account/reset?token=" + usr.reset_password_token;
+    return {
+        destinatario: usr.email,
+        asunto: `Bienvenido a ${config.APP_NAME}`,
+        html: mensajes.reset_pass_new_user_message(enlace)
+    }
+}
+
+function llenarPlantillaConfirmacionResetPwdMail(usr) {
+    return {
+        destinatario: usr.email,
+        asunto: "Confirmación de cambio de contraseña",
+        html: mensajes.reset_pass_confirm_message(usr)
+    }
 }

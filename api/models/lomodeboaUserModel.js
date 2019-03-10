@@ -20,24 +20,22 @@ var UserSchema = new Schema({
   },
   password: {
     type: String,
-    required: 'La clave es necesaria'
+    required: 'El password es necesaria'
   },
   date_creation: {
     type: Date,
     default: Date.now
   },
   status: {
-    type: [{
-      type: String,
-      enum: ['enable', 'disabled']
-    }],
+    type: String,
     default: ['enable']
   },
   role: String,
   token: String,
   reset_password_token: {
     type: String
-  }
+  },
+  observations: String,
 });
 
 module.exports = mongoose.model('Users', UserSchema);
