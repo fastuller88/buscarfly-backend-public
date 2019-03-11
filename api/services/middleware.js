@@ -73,7 +73,7 @@ exports.ensureAuthenticated = function(...allowed) {
        console.log("xxxxx Toquen expirado xxxxxxxxx");
        return res.status(401).send({message: "El token ha expirado"});
     }
-    var query = { "token": token};
+    var query = { "token": token, "status" : "enable"};
     const isAllowed = role => allowed.indexOf(role) > -1;
     Users.findOne((query),
      function(err, user) {

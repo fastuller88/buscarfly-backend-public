@@ -41,4 +41,7 @@ module.exports = function(app) {
 
   app.route('/lomodeboa/user/new')
     .post(middleware.ensureAuthenticated(roles.admin), lomodeboaUserListController.createUser);    
+
+  app.route('/lomodeboa/user/update')
+    .post(middleware.ensureAuthenticated(roles.admin), lomodeboaUserListController.updateUser);        
 };

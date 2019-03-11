@@ -36,6 +36,7 @@ var UserSchema = new Schema({
     type: String
   },
   observations: String,
+  place: {}
 });
 
 module.exports = mongoose.model('Users', UserSchema);

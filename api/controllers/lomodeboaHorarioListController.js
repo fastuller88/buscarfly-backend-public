@@ -157,13 +157,15 @@ exports.searchSchedulesOneDay = function(req, res) {
 exports.findTickets = function(req, res) {
     const data = req.body;
     let companyId = data.companyId
-    let since = moment(data.since, "DD-MM-YYYY").subtract(1, "days");
-    let until = moment(data.until, "DD-MM-YYYY").add(1, "days");
+    let since = moment(data.since).isValid() ? moment(data.since, "DD-MM-YYYY").subtract(1, "days") : '';
+    let until = moment(data.until).isValid() ? moment(data.until, "DD-MM-YYYY").add(1, "days") : '';
     let trackName = data.track;
     let passangerName = data.passanger;
     let agentName = data.agent;
     let codeTicket = data.codeTicket;
     let tourId = data.tour;
+    let shortdate =  moment(data.shortdate).isValid() ? moment(data.shortdate, "DD-MM-YYYY").format("YYYY-MM-DD") : '';
+    let numberUnity = data.unity;
     console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
     //console.log('codeti' + codeTicket);
     let filter = [
@@ -190,11 +192,14 @@ exports.findTickets = function(req, res) {
                                     });
                                     bkt.departure = track[0] ? track[0].departure : '';
                                     bkt.shortdate = tour.shortdate;
+                                    bkt.route = tour.route;
                                     let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
                                     //console.log("fecha booking convertida " + dateBooking);
                                     let isBetween = dateBooking.isBetween(since, until);
                                     //console.log("Booking esta entre las fechas " + isBetween);
                                     let isTrack = trackName == "" ? true : (trackName == bkt.track)
+                                    let isShortDate = shortdate == "" ? true : tour.shortdate == shortdate;
+                                    let isUnity = numberUnity == "" ? true : tour.unity.number == numberUnity;
                                     let fullName = 'Temporal';
                                     if (bkt.passanger)
                                         fullName = bkt.passanger.name + ' ' + bkt.passanger.last_name;
@@ -209,7 +214,9 @@ exports.findTickets = function(req, res) {
                                     let isCodeTicket = codeTicket == "" || !bkt.ticket_code ?
                                         true : (bkt.ticket_code.toLowerCase().indexOf(codeTicket.toLowerCase()) > -1);
                                     let isTour = tourId == "" ? true : tour._id == tourId;
-                                    if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent) {
+
+                                    if(tour._id == tourId || (since=="" && until=="")) isBetween = true;
+                                    if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent && isShortDate && isUnity) {
                                         listSeatsBooked.push(bkt);
                                     }
                                 });
