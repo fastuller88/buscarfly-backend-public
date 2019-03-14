@@ -299,6 +299,7 @@ exports.updateUser = function(req, res) {
     const userId = req.body.userId;
     const companyId = req.body.companyId;
     let query = { _id: userId, company:companyId};
+    //TODO: si el status: "deleted" se tiene que validar que no sea el mismo usuario y que por lo menos exista un administrador
     Usuario.updateOne(query, data,
         function(err, user) {
         if(err)
