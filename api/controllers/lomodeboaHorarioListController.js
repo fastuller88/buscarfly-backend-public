@@ -218,7 +218,10 @@ exports.findTickets = function(req, res) {
                                     if (tour._id == tourId || (since == "" && until == "")) isBetween = true;
 
                                     if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent && isShortDate && isUnity) {
-                                        listSeatsBooked.push(bkt);
+                                        // copia profunda de un objeto
+                                        let bktParse = JSON.parse( JSON.stringify( bkt ) );
+                                        bktParse.company = tour.company;
+                                        listSeatsBooked.push(bktParse);
                                     }
                                 });
                             }
@@ -755,7 +758,7 @@ var findSeatsForTrack = function(tourId, tramo) {
                 else {
                     let seats = [];
                     _.each(tours.seats, seat => {
-                        console.log("parte de limso lugar" + isCancelled(tramo, seat.booking_tracks))
+                        //console.log("parte de limso lugar" + isCancelled(tramo, seat.booking_tracks))
                         if (isTrackPartOfPath(tramo, seat.booking_tracks) && !isCancelled(tramo, seat.booking_tracks)) {
                             seats.push(seat);
                         }
@@ -868,19 +871,22 @@ exports.payBookingSeat = function(req, res) {
     const trackCities = data.trackCities;
     const idPayment = new mongoose.Types.ObjectId();
     paymentData.id = idPayment;
-
+    let parsePassangers = [];
     canIPayTicket(data).then(result => {
         console.log("si se puede reservar")
         let dataCounter = { sequenceName: "tickets", companyId: mongoose.Types.ObjectId(data.companyId) }
         //const new_seat = {numero_asiento: numero_asiento, tramo_reservado: tramo_reser}
         let options = { upsert: true, new: true, setDefaultsOnInsert: true };
+
         _.each(passangers, passanger => {
             let number = parseInt(passanger.number);
             console.log("reservado asiento " + number + " para el tramo " + track);
-
             helpers.getNextSequenceValue(dataCounter, function(err, contador) {
                 let cadena = Math.random().toString(36).substr(2, 5);
                 let ticketNumberCompose = contador.sequence_value + "-" + cadena;
+                let parsePass = _.clone(passanger);
+                parsePass.ticket_code = ticketNumberCompose;
+                parsePassangers.push(parsePass);
                 //console.log("++++++++++++++++contador+++++++++++++++ " + ticketNumberCompose);
                 let paymentBkt = { id_payment: paymentData.id, channel: paymentData.channel, total: passanger.value, status: 'successful' }
                 Tour.updateOne({ _id: tourId }, {
@@ -904,8 +910,9 @@ exports.payBookingSeat = function(req, res) {
                         } else {
                             //console.log(tour);
                             if (passangers.indexOf(passanger) + 1 == passangers.length) {
+                                console.log("xxxxxxxxxxxxxxxxxxxxxxxxxxx asientos pagadados: " +parsePassangers.length +" xxxxxxxxxxxxxxxxxxxxx")
                                 createPayment(tourId, trackCities, passangers, paymentData, track, data.companyId);
-                                res.status(200).send({ message: 'OK' });
+                                res.status(200).send({ message: 'OK', data: parsePassangers});
                             }
                         }
                     }

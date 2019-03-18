@@ -64,7 +64,7 @@ var SeatSchema = new Schema({
 
 var TourSchema = new Schema({
   _id: Schema.Types.ObjectId,
-  id_company: Schema.Types.ObjectId,
+  id_company: {type: Schema.Types.ObjectId, ref: 'Companies_'},
   id_timetable: Schema.Types.ObjectId,
   date: String,
   shortdate: String,

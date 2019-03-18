@@ -98,18 +98,29 @@ exports.deletePlace = function(req, res){
   const companyId = mongoose.Types.ObjectId(req.body.companyId);
   const placeId = mongoose.Types.ObjectId(place._id);
   let filter = [{ id_company: companyId }, { "places._id": placeId }];
-  CompanyPlacesModel.update(
-    { $and: filter },
-    { $pull: { "places": {"_id":placeId} } },
-    function(err, place) {
-      if (err) {
-        console.log(err);
-        res.status(500).send({ message: err });
-      } else {
-         console.log(place);
-         res.status(200).send({ message: "OK" });
-      }
-    });
+
+  CompanyModel.find({"_id":companyId, "routes.tracks.stops._id" : place._id}, (err, company)=>{
+      if(company.length > 0){
+        console.log("no se puede eliminar")
+         res.status(500).send({ message: "No se puede eliminar, existen dependencias" });
+       }
+       else{
+      CompanyPlacesModel.update(
+        { $and: filter },
+        { $pull: { "places": {"_id":placeId} } },
+        function(err, place) {
+          if (err) {
+            console.log(err);
+            res.status(500).send({ message: err });
+          } else {
+             console.log(place);
+             res.status(200).send({ message: "OK" });
+          }
+        });        
+       }
+  });
+
+
 };
 
 //Agre el place o si no existe agrega y luego agrega
