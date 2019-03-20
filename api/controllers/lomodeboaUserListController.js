@@ -158,6 +158,7 @@ exports.verificar_usuario = function(req, res) {
                                     logo: company.logo,
                                     userEmail: user.email,
                                     domain: company.domain,
+                                    private: company.private,
                                     role: user.role
                                 })
                             })
@@ -189,7 +190,7 @@ exports.getUserByToken = function(req, res) {
     console.log("recuperando usuario por token")
     var query = { token: req.params.token, status: "enable"};
 
-    Usuario.findOne(query).populate('company', 'name domain logo')
+    Usuario.findOne(query).populate('company', 'name domain logo private')
         .exec(function(err, user) {
             if (err)
                 res.status(500).send({ message: err });
@@ -204,6 +205,7 @@ exports.getUserByToken = function(req, res) {
                         userEmail: user.email,
                         logo: user.company.logo,
                         domain: user.company.domain,
+                        private: user.company.private,
                         role: user.role
                     }
                     //console.log(data)
