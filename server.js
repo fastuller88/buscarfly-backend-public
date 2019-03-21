@@ -4,7 +4,12 @@ var https	 = require('https');
 var fs		 = require('fs');
 const server = app.listen(port);
 
-const io = require('socket.io')(server);
+const io = require('socket.io')(server, {
+    log: false,
+    agent: false,
+    origins: '*:*',
+    transports: ['websocket', 'htmlfile', 'xhr-polling', 'jsonp-polling', 'polling']  
+});
 
 io.sockets.on('connection', function(socket) {
   socket.on('disconnect', function () {
