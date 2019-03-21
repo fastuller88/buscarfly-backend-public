@@ -7,7 +7,7 @@ const server = app.listen(port);
 const io = require('socket.io')(server, {
     log: false,
     agent: false,
-    origins: 'www.tururuta.com',
+    origins: 'https://www.tururuta.com',
     transports: ['websocket','polling']
 });
 
