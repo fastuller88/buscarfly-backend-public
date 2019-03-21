@@ -7,9 +7,11 @@ const server = app.listen(port);
 const io = require('socket.io')(server, {
     log: false,
     agent: false,
-    origins: 'https://www.tururuta.com, https://tururuta.com',
+    // origins: 'https://www.tururuta.com, https://tururuta.com',
     transports: ['websocket', 'polling', 'flashsocket'] // Fix CORS error!
 });
+
+io.origins('*:*')
 
 io.sockets.on('connection', function(socket) {
   socket.on('disconnect', function () {
