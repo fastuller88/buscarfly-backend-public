@@ -10,8 +10,8 @@ var emailCheck = require('email-check');
 var bcrypt = require('bcrypt');
 var kickbox = require('kickbox').client('EXAMPLE_KICKBOX_KEY_NOT_VALID').kickbox();
 var BCRYPT_SALT_ROUNDS = 12;
-var frontend = 'https://tururuta.com';
-//var frontend = 'http://localhost:8080';
+//var frontend = 'https://tururuta.com';
+var frontend = 'http://localhost:8080';
 var url_imagen = frontend + '/static/img';
 moment.locale('es');
 var mensajes = require('../services/contentMail')
