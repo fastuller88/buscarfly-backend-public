@@ -4,11 +4,8 @@ var https	 = require('https');
 var fs		 = require('fs');
 const server = app.listen(port);
 
-const io = require('socket.io')(server, {
-    origins: '*',
-    transports: ['websocket']  
-}, io=>{});
-
+const io = require('socket.io')(server);
+io.origins(['https://www.tururuta.com']);
 io.sockets.on('connection', function(socket) {
   socket.on('disconnect', function () {
   	console.log("++++++++++++++++++++ a user disconnect con socket id: "+socket.id);
