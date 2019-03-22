@@ -26,7 +26,7 @@ module.exports = function(app) {
     .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.updateInfoCompany);
 
   app.route("/lomodeboa/upload")
-  .post(lomodeboaAdminController.upload);
+  .post(middleware.ensureAuthenticated(roles.admin), lomodeboaAdminController.upload);
 
   //agregar un nueva unidad de tranporte a la compania
   app
