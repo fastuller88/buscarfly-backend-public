@@ -149,8 +149,11 @@ exports.updateInfoCompany = function(req, res) {
 exports.upload = function(req, res) {
     const companyId = req.body.companyId;
     let nombreAleatorio = uuid.v4() + ".jpg";
-    if (!req.files)
-        return res.status(400).send({ message: "No se ha subido el archivo" });
+    console.log("itentando subir archivo ")
+    if (!req.files){
+        console.log("no se ha subido el archivo")
+        return res.status(500).send({ message: "No se ha subido el archivo" });
+    }
     let sampleFile = req.files.foo;
     sampleFile.mv(pathImageLogo + nombreAleatorio, function(err) {
         if (err){
