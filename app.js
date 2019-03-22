@@ -1,5 +1,9 @@
 var express = require('express');
 var app = express();
+/////////////////////////////////////////////
+process.env.NODE_ENV = 'production';
+//process.env.NODE_ENV = 'dev';
+////////////////////////////////////////////
 var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
@@ -7,6 +11,8 @@ const fileUpload = require('express-fileupload');
 
 // authenticate each request
 // will set `request.user`
+
+
 
 
 Usuario = require('./api/models/lomodeboaUserModel');

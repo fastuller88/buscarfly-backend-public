@@ -153,8 +153,10 @@ exports.upload = function(req, res) {
         return res.status(400).send({ message: "No se ha subido el archivo" });
     let sampleFile = req.files.foo;
     sampleFile.mv(pathImageLogo + nombreAleatorio, function(err) {
-        if (err) return res.status(500).send(err);
-        //updateLogoCompany(companyId, nombreAleatorio)
+        if (err){
+            console.log("error moviendo el archivo")
+            return res.status(500).send(err);
+        }
         res
             .status(200)
             .send({ message: "Archivo subido", nameFile: nombreAleatorio });
