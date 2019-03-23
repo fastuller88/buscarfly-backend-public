@@ -576,10 +576,12 @@ var chekSeatAviability = function(tourId, number, tramo) {
                     let seatToBook = _.filter(tours.seats, seat => {
                         return seat.number == number;
                     });
-
+            
                     let sbkt = _.filter(seatToBook[0].booking_tracks, bkt => {
                         // NOTE: se agrega status == 'paid', para retornar los asientos con el mismo tramo y que esten pagados
-                        return bkt.name == tramo && bkt.status == "paid";
+                        // FIXME: el cheking debe estatr dentro de los tiempos de de expire
+                        return (bkt.name == tramo && (bkt.status == "paid" || bkt.status == "checking"))
+                        ;
                     });
                     //console.log("00000000000000000000000000000000000000")
                     //console.log(sbkt)
@@ -964,7 +966,7 @@ var canIPayTicket = function(data) {
                         let seatsFound = _.filter(tours.seats, seat => {
                             let findSeat = _.filter(numberSeats, num => {
                                 let findBkt = _.filter(seat.booking_tracks, bkt => {
-                                    //console.log(bkt)
+                                    console.log(moment(bkt.time_expire).valueOf(),  moment().unix())
                                     let isTimeOut = (moment(bkt.time_expire).valueOf() < moment().unix());
                                     return bkt.code = code && bkt.status == 'checking' && bkt.name == track && !isTimeOut;
                                 });
