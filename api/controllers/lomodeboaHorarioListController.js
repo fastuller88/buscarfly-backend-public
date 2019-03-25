@@ -11,9 +11,10 @@ let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
 const config = require('../../config');
 const helpers = require('./helpers');
+moment().utcOffset("-06:00");
 
 exports.searchSchedules = function(req, res) {
-    console.log('Intentando recuperar horarios')
+    console.log('Intentando recuperar horarios. El momento es ' + moment().format())
     const data = req.body;
     const nowDate = moment().format("YYYY-MM-DD")
 
@@ -100,6 +101,7 @@ exports.searchSchedules = function(req, res) {
 
 exports.searchSchedulesOneDay = function(req, res) {
     console.log('Intentando recuperar horarios de una empresa para un día específico')
+    console.log('El momento es ' + moment().format())
     const data = req.body;
     const nowDate = moment().format("YYYY-MM-DD")
     let date_salida = data.date_salida

@@ -4,6 +4,7 @@ const config = require('../../config');
 var mongoose = require("mongoose");
 var _ = require("underscore");
 const moment = require("moment");
+moment().utcOffset("-06:00");
 
 let Tour = mongoose.model("Tours");
 let CompanyModel = mongoose.model("Companies_");
