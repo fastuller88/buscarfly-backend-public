@@ -23,8 +23,8 @@ io.sockets.on('connection', function(socket) {
         socket.join(room);
 		    socket.on('SEND_MESSAGE', function(data) {
 		    	console.log("--------------------- asiento "+data.number);
-		   	io.sockets.in(room).emit('MESSAGE', data);
-		   	//socket.broadcast.to(room).emit('MESSAGE', data);
+          io.in(room).emit('MESSAGE', data);
+		   	  //socket.broadcast.to(room).emit('MESSAGE', data);
 		    });
     });
 });
