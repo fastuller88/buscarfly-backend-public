@@ -116,6 +116,7 @@ TransportSchema = new Schema({
   floor: String,
   color: String,
   company: String,
+  type: String,
   seats: [new Schema({ floor: Number, number: String })]
 });
 

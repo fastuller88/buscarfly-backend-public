@@ -351,6 +351,7 @@ function createCompanie(data, idUser, comp) {
                 floor: '1',
                 company: comp.name,
                 color: "#5151c9",
+                type: 'bus',
                 seats: [{ floor: '1', number: '8' }]
             }]
         });
