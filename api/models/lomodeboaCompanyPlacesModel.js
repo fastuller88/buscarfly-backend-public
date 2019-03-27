@@ -50,6 +50,7 @@ PlaceSchema = new Schema({
   value: {
     type: String,
   },
+  timezone: {}
 });
 
 

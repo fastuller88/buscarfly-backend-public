@@ -37,7 +37,8 @@ var PlacesSchema = new Schema({
   },     
   value: {
     type: String,
-  },   
+  },  
+  timezone:{} 
 });
 
 module.exports = mongoose.model('Places_', PlacesSchema);

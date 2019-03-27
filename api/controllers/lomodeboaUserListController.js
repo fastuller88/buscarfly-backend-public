@@ -321,7 +321,7 @@ exports.logout = function(req, res) {
 function createCompanie(data, idUser, comp) {
     return new Promise((resolve, reject) => {
         let timezones = {
-            default: comp.timezone[0],
+            default: comp.timezone[comp.timezone.length - 1],
             options: comp.timezone
         }
         let newCompany = new CompanyModel({
