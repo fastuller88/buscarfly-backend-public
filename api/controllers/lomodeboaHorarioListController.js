@@ -1,5 +1,6 @@
 'use strict';
-const moment = require('moment');
+//const moment = require('moment');
+const moment = require('moment-timezone');
 let mongoose = require('mongoose');
 var _ = require('underscore');
 var _l = require('lodash');
@@ -13,7 +14,7 @@ const config = require('../../config');
 const helpers = require('./helpers');
 
 exports.searchSchedules = function(req, res) {
-    console.log('Intentando recuperar horarios. El momento es ' + moment().format());
+    console.log('Intentando recuperar horarios');
     const data = req.body;
 
 
@@ -66,14 +67,14 @@ exports.searchSchedules = function(req, res) {
                     let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
                     _.each(tour.route.tracks, track => {
                         track.idTour = tour._id;
-                        const utcDeparture = track.lugar_origen.timezone.abbreviation;
-                        const nowDate =  moment().utc(utcDeparture).format("YYYY-MM-DD");
+                        const utcDeparture = track.lugar_origen.timezone.zoneName;
+                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
                             console.log("misma fecha")
                             horaSalida = moment().add(tiempoHoraAntesSalida, "hour");
-                            horaSalida = moment(horaSalida).utc(utcDeparture).format('HH:mm').toString();
+                            horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
                         }
                         //console.log(track.isbooking ,track.shortdate, dateSalidaConvert, track.departure , horaSalida)
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
@@ -137,14 +138,14 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.seats = tour.seats;
 
 
-                        const utcDeparture = track.lugar_origen.timezone.abbreviation;
-                        const nowDate =  moment().utc(utcDeparture).format("YYYY-MM-DD");
+                        const utcDeparture = track.lugar_origen.timezone.zoneName;
+                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");;
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
                             console.log("misma fecha")
                             horaSalida = moment().add(tiempoHoraAntesSalida, "hour");
-                            horaSalida = moment(horaSalida).utc(utcDeparture).format('HH:mm').toString();                            
+                            horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();                            
                         }
                         console.log("hora salida minima" + horaSalida);
                         if (track.departure >= horaSalida) track.status = "ontime";
