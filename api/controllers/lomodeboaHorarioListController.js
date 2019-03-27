@@ -663,8 +663,9 @@ var findTrack = function(tourId, trackId) {
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
                         track.company = tours.company;
-                        let nowDate = moment().format("YYYY-MM-DD");
-                        let nowTime = moment().format('HH:mm').toString();
+                        const utcDeparture = track.lugar_origen.timezone.zoneName;
+                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
+                        let nowTime = moment().tz(utcDeparture).format('HH:mm').toString();
                         let dateDepartureTour = track.shortdate;
                         let timeDepartureTour = track.departure;
                         if ((nowDate == dateDepartureTour && nowTime <= timeDepartureTour) || (nowDate < dateDepartureTour))
