@@ -137,9 +137,8 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.id_company = tour.id_company;
                         track.seats = tour.seats;
 
-
                         const utcDeparture = track.lugar_origen.timezone.zoneName;
-                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");;
+                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
@@ -148,7 +147,8 @@ exports.searchSchedulesOneDay = function(req, res) {
                             horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();                            
                         }
                         console.log("hora salida minima" + horaSalida);
-                        if (track.departure >= horaSalida) track.status = "ontime";
+                        if (track.departure
+                            >= moment().tz(utcDeparture).format('HH:mm').toString()) track.status = "ontime";
                         else track.status = "let";
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
@@ -233,7 +233,9 @@ exports.findTickets = function(req, res) {
                                     if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent && isShortDate && isUnity) {
                                         // copia profunda de un objeto
                                         let bktParse = JSON.parse( JSON.stringify( bkt ) );
+                                        let currency = tour.route.tracks[0].prices.currency;
                                         bktParse.company = tour.company;
+                                        bktParse.currency = currency;
                                         listSeatsBooked.push(bktParse);
                                     }
                                 });

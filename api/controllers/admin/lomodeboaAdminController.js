@@ -461,8 +461,10 @@ exports.updatePrice = function(req, res) {
         //console.log(price.types)
         price._id = mongoose.Types.ObjectId(price._id);
         CompanyModel.updateOne(
-            filtro, { $set: { "routes.$[route].tracks.$[track].prices.$[pri]": price } }, {
-                arrayFilters: [{"route._id":idRoute},{ "pri._id": idPrice }, { "track.id": index }]
+            filtro, 
+            { $set: { "routes.$[route].tracks.$[track].prices.$[pri]": price } }, 
+            {
+              arrayFilters: [{"route._id":idRoute}, { "track.id": index }, { "pri._id": idPrice }]
             },
             function(err, company) {
                 if (err) {
@@ -517,7 +519,7 @@ exports.deletePrice = function(req, res) {
 exports.findRoute = function(req, res) {
     let companyId = req.params.id;
     let routeName = req.params.route;
-    console.log("Intentando encontrar ruta " + routeName);
+    console.log("*****Intentando encontrar ruta ****** " + routeName);
     CompanyModel.findOne({
             $and: [
                 { _id: companyId },
@@ -534,7 +536,9 @@ exports.findRoute = function(req, res) {
                     let result = _.filter(company.routes, route => {
                         return route._id == routeName;
                     });
-                    res.status(200).send({ message: "OK", data: result });
+                    let routeParse = JSON.parse( JSON.stringify( result ) );
+                    routeParse[0].currency = company.currencies[0];
+                    res.status(200).send({ message: "OK", data: routeParse });
                 } else {
                     res.status(500).send({ message: "Ruta no enonctrada", data: [] });
                 }
