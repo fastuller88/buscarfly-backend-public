@@ -37,16 +37,16 @@ exports.searchSchedules = function(req, res) {
 
     if (company == -1) {
         filter = [
-            { "route.tracks.lugar_origen.city": salida.city },
+            { "route.tracks.lugar_origen.county": salida.county },
             { "route.tracks.lugar_origen.country": salida.country },
-            { "route.tracks.lugar_destino.city": destino.city },
+            { "route.tracks.lugar_destino.county": destino.county },
             { "route.tracks.lugar_destino.country": destino.country },
         ]
     } else {
         filter = [
-            { "route.tracks.lugar_origen.city": salida.city },
+            { "route.tracks.lugar_origen.county": salida.county },
             { "route.tracks.lugar_origen.country": salida.country },
-            { "route.tracks.lugar_destino.city": destino.city },
+            { "route.tracks.lugar_destino.county": destino.county },
             { "route.tracks.lugar_destino.country": destino.country },
             { "id_company": company }
         ]
@@ -86,7 +86,7 @@ exports.searchSchedules = function(req, res) {
                 });
 
                 let result = _.filter(tracks, track => {
-                    return track.lugar_origen.city == salida.city && track.lugar_destino.city == destino.city
+                    return track.lugar_origen.county == salida.county && track.lugar_destino.county == destino.county
                 });
 
                 let resultado_ordenado = sortByKey(result, 'departure')
@@ -177,7 +177,7 @@ exports.findTickets = function(req, res) {
     let agentName = data.agent;
     let codeTicket = data.codeTicket;
     let tourId = data.tour;
-    let shortdate = moment(data.shortdate).isValid() ? moment(data.shortdate, "DD-MM-YYYY").format("YYYY-MM-DD") : '';
+    let shortdate = moment(data.shortdate, "DD-MM-YYYY").isValid() ? moment(data.shortdate, "DD-MM-YYYY").format("YYYY-MM-DD") : '';
     let numberUnity = data.unity;
     console.log('Intentando recuperar tickets de una empresa entre' + since + ' y ' + until);
     //console.log('codeti' + codeTicket);
@@ -212,6 +212,7 @@ exports.findTickets = function(req, res) {
                                     //console.log("Booking esta entre las fechas " + isBetween);
                                     let isTrack = trackName == "" ? true : (trackName == bkt.track)
                                     let isShortDate = shortdate == "" ? true : tour.shortdate == shortdate;
+                                    //console.log(shortdate)
                                     let isUnity = numberUnity == "" ? true : tour.unity.number == numberUnity;
                                     let fullName = 'Temporal';
                                     if (bkt.passanger)
@@ -229,7 +230,7 @@ exports.findTickets = function(req, res) {
                                     let isTour = tourId == "" ? true : tour._id == tourId;
 
                                     if (tour._id == tourId || (since == "" && until == "")) isBetween = true;
-
+                                    //console.log(isBetween, isTrack, isPassanger, isCodeTicket, isTour, isAgent, isShortDate, isUnity)
                                     if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent && isShortDate && isUnity) {
                                         // copia profunda de un objeto
                                         let bktParse = JSON.parse( JSON.stringify( bkt ) );
@@ -395,8 +396,12 @@ exports.getTicket = function(req, res) {
                         // console.log(track);
                         ticketParse[0].departure = track[0] ? track[0].departure : '';
                         ticketParse[0].shortdate = track[0] ? track[0].shortdate : '';
+                        let ticketClon = JSON.parse( JSON.stringify( ticketParse ) );
+                        ticketClon[0].currency = track[0] ? track[0].prices.currency : '';
 
-                        res.status(200).send({ message: "Ok", data: ticketParse })
+                        console.log(ticketClon[0].currency)
+
+                        res.status(200).send({ message: "Ok", data: ticketClon })
                     } else {
                         res.status(500).send({ message: "No existe ticket" })
                     }
