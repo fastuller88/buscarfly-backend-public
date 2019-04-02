@@ -137,7 +137,7 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.id_company = tour.id_company;
                         track.seats = tour.seats;
 
-                        const utcDeparture = track.lugar_origen.timezone.zoneName;
+                        const utcDeparture = track.lugar_origen.timezone ? track.lugar_origen.timezone.zoneName : 'America/Guayaquil';
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
@@ -665,7 +665,7 @@ var findTrack = function(tourId, trackId) {
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
                         track.company = tours.company;
-                        const utcDeparture = track.lugar_origen.timezone.zoneName;
+                        const utcDeparture = track.lugar_origen.timezone ? track.lugar_origen.timezone.zoneName : 'America/Guayaquil';
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         let nowTime = moment().tz(utcDeparture).format('HH:mm').toString();
                         let dateDepartureTour = track.shortdate;
