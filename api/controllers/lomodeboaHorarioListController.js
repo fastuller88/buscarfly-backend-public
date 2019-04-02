@@ -150,7 +150,9 @@ exports.searchSchedulesOneDay = function(req, res) {
                         if (track.departure
                             >= moment().tz(utcDeparture).format('HH:mm').toString()) track.status = "ontime";
                         else track.status = "let";
-                        if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
+                        // descomentar si solo se quiere mostrar los previos con dos horas en adelante
+                        //if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
+                        if (track.isbooking && track.shortdate == dateSalidaConvert) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
                             track.amount_seats_unity = amountSeatsUnity;
 
