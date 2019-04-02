@@ -293,9 +293,10 @@ function changeTypePlace(place) {
     latlng: place.latlng,
     administrative: place.administrative,
     city: place.city,
+    county: place.county,
     country: place.country,
     countryCode: place.countryCode,
-    name: place.city,
+    name: place.county,
     type: "city",
     value: place.county + ", " + place.administrative + ", " + place.country
   };
