@@ -136,20 +136,26 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.sales = { local: 0.00, internet: 0.00 }
                         track.id_company = tour.id_company;
                         track.seats = tour.seats;
-
+                        let isSameDay = false;
                         const utcDeparture = track.lugar_origen.timezone.zoneName;
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
                             console.log("misma fecha")
+                            isSameDay = true;
                             horaSalida = moment().add(tiempoHoraAntesSalida, "hour");
-                            horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();                            
+                            horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
                         }
                         console.log("hora salida minima" + horaSalida);
-                        if (track.departure
-                            >= moment().tz(utcDeparture).format('HH:mm').toString()) track.status = "ontime";
-                        else track.status = "let";
+                        //console.log("444444444444444")
+                        //console.log( moment(dateSalidaConvert).isAfter(nowDate));                        
+                        if (track.departure >= moment().tz(utcDeparture).format('HH:mm').toString() && isSameDay){
+                            track.status = "ontime";
+                        }
+                        else{
+                            track.status = moment(dateSalidaConvert).isAfter(nowDate) ? "ontime" : 'let';
+                        }
                         // descomentar si solo se quiere mostrar los previos con dos horas en adelante
                         //if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                         if (track.isbooking && track.shortdate == dateSalidaConvert) {

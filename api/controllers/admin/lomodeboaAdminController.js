@@ -105,14 +105,51 @@ exports.deleteRoute = function(req, res) {
 
     // console.log(idCompany)
     // console.log(trayecto)
+    let data = {
+        idCompany: idCompany,
+        ruta: trayecto
+    };
 
-    CompanyModel.findOneAndUpdate({ _id: idCompany }, { $pull: { routes: { _id: new mongoose.Types.ObjectId(trayecto) } } },
-        function(err, company) {
-            if (err) res.status(500).send({ message: err });
-            else res.status(200).send({ message: "OK" });
-        }
-    );
+    canIDeleteRoute(data).then(result =>{
+        console.log("permitido eliminar") 
+        CompanyModel.findOneAndUpdate({ _id: idCompany }, { $pull: { routes: { _id: new mongoose.Types.ObjectId(trayecto) } } },
+            function(err, company) {
+                if (err) res.status(500).send({ message: err });
+                else res.status(200).send({ message: "OK" });
+            }
+        );        
+    }).catch(err =>{
+        console.log("negado eliminar")
+        console.log(err);
+        res.status(500).send({ message: err });
+    });
 };
+
+
+var canIDeleteRoute = function(data) {
+    console.log("verificando si se puede eliminar la ruta... revisando si esta en templates" + data.ruta);
+    return new Promise(function(resolve, reject) {
+        CompanyModel.find({ _id: data.idCompany, "templates.tours.route._id" : data.ruta}, (err, company) => {
+            if (err) {
+                console.log(err);
+                reject();
+            }
+            //console.log(company)
+            if (company.length > 0) {
+                console.log("contiene templates esta ruta " + data.ruta);
+                reject("Contiene templates asociados");
+            } else {
+                resolve(true);
+            }
+        });
+
+    });
+}
+
+
+
+
+
 
 exports.deleteTemplate = function(req, res) {
     console.log("Intentando eliminar template");
