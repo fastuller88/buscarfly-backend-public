@@ -668,16 +668,17 @@ var findTrack = function(tourId, trackId) {
     console.log("Recuperando track de" + tourId + " para el tramo " + trackId);
     tourId = mongoose.Types.ObjectId(tourId);
     return new Promise(function(resolve, reject) {
-        Tour.findOne({
-                $and: [{ _id: tourId }]
-            },
-            (err, tours) => {
+
+    Tour.findOne({ $and: [{ _id: tourId }] }).populate('id_company', 'name adress logo domain')
+        .exec(function(err, tours) {
                 if (err) console.log(err);
                 else {
                     try {
+                        //console.log(tours)
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
-                        track.company = tours.company;
+                        //vamos a cambiar el company
+                        track.company = tours.id_company;
                         const utcDeparture = track.lugar_origen.timezone.zoneName;
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         let nowTime = moment().tz(utcDeparture).format('HH:mm').toString();
