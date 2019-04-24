@@ -62,7 +62,7 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                             company: comp,
                             places: places
                         }
-                        if(recompany.private == 'false'){
+                        if(String(recompany.private) == String("false")){
                             console.log("cuenta publica")
                             res.json(result)
                         }
