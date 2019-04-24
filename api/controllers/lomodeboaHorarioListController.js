@@ -20,6 +20,7 @@ exports.searchSchedules = function(req, res) {
 
     let salida = data.salida
     let destino = data.destino
+    let isGlobal = data.global ? true : false;
 
     let date_salida = data.date_salida
     let company = data.companyId
