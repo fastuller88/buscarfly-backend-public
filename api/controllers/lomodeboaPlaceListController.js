@@ -62,7 +62,16 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                             company: comp,
                             places: places
                         }
-                        res.json(result);
+                        if(!recompany.private){
+                            res.json(result)
+                        }
+                        else{
+                            result = {
+                                company: {private:recompany.private},
+                                places: {}
+                            }
+                            res.json(result)
+                        }
                     }
                     else res.json([]);
                 });
