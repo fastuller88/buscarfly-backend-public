@@ -5,26 +5,26 @@ module.exports = function(app) {
     var lomodeboaHorarioListControllers = require('../controllers/lomodeboaHorarioListController');
 
     app.route('/lomodeboa/schedule/find')
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.searchSchedules);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.searchSchedules);
 
     //agregar un booking posiblemente eliminar
     app
         .route("/lomodeboa/admin/booking/new")
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.createBooking);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.createBooking);
 
     //agregar un booking
     app
         .route("/lomodeboa/admin/seat/booking")
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.bookingSeat);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.bookingSeat);
     //obtener la lista de asientos ocupados y borrar los quen han caducado
     app
         .route("/lomodeboa/admin/tour/seats/:idTour/:tramo/:idUser/:code")
-        .get(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.getSeatsOfTour);
+        .get(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.getSeatsOfTour);
 
     //recargar la lista de asientos ocupados sin borrar los propios
     app
         .route("/lomodeboa/admin/tour/reload/seats/:idTour/:tramo/:idUser/:code")
-        .get(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.getReloadSeatsOfTour);
+        .get(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.getReloadSeatsOfTour);
 
     // pagar booking
     app
@@ -34,7 +34,7 @@ module.exports = function(app) {
     //agregar un booking
     app
         .route("/lomodeboa/admin/seat/unbooking")
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.unBookingSeat);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.unBookingSeat);
 
     //actualizar unity en un tour
     app
@@ -43,7 +43,7 @@ module.exports = function(app) {
 
     // buscar todos los tours de un determinado dia para una empresa
     app.route('/lomodeboa/schedule/find/oneday')
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, role.global), lomodeboaHorarioListControllers.searchSchedulesOneDay);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.searchSchedulesOneDay);
 
     // buscar todos los tours-tickets de una empresa por filtros
     app.route('/lomodeboa/admin/tickets/find')
