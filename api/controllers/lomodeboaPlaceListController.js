@@ -6,6 +6,9 @@ Place = mongoose.model("Places");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
 let CompanyModel = mongoose.model("Companies_");
+var frontend ="http://localhost:8080/upload/";
+if(process.env.NODE_ENV === 'production')
+    frontend = 'https://tururuta.com/upload/';
 
 exports.list_all_places = function(req, res) {
     console.log("Intentando recuperar lugares");
@@ -43,7 +46,24 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                 ) {
                     //console.log(companyPlaces)
                     if (err) res.send(err);
-                    else if (companyPlaces) res.json(companyPlaces.places);
+                    else if(companyPlaces) {
+                        let comp = {
+                            id: recompany._id,
+                            status: recompany.status,
+                            private: recompany.private,
+                            name: recompany.name,
+                            domain: recompany.domain,
+                            currecies: recompany.currencies,
+                            adress: recompany.address,
+                            logo: frontend + recompany.logo
+                        }
+                        let places = companyPlaces.places;
+                        let result = {
+                            company: comp,
+                            places: places
+                        }
+                        res.json(result);
+                    }
                     else res.json([]);
                 });
 
