@@ -207,11 +207,13 @@ exports.findTickets = function(req, res) {
                                     bkt.number = seat.number;
                                     bkt.unity = tour.unity;
                                     bkt.id_tour = tour._id;
-                                    let track = _.map(tour.route.tracks, track => {
-                                        if (track.tramo_corto == bkt.name)
+                                    let track = _.filter(tour.route.tracks, track => {
+                                        if (track.tramo_extendido == bkt.name)
                                             return track
                                     });
                                     bkt.departure = track[0] ? track[0].departure : '';
+                                    // console.log("----==========--------=========------")
+                                    // console.log(track)
                                     bkt.shortdate = tour.shortdate;
                                     bkt.route = tour.route;
                                     let dateBooking = moment(bkt.date_created, "YYYY-MM-DD");
@@ -397,8 +399,8 @@ exports.getTicket = function(req, res) {
                     if (ticket) {
                         let ticketParse = ticket[0];
                         ticketParse[0].unity = data.unity;
-                        let track = _.map(data.route.tracks, track => {
-                            if (track.tramo_corto == ticketParse[0].name)
+                        let track = _.filter(data.route.tracks, track => {
+                            if (track.tramo_extendido == ticketParse[0].name)
                                 return track
                         });
                         // console.log(track);
