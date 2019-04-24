@@ -16,7 +16,7 @@ module.exports = function(app) {
   //Obtener lugares por empresa
   app
     .route("/lomodeboa/company/places/domain/:domain")
-    .get(middleware.ensureAuthenticatedForRemote(roles.admin, roles.agent), lomodeboaPlaceListControllers.list_all_places_for_company_domain);    
+    .get(middleware.ensureAuthenticatedForRemote(roles.global), lomodeboaPlaceListControllers.list_all_places_for_company_domain);    
 
   //Obtener lugares por empresa filtro
   app
