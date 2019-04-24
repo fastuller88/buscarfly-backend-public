@@ -62,10 +62,12 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                             company: comp,
                             places: places
                         }
-                        if(!recompany.private){
+                        if(recompany.private == 'false'){
+                            console.log("cuenta publica")
                             res.json(result)
                         }
                         else{
+                            console.log("cuenta privada")
                             result = {
                                 company: {private:recompany.private},
                                 places: {}
