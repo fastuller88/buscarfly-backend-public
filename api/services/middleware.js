@@ -100,6 +100,45 @@ exports.ensureAuthenticated = function(...allowed) {
 }
 
 
+exports.ensureAuthenticatedForRemote = function(...allowed) {
+ return (req, res, next) => {
+    if(!req.headers.authorization) {
+      return res.status(403).send({message: "Tu petición no tiene cabecera de autorización"});
+    }
+    var token = req.headers.authorization.split(" ")[1];
+    
+    console.log("verificando token" + token);
+    var payload = jwt.decode(token, config.SECRET_TOKEN);
+    var query = { "token": token, "status" : "enable"};
+    const isAllowed = role => allowed.indexOf(role) > -1;
+    Users.findOne((query),
+     function(err, user) {
+      if(err){
+        return res.status(401).send({message: "Usuario no existe"});
+      }
+      else{
+        if(user){
+          //console.log(isAllowed(user.role))
+          if(!isAllowed(user.role)){
+            console.log("Usuario no permitido")
+            return res.status(401).send({message: "Usuario no permitido"});
+          }else{
+            req.user = payload.sub;
+            next();
+          }
+        } else {
+          return res.status(401).send({message: "Usuario no existe"});
+        }
+      }
+    });
+  }
+
+}
+
+
+
+
+
 
 // // middleware for doing role-based permissions
 // exports.permit = function (...allowed) {
