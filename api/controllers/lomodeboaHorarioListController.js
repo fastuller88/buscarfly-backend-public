@@ -205,6 +205,7 @@ exports.findTickets = function(req, res) {
                         _.each(tour.seats, seat => {
                             if (seat.booking_tracks.length > 0) {
                                 _.each(seat.booking_tracks, bkt => {
+                                    console.log(bkt)
                                     bkt.number = seat.number;
                                     bkt.unity = tour.unity;
                                     bkt.id_tour = tour._id;

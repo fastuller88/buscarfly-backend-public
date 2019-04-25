@@ -29,7 +29,7 @@ module.exports = function(app) {
     // pagar booking
     app
         .route("/lomodeboa/admin/seat/booking/pay")
-        .post(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaHorarioListControllers.payBookingSeat);
+        .post(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaHorarioListControllers.payBookingSeat);
 
     //agregar un booking
     app

@@ -6,8 +6,8 @@ Place = mongoose.model("Places");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
 let CompanyModel = mongoose.model("Companies_");
-var frontend ="http://localhost:8080/upload/";
-if(process.env.NODE_ENV === 'production')
+var frontend = "http://localhost:8080/upload/";
+if (process.env.NODE_ENV === 'production')
     frontend = 'https://tururuta.com/upload/';
 
 exports.list_all_places = function(req, res) {
@@ -38,15 +38,16 @@ exports.list_all_places_for_company_domain = async function(req, res) {
     CompanyModel.findOne({ domain: domain },
         function(err, recompany) {
             if (err) res.send(err);
-            else {
-                console.log("empresa encontrada " + recompany._id )
+            else if (recompany) {
+
+                console.log("empresa encontrada " + recompany._id)
                 CompanyPlacesModel.findOne({ id_company: recompany._id }, function(
                     err,
                     companyPlaces
                 ) {
                     //console.log(companyPlaces)
                     if (err) res.send(err);
-                    else if(companyPlaces) {
+                    else if (companyPlaces) {
                         let comp = {
                             id: recompany._id,
                             status: recompany.status,
@@ -62,21 +63,27 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                             company: comp,
                             places: places
                         }
-                        if(String(recompany.private) == String("false")){
+                        if (String(recompany.private) == String("false")) {
                             console.log("cuenta publica")
                             res.json(result)
-                        }
-                        else{
+                        } else {
                             console.log("cuenta privada")
                             result = {
-                                company: {private:recompany.private},
+                                company: { private: recompany.private },
                                 places: {}
                             }
                             res.json(result)
                         }
-                    }
-                    else res.json([]);
+                    } else res.json([]);
                 });
+
+            } else {
+                console.log("no existe la empresa")
+                let result = {
+                    company: { private: true },
+                    places: {}
+                }
+                res.json(result)
 
             }
         }
