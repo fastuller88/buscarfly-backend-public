@@ -7,7 +7,7 @@ module.exports = function(app) {
   //Obtener lugares
   app
     .route("/lomodeboa/places")
-    .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaPlaceListControllers.list_all_places);
+    .get(middleware.ensureAuthenticated(roles.admin, roles.agent, roles.global), lomodeboaPlaceListControllers.list_all_places);
 
   //Obtener lugares por empresa
   app

@@ -2,7 +2,7 @@
 
 var mongoose = require("mongoose");
 
-Place = mongoose.model("Places");
+//Place = mongoose.model("Places_");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
 let CompanyModel = mongoose.model("Companies_");
@@ -12,7 +12,7 @@ if (process.env.NODE_ENV === 'production')
 
 exports.list_all_places = function(req, res) {
     console.log("Intentando recuperar lugares");
-    Place.find({}, function(err, place) {
+    PlacesModel.find({}, function(err, place) {
         if (err) res.send(err);
         res.json(place);
     });
