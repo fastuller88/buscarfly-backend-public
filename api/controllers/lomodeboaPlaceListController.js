@@ -1,7 +1,7 @@
 "use strict";
 
 var mongoose = require("mongoose");
-
+var _ = require('underscore');
 //Place = mongoose.model("Places_");
 let CompanyPlacesModel = mongoose.model("Company_Places");
 let PlacesModel = mongoose.model("Places_");
@@ -10,12 +10,56 @@ var frontend = "http://localhost:8080/upload/";
 if (process.env.NODE_ENV === 'production')
     frontend = 'https://tururuta.com/upload/';
 
+//comentado por la nueva version de listar lugares
+// exports.list_all_places = function(req, res) {
+//     console.log("Intentando recuperar lugares");
+//     PlacesModel.find({}, function(err, place) {
+//         if (err) res.send(err);
+//         res.json(place);
+//     });
+// };
+
+//nueva vesion de la anterior forma de listar
 exports.list_all_places = function(req, res) {
-    console.log("Intentando recuperar lugares");
-    PlacesModel.find({}, function(err, place) {
-        if (err) res.send(err);
-        res.json(place);
-    });
+    console.log("recuperar todos los lugares de las empresas activas")
+    const company = req.params.company;
+    CompanyPlacesModel.find({}).populate('id_company', 'name status private').exec(
+        function(
+            err,
+            companyPlaces
+        ) {
+            // console.log(companyPlaces)
+            let companyPlacesActives = _.filter(companyPlaces, cp => {
+                return cp.id_company && (cp.id_company.status == 'valid' && !cp.id_company.private);
+            })
+
+            let justPlaces = []
+            _.each(companyPlacesActives, cpa => {
+                return _.each(cpa.places, place => {
+                    justPlaces.push(place)
+                });
+            });
+
+            //agregar los lugares tipo city
+            _.each(justPlaces, place => {
+                const placeCity = changeTypePlace(place);
+                if (placeCity.name) justPlaces.push(placeCity)
+
+            })
+
+            //filtrar repetidos
+            var uniquePlaces = _.map(_.groupBy(justPlaces, function(place) {
+                return place.name;
+            }), function(grouped) {
+                return grouped[0];
+            });
+
+            // console.log(justPlaces)
+
+            if (err) res.send(err);
+            else if (uniquePlaces.length > 0) res.json(_.sortBy(uniquePlaces, 'name'));
+            else res.json([]);
+        });
 };
 
 exports.list_all_places_for_company = function(req, res) {
@@ -59,9 +103,28 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                             logo: frontend + recompany.logo
                         }
                         let places = companyPlaces.places;
+
+
+
+                        //agregar los lugares tipo city
+                        _.each(places, place => {
+                            const placeCity = changeTypePlace(place);
+                            if (placeCity.name) places.push(placeCity)
+
+                        })
+
+                        //filtrar repetidos
+                        var uniquePlaces = _.map(_.groupBy(places, function(place) {
+                            return place.name;
+                        }), function(grouped) {
+                            return grouped[0];
+                        });
+
+                        uniquePlaces = _.sortBy(uniquePlaces, 'name');
+
                         let result = {
                             company: comp,
-                            places: places
+                            places: uniquePlaces
                         }
                         if (String(recompany.private) == String("false")) {
                             console.log("cuenta publica")
@@ -347,6 +410,6 @@ function changeTypePlace(place) {
         value: place.county + ", " + place.administrative + ", " + place.country
     };
     console.log("vamos a cambiar el lugar a city")
-    console.log(place)
+    //console.log(place)
     return newCityPlace;
 }

@@ -9,7 +9,7 @@ var PlaceSchema = {}
 var CompanyPlacesSchema = {}
 
 CompanyPlacesSchema = new Schema({
-  id_company: Schema.Types.ObjectId,
+  id_company: {type: Schema.Types.ObjectId, ref: 'Companies_'},
   places: [PlaceSchema]
 
 });
