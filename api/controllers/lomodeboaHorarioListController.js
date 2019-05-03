@@ -12,6 +12,9 @@ let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
 const config = require('../../config');
 const helpers = require('./helpers');
+var frontend = "http://localhost:8080/upload/";
+if (process.env.NODE_ENV === 'production')
+    frontend = 'https://tururuta.com/upload/';
 
 exports.searchSchedules = function(req, res) {
     console.log('Intentando recuperar horarios');
@@ -23,7 +26,7 @@ exports.searchSchedules = function(req, res) {
     let isGlobal = data.global ? true : false;
 
     let date_salida = data.date_salida
-    let company = data.companyId
+    let company = _.has(data, "companyId") ? data.companyId : -1;
     let resultado_horarios = [];
 
     let horaSalida = "00:00"
@@ -65,8 +68,11 @@ exports.searchSchedules = function(req, res) {
                 console.log("Numero de empresas resultado :" + len)
                 let tracks = [];
                 _.each(data, (tour) => {
+                    tour.company.logo = frontend+tour.company.logo;
                     let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
-                    _.each(tour.route.tracks, track => {
+                    _.each(tour.route.tracks, trk => {
+                        let track = JSON.parse( JSON.stringify( trk ) ); 
+                        track.company = tour.company;
                         track.idTour = tour._id;
                         const utcDeparture = track.lugar_origen.timezone.zoneName;
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
@@ -74,10 +80,18 @@ exports.searchSchedules = function(req, res) {
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
                             console.log("misma fecha")
-                            horaSalida = moment().add(tiempoHoraAntesSalida, "hour");
-                            horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
+                            if(isGlobal){
+                                let lead = tour.lead;
+                                horaSalida = moment().add(lead, "m");
+                                horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();                                
+
+                            }else{
+                                horaSalida = moment().add(tiempoHoraAntesSalida, "h");
+                                horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
+                            }
                         }
-                        //console.log(track.isbooking ,track.shortdate, dateSalidaConvert, track.departure , horaSalida)
+                        console.log(track.isbooking ,track.shortdate, dateSalidaConvert, track.departure , horaSalida)
+
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
                             track.amount_seats_unity = amountSeatsUnity;
@@ -682,6 +696,7 @@ var findTrack = function(tourId, trackId) {
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
                         track.company = tours.company;
+                        track.company.logo = frontend +  tours.company.logo;
                         const utcDeparture = track.lugar_origen.timezone ? track.lugar_origen.timezone.zoneName : 'America/Guayaquil';
                         const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
                         let nowTime = moment().tz(utcDeparture).format('HH:mm').toString();

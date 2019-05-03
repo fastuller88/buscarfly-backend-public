@@ -343,7 +343,10 @@ function changeTypePlace(place) {
         countryCode: place.countryCode,
         name: place.county,
         type: "city",
+        timezone: place.timezone,
         value: place.county + ", " + place.administrative + ", " + place.country
     };
+    console.log("vamos a cambiar el lugar a city")
+    console.log(place)
     return newCityPlace;
 }

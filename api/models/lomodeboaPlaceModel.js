@@ -12,6 +12,12 @@ var PlaceSchema = new Schema({
   country: {
     type: String,
   },
+  county: {
+    type: String,
+  },    
+  name: {
+    type: String,
+  },  
   coordenates:{
     longitud:{
       type: String
