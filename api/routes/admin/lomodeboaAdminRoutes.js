@@ -76,5 +76,4 @@ module.exports = function(app) {
     .route("/lomodeboa/admin/find/route/:id/:route")
     .get(middleware.ensureAuthenticated(roles.admin, roles.agent), lomodeboaAdminController.findRoute);
 
-
 };

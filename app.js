@@ -67,6 +67,7 @@ var routesAdmin = require('./api/routes/admin/lomodeboaAdminRoutes');
 var routesSchedule = require('./api/routes/lomodeboaHorarioListRoutes');
 var routesTimeTable = require('./api/routes/lomodeboaTimeTableRoutes');
 var routesPayment = require('./api/routes/lomodeboaPaymentRoutes');
+var routesGlobal = require('./api/routes/global/lomodeboaGlobalRoutes');
 
 
 routesUser(app);
@@ -80,6 +81,7 @@ routesAdmin(app);
 routesSchedule(app);
 routesTimeTable(app);
 routesPayment(app);
+routesGlobal(app);
 
 
 //app.use(authenticate);

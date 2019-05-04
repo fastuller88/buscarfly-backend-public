@@ -12,9 +12,8 @@ let tiempoHoraAntesSalida = 0
 var _ = require("underscore");
 const config = require('../../config');
 const helpers = require('./helpers');
-var frontend = "http://localhost:8080/upload/";
-if (process.env.NODE_ENV === 'production')
-    frontend = 'https://tururuta.com/upload/';
+var frontend = config.URLWEB;
+
 
 exports.searchSchedules = function(req, res) {
     console.log('Intentando recuperar horarios');
@@ -32,9 +31,8 @@ exports.searchSchedules = function(req, res) {
     let horaSalida = "00:00"
 
 
-
-    let salidaCityOrElse = salida.type == 'city' ? 'city' : 'name';
-    let destinoCityOrElse = destino.type == 'city' ? 'city' : 'name';
+    const attrDeparture = salida.type == 'city' ? 'county' : 'name';
+    const attrArrival = destino.type == 'city' ? 'county' : 'name';
 
     let filter = []
 
@@ -68,29 +66,29 @@ exports.searchSchedules = function(req, res) {
                 console.log("Numero de empresas resultado :" + len)
                 let tracks = [];
                 _.each(data, (tour) => {
-                    tour.company.logo = frontend+tour.company.logo;
+                    tour.company.logo = frontend + tour.company.logo;
                     let amountSeatsUnity = tour.unity ? getAoumntSeatsUnity(tour.unity.seats) : 0;
                     _.each(tour.route.tracks, trk => {
-                        let track = JSON.parse( JSON.stringify( trk ) ); 
+                        let track = JSON.parse(JSON.stringify(trk));
                         track.company = tour.company;
                         track.idTour = tour._id;
                         const utcDeparture = track.lugar_origen.timezone.zoneName;
-                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
+                        const nowDate = moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
                             console.log("misma fecha")
-                            if(isGlobal){
+                            if (isGlobal) {
                                 let lead = tour.lead;
                                 horaSalida = moment().add(lead, "m");
-                                horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();                                
+                                horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
 
-                            }else{
+                            } else {
                                 horaSalida = moment().add(tiempoHoraAntesSalida, "h");
                                 horaSalida = moment(horaSalida).tz(utcDeparture).format('HH:mm').toString();
                             }
                         }
-                        console.log(track.isbooking ,track.shortdate, dateSalidaConvert, track.departure , horaSalida)
+                        console.log(track.isbooking, track.shortdate, dateSalidaConvert, track.departure, horaSalida)
 
                         if (track.isbooking && track.shortdate == dateSalidaConvert && track.departure >= horaSalida) {
                             track.amount_seats_booking = getAmoutSeatsAviablesInTour(track.tramo_extendido, tour.seats);
@@ -100,8 +98,10 @@ exports.searchSchedules = function(req, res) {
                     });
                 });
 
+
+                console.log(attrArrival)
                 let result = _.filter(tracks, track => {
-                    return track.lugar_origen.county == salida.county && track.lugar_destino.county == destino.county
+                    return track.lugar_origen[attrDeparture] == salida.name && track.lugar_destino[attrArrival] == destino.name
                 });
 
                 let resultado_ordenado = sortByKey(result, 'departure')
@@ -153,7 +153,7 @@ exports.searchSchedulesOneDay = function(req, res) {
                         track.seats = tour.seats;
                         const utcDeparture = track.lugar_origen.timezone ? track.lugar_origen.timezone.zoneName : 'America/Guayaquil';
                         let isSameDay = false;
-                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
+                        const nowDate = moment().tz(utcDeparture).format("YYYY-MM-DD");
                         //console.log("El momento para UTC del origen es " + utcDeparture + "con fecha " + nowDate);
                         let dateSalidaConvert = moment(date_salida, "DD-MM-YYYY").format("YYYY-MM-DD")
                         if (dateSalidaConvert.toString() == nowDate.toString()) {
@@ -165,10 +165,9 @@ exports.searchSchedulesOneDay = function(req, res) {
                         console.log("hora salida minima" + horaSalida);
                         //console.log("444444444444444")
                         //console.log( moment(dateSalidaConvert).isAfter(nowDate));                        
-                        if (track.departure >= moment().tz(utcDeparture).format('HH:mm').toString() && isSameDay){
+                        if (track.departure >= moment().tz(utcDeparture).format('HH:mm').toString() && isSameDay) {
                             track.status = "ontime";
-                        }
-                        else{
+                        } else {
                             track.status = moment(dateSalidaConvert).isAfter(nowDate) ? "ontime" : 'let';
                         }
                         // descomentar si solo se quiere mostrar los previos con dos horas en adelante
@@ -259,7 +258,7 @@ exports.findTickets = function(req, res) {
                                     //console.log(isBetween, isTrack, isPassanger, isCodeTicket, isTour, isAgent, isShortDate, isUnity)
                                     if (isBetween && isTrack && isPassanger && isCodeTicket && isTour && isAgent && isShortDate && isUnity) {
                                         // copia profunda de un objeto
-                                        let bktParse = JSON.parse( JSON.stringify( bkt ) );
+                                        let bktParse = JSON.parse(JSON.stringify(bkt));
                                         let currency = tour.route.tracks[0].prices.currency;
                                         bktParse.company = tour.company;
                                         bktParse.currency = currency;
@@ -422,7 +421,7 @@ exports.getTicket = function(req, res) {
                         // console.log(track);
                         ticketParse[0].departure = track[0] ? track[0].departure : '';
                         ticketParse[0].shortdate = track[0] ? track[0].shortdate : '';
-                        let ticketClon = JSON.parse( JSON.stringify( ticketParse ) );
+                        let ticketClon = JSON.parse(JSON.stringify(ticketParse));
                         ticketClon[0].currency = track[0] ? track[0].prices.currency : '';
 
                         console.log(ticketClon[0].currency)
@@ -626,8 +625,7 @@ var chekSeatAviability = function(tourId, number, tramo) {
                     let sbkt = _.filter(seatToBook[0].booking_tracks, bkt => {
                         // NOTE: se agrega status == 'paid', para retornar los asientos con el mismo tramo y que esten pagados
                         // FIXME: el cheking debe estatr dentro de los tiempos de de expire
-                        return (bkt.name == tramo && (bkt.status == "paid" || bkt.status == "checking"))
-                        ;
+                        return (bkt.name == tramo && (bkt.status == "paid" || bkt.status == "checking"));
                     });
                     //console.log("00000000000000000000000000000000000000")
                     //console.log(sbkt)
@@ -687,8 +685,8 @@ var findTrack = function(tourId, trackId) {
     tourId = mongoose.Types.ObjectId(tourId);
     return new Promise(function(resolve, reject) {
 
-    Tour.findOne({ $and: [{ _id: tourId }] }).populate('id_company', 'name adress logo domain')
-        .exec(function(err, tours) {
+        Tour.findOne({ $and: [{ _id: tourId }] }).populate('id_company', 'name adress logo domain')
+            .exec(function(err, tours) {
                 if (err) console.log(err);
                 else {
                     try {
@@ -696,9 +694,9 @@ var findTrack = function(tourId, trackId) {
                         let track = tours.route.tracks[trackId];
                         track.unity = tours.unity;
                         track.company = tours.company;
-                        track.company.logo = frontend +  tours.company.logo;
+                        track.company.logo = frontend + tours.company.logo;
                         const utcDeparture = track.lugar_origen.timezone ? track.lugar_origen.timezone.zoneName : 'America/Guayaquil';
-                        const nowDate =  moment().tz(utcDeparture).format("YYYY-MM-DD");
+                        const nowDate = moment().tz(utcDeparture).format("YYYY-MM-DD");
                         let nowTime = moment().tz(utcDeparture).format('HH:mm').toString();
                         let dateDepartureTour = track.shortdate;
                         let timeDepartureTour = track.departure;
@@ -711,8 +709,7 @@ var findTrack = function(tourId, trackId) {
                         reject(err);
                     }
                 }
-            }
-        );
+            });
     });
 };
 
@@ -960,9 +957,9 @@ exports.payBookingSeat = function(req, res) {
                         } else {
                             //console.log(tour);
                             if (passangers.indexOf(passanger) + 1 == passangers.length) {
-                                console.log("xxxxxxxxxxxxxxxxxxxxxxxxxxx asientos pagadados: " +parsePassangers.length +" xxxxxxxxxxxxxxxxxxxxx")
+                                console.log("xxxxxxxxxxxxxxxxxxxxxxxxxxx asientos pagadados: " + parsePassangers.length + " xxxxxxxxxxxxxxxxxxxxx")
                                 createPayment(tourId, trackCities, passangers, paymentData, track, data.companyId);
-                                res.status(200).send({ message: 'OK', data: parsePassangers});
+                                res.status(200).send({ message: 'OK', data: parsePassangers });
                             }
                         }
                     }
@@ -1014,7 +1011,7 @@ var canIPayTicket = function(data) {
                         let seatsFound = _.filter(tours.seats, seat => {
                             let findSeat = _.filter(numberSeats, num => {
                                 let findBkt = _.filter(seat.booking_tracks, bkt => {
-                                    console.log(moment(bkt.time_expire).valueOf(),  moment().unix())
+                                    console.log(moment(bkt.time_expire).valueOf(), moment().unix())
                                     let isTimeOut = (moment(bkt.time_expire).valueOf() < moment().unix());
                                     return bkt.code = code && bkt.status == 'checking' && bkt.name == track && !isTimeOut;
                                 });

@@ -146,7 +146,7 @@ exports.list_all_places_for_company_domain = async function(req, res) {
                     company: { private: true },
                     places: {}
                 }
-                res.json(result)
+                res.status(500).send({ message: 'Empresa no existe' })
 
             }
         }
@@ -409,7 +409,7 @@ function changeTypePlace(place) {
         timezone: place.timezone,
         value: place.county + ", " + place.administrative + ", " + place.country
     };
-    console.log("vamos a cambiar el lugar a city")
+    // console.log("vamos a cambiar el lugar a city")
     //console.log(place)
     return newCityPlace;
 }
