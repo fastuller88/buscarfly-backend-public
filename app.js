@@ -7,34 +7,15 @@ process.env.NODE_ENV = 'dev';
 var db = require('./db');
 var cors = require('cors');
 const fileUpload = require('express-fileupload');
-//var authenticate = require ("./api/services/authentication"); // middleware for doing authentication
-
-// authenticate each request
-// will set `request.user`
 
 
-
-
-Usuario = require('./api/models/lomodeboaUserModel');
-Place = require('./api/models/lomodeboaPlaceModel');
-Companie = require('./api/models/lomodeboaCompanieModel');
-TransportType = require('./api/models/config/lomodeboaTransportType');
-Trayecto = require('./api/models/lomodeboaCompanieModel');
-Horario = require('./api/models/lomodeboaCompanieModel');
-Booking = require('./api/models/lomodeboaBookingModel');
-VirtualTransport = require('./api/models/lomodeboaVirtualTransportModel');
-Holiday = require('./api/models/lomodeboaHolidayModel');
-
-require('./api/models/lomodeboaCompanyModel');
-require('./api/models/lomodeboaCompanyPlacesModel');
-require('./api/models/lomodeboaPlacesModel');
-require('./api/models/lomodeboaTimeTableModel');
-require('./api/models/lomodeboaPaymentsModel');
-
-
+require('./api/models/users/lomodeboaUserModel');
+require('./api/models/admin/lomodeboaAffiliatesModel');
+require('./api/models/admin/lomodeboaPaymentsModel');
+require('./api/models/admin/lomodeboaTourServicesModel');
+require('./api/models/config/lomodeboaSettingsModel');
 
 bodyParser = require('body-parser');
-
 //app.use(bodyParser.json());
 //app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json({limit: '10mb', extended: true}));
@@ -55,33 +36,12 @@ app.use(function(req, res, next) {
 
 
 
-
-var routesUser = require('./api/routes/lomodeboaUserListRoutes');
-var routesMain = require('./api/routes/lomodeboaMainListRoutes');
-var routesPlace = require('./api/routes/lomodeboaPlaceListRoutes');
-var routesCompany = require('./api/routes/lomodeboaCompanyListRoutes');
-var routesBooking = require('./api/routes/lomodeboaBookingListRoutes');
-var routesVirtualTransport = require('./api/routes/lomodeboaVirtualTransportListRoutes');
-var routesHoliday = require('./api/routes/lomodeboaHolidayListRoutes');
+var routesUser = require('./api/routes/users/lomodeboaUserListRoutes');
 var routesAdmin = require('./api/routes/admin/lomodeboaAdminRoutes');
-var routesSchedule = require('./api/routes/lomodeboaHorarioListRoutes');
-var routesTimeTable = require('./api/routes/lomodeboaTimeTableRoutes');
-var routesPayment = require('./api/routes/lomodeboaPaymentRoutes');
-var routesGlobal = require('./api/routes/global/lomodeboaGlobalRoutes');
 
 
 routesUser(app);
-routesMain(app);
-routesPlace(app);
-routesCompany(app);
-routesBooking(app);
-routesVirtualTransport(app);
-routesHoliday(app);
 routesAdmin(app);
-routesSchedule(app);
-routesTimeTable(app);
-routesPayment(app);
-routesGlobal(app);
 
 
 //app.use(authenticate);

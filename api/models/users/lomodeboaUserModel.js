@@ -10,7 +10,6 @@ var UserSchema = new Schema({
     type: String,
     required: 'El nombre de usuario es requerido'
   },
-  company: {type: Schema.Types.ObjectId, ref: 'Companies_'},
   phone: {
     type: String
   },

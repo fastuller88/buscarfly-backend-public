@@ -4,16 +4,15 @@ var uuid = require('uuid');
 var dias_expiracion = 15;
 var mongoose = require('mongoose');
 const moment = require('moment')
-var mail = require('../services/mail');
-var services = require('../services/');
+var mail = require('../../services/mail');
+var services = require('../../services/');
 var emailCheck = require('email-check');
 var bcrypt = require('bcrypt');
 var kickbox = require('kickbox').client('EXAMPLE_KICKBOX_KEY_NOT_VALID').kickbox();
 var BCRYPT_SALT_ROUNDS = 12;
 moment.locale('es');
-var mensajes = require('../services/contentMail')
-var cabecera = '<div style="background:#004fa6"><img src="http://mitierra.sot.gob.ec/static/img/banner_sot_correo.png" /></div>';
-const config = require('../../config')
+var mensajes = require('../../services/contentMail')
+const config = require('../../../config')
 var footer = ""
 var frontend ="http://localhost:8080";
 if(process.env.NODE_ENV === 'production')
@@ -21,9 +20,9 @@ if(process.env.NODE_ENV === 'production')
 var url_imagen = frontend + '/static/img';
 
 
-Usuario = mongoose.model('Users');
+let Usuario = mongoose.model('Users');
 
-let CompanyModel = mongoose.model('Companies_');
+
 
 exports.reset_password_token = function(req, res) {
     var isUserValid = false;
@@ -82,23 +81,6 @@ exports.verificar_email_existe = function(req, res) {
 
 
 
-//verificar si ya existe el dominio
-exports.isDomainTaked = function(req, res) {
-    console.log("consultando dominio para " + req.params.domain);
-    var query = { domain: req.params.domain };
-    CompanyModel.find((query), function(err, company) {
-        if (err)
-            res.send(err);
-        if (company.length > 0) {
-            console.log("dominio existe")
-            res.status(200).send({ message: 'fail' })
-        } else {
-            console.log("dominio no existe")
-            res.status(200).send({ message: 'ok' })
-        }
-
-    });
-};
 
 
 exports.verificar_usuario_email = function(req, res) {
@@ -133,46 +115,6 @@ function updateTokenUser(query, token) {
     });
 }
 
-exports.verificar_usuario = function(req, res) {
-    console.log("intentando iniciar sesión")
-    var query = { email: req.params.email, status: "enable"};
-    var respuesta = 'idToken: null';
-    Usuario.findOne((query), function(err, user) {
-        if (err) {
-            res.send(err);
-            console.log(err);
-        } else {
-          console.log(user)
-            if (user) {
-                bcrypt.compare(req.params.password, user.password).then(function(samepassword) {
-                    if (samepassword) {
-                        let token = services.createToken(user);
-                        updateTokenUser(query, token).then(result => {
-                            CompanyModel.findOne(({ _id: user.company }), function(err, company) {
-                                res.status(200).send({
-                                    idToken: token,
-                                    localId: user._id,
-                                    expiresIn: moment().add(dias_expiracion, 'days').unix(),
-                                    companyId: user.company,
-                                    logo: company.logo,
-                                    userEmail: user.email,
-                                    domain: company.domain,
-                                    private: company.private,
-                                    role: user.role
-                                })
-                            })
-                        }).catch(err => {
-                            res.status(500).send({ message: 'Problemas actualizando token' })
-                        })
-                    } else { res.status(500).send({ message: 'Contraseña incorrecta' }) }
-                })
-            } else{
-              console.log("usuario no encontrado");
-              res.status(500).send({ message: 'No se encuentra el usuario' })
-            }
-        }
-    });
-};
 
 
 exports.getUsers = function(req, res) {
@@ -318,54 +260,6 @@ exports.logout = function(req, res) {
 };
 
 
-function createCompanie(data, idUser, comp) {
-    return new Promise((resolve, reject) => {
-        let timezones = {
-            default: comp.timezone[comp.timezone.length - 1],
-            options: comp.timezone
-        }
-        let newCompany = new CompanyModel({
-            _id: mongoose.Types.ObjectId(),
-            "name": comp.name,
-            "domain": comp.domain,
-            "country": comp.country,
-            "timezones": timezones,
-            "currencies": comp.currencies,
-            "alt_spellings": comp.altSpellings,
-            "languages": comp.languages,
-            "address": "",
-            "email": data.email,
-            "phone": data.telefono,
-            "web": "",
-            "logo": "",
-            "timetables": [{
-                _id: mongoose.Types.ObjectId(),
-                name: 'Default',
-                active: true,
-                date_created: moment().format()
-            }],
-            "transports": [{
-                _id: mongoose.Types.ObjectId(),
-                number: 'Default',
-                owner: 'Default',
-                floor: '1',
-                company: comp.name,
-                color: "#5151c9",
-                type: 'bus',
-                seats: [{ floor: '1', number: '8' }]
-            }]
-        });
-        newCompany.save((err, company) => {
-            if (err) {
-                console.log(err);
-            } else {
-                console.log('Saved companie for new user!! ' + company);
-                updateUserCompany(idUser, company._id)
-                resolve(company)
-            }
-        })
-    })
-}
 
 function updateUserCompany(idUser, idCompany) {
     let query = { _id: idUser };
@@ -395,25 +289,6 @@ function llenarPlantillaResetPasswordMail(usr) {
         asunto: "Restablecer contraseña",
         html: mensajes.reset_pass_message(enlace)
     }
-}
-
-function llenarPlantillaResetPasswordMailForNewUser(usr) {
-    let query = {"_id": usr.company}
-     return new Promise((resolve, reject) => {
-        CompanyModel.findOne((query), function(err, company) {
-            if (err){
-                reject()
-            }
-            else{
-                let enlace = frontend + "/account/invite?token=" + usr.reset_password_token+"&domain="+company.domain;
-                resolve({
-                    destinatario: usr.email,
-                    asunto: `Bienvenido a ${config.APP_NAME}/${company.domain}`,
-                    html: mensajes.reset_pass_new_user_message(enlace, company.domain)
-                })
-            }
-        });
-    });
 }
 
 
