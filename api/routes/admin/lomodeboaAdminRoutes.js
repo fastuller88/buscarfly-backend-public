@@ -16,7 +16,7 @@ module.exports = function(app) {
         .get(middleware.ensureAuthenticated(roles.super), lomodeboaTourServicesController.getAllTourServices);
 
     //obtener configuraciones de buscarfly (iva, fee, etc...)
-    app.route('/lomodeboa/settings')
+    app.route('/lomodeboa/buscarfly/settings')
         .get(middleware.ensureAuthenticated(roles.super), lomodeboaSettingsController.getSettings);        
 
 
