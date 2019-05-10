@@ -1,5 +1,5 @@
 var app = require('./app');
-var port = 3001;
+var port = process.env.NODE_ENV === 'production' ? 3000 : 3001;
 var https	 = require('https');
 var fs		 = require('fs');
 const server = app.listen(port);
