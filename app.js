@@ -14,6 +14,9 @@ require('./api/models/admin/lomodeboaAffiliatesModel');
 require('./api/models/admin/lomodeboaPaymentsModel');
 require('./api/models/admin/lomodeboaTourServicesModel');
 require('./api/models/config/lomodeboaSettingsModel');
+require('./api/models/booking/lomodeboaBookingModel');
+require('./api/models/admin/lomodeboaSalesModel');
+require('./api/models/admin/lomodeboaPayoutsModel');
 
 bodyParser = require('body-parser');
 //app.use(bodyParser.json());

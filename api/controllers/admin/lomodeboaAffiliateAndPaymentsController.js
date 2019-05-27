@@ -20,7 +20,7 @@ exports.getAffiliates = function(req, res) {
         else {
         		//TODO; filter para retornar solo los payment_methos que estaàn enable 
         		if(affiliates && affiliates.payment_methods.length > 0){
-            	res.status(200).send(affiliates.payment_methods)
+            	res.status(200).send({payments:affiliates.payment_methods, affiliate: {name:affiliates.name, domain:affiliates.domain, id: affiliates._id}})
         		}
             else{
             	 Payments.findOne({is_default:true}).exec((err, payments)=>{
@@ -29,7 +29,7 @@ exports.getAffiliates = function(req, res) {
             	 	else
             	 		console.log("No se encutran configuraciones. Opción default activa")
             	 		console.log([payments]);
-            	 		res.status(200).send([payments])
+            	 		res.status(200).send({payments:[payments], affiliate: {name:affiliates.name, domain:affiliates.domain, id: affiliates._id}})
 
             	 });
             }

@@ -7,6 +7,7 @@ module.exports = function(app) {
     var lomodeboaTourServicesController = require('../../controllers/admin/lomodeboaTourServicesController');
     var lomodeboaSettingsController = require('../../controllers/admin/lomodeboaSettingsController');
     var lomodeboaBookingController = require('../../controllers/admin/lomodeboaBookingController');
+    var lomodeboaTicketsBookingController = require('../../controllers/admin/lomodeboaTicketsBookingController');
 
     //obtener company afiliada por dominio (incluyendo todos los de tururuta)
     app.route('/lomodeboa/buscarfly/find/affiliate/:domain')
@@ -20,9 +21,14 @@ module.exports = function(app) {
     app.route('/lomodeboa/buscarfly/settings')
         .get(middleware.ensureAuthenticated(roles.super), lomodeboaSettingsController.getSettings);      
 
-    //obtener configuraciones de buscarfly (iva, fee, etc...)
+    //registrar booking (booking en affiliate, pago, envio de email, registro en BCF)
     app.route('/lomodeboa/buscarfly/booking')
-        .post(middleware.ensureAuthenticated(roles.super), lomodeboaBookingController.booking);                
+        .post(middleware.ensureAuthenticated(roles.super), lomodeboaBookingController.booking);      
+
+    //consultar booking por el cliente
+    app.route('/lomodeboa/buscarfly/booking/find/:idBooking')
+        .get(middleware.ensureAuthenticated(roles.super), lomodeboaTicketsBookingController.getBooking);                
+
 
 
 
