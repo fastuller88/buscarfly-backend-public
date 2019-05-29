@@ -7,6 +7,7 @@ var AffiliatesSchema = new Schema({
     _id: Schema.Types.ObjectId,
     name: String,
     phone: String,
+    logo: String,
     email: String,
     date_creation: {
         type: Date,

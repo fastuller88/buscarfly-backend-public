@@ -54,7 +54,8 @@ Ticketschema = new Schema({
         },
         name: String,
         domain: String,
-        url_logo: String
+        url_logo: String,
+        local_logo: String,
     },
 });
 

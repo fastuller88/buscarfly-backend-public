@@ -21,7 +21,7 @@ let Sales = mongoose.model('Sales');
 
 exports.booking = function(req, res) {
     let data = req.body;
-    data.departure = data.tour.departure + ' ' + moment(data.tour.shortdate, "YYYY-MM-DDD").format("ddd D MMM");
+    data.departure = data.tour.departure + ' ' + moment(data.tour.shortdate, "YYYY-MM-DD").format("ddd D MMM");
     data.url = URLIMGEMAIL;
     data.link = URL;
     console.log('++++++++++++++' + data.url)
@@ -89,10 +89,10 @@ function bookingInCompanyAffiliated(data) {
 
 
 function registerBookingInOwnCompany(data, passangers) {
-    console.log("**********************************************************");
+    // console.log("**********************************************************");
     // console.log(data)
-    console.log("**********************************************************");
-    console.log(passangers)
+    // console.log("**********************************************************");
+    // console.log(passangers)
     return new Promise((resolve, reject) => {
         console.log("intentar  registar booking en buscarfly para " + data.tour.company.name);
         const idBooking = passangers[0].id_booking;
@@ -144,6 +144,7 @@ function registerBookingInOwnCompany(data, passangers) {
                     name: company.name,
                     domain: company.domain,
                     url_logo: company.logo,
+                    local_logo: data.affiliate.logo,
                     stops: tour.stops,
                     terms: company.terms
                 },
@@ -180,7 +181,7 @@ function createContentEmail(data, passangers) {
     return new Promise((resolve, reject) => {
         try {
             data.link= data.link + `booking/find?id=${passangers[0].id_booking}`;
-            console.log("/////////// data lin/////////" + data.link)
+            console.log("/////////// data lin/////////" + data.departure)
             let section = '';
             _.each(passangers, (passanger, index) => {
                 passanger.position = index + 1;
