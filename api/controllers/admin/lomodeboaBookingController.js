@@ -72,6 +72,12 @@ function bookingInCompanyAffiliated(data) {
             }
         }
         data.payment.total = data.payment.subTotal;
+
+        data = {
+            compnay: "dasdasdas",
+            name: "dasdasdasd"
+        }
+        
         axios.post(data.serviceTour.url_service + 'admin/seat/booking/pay', data, config)
             .then(response => {
                 console.log("se pudo reservar en la company")
