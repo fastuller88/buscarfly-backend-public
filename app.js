@@ -1,8 +1,8 @@
 var express = require('express');
 var app = express();
 /////////////////////////////////////////////
-//process.env.NODE_ENV = 'production';
-process.env.NODE_ENV = 'dev';
+process.env.NODE_ENV = 'production';
+// process.env.NODE_ENV = 'dev';
 ////////////////////////////////////////////
 var db = require('./db');
 var cors = require('cors');
@@ -17,6 +17,7 @@ require('./api/models/config/lomodeboaSettingsModel');
 require('./api/models/booking/lomodeboaBookingModel');
 require('./api/models/admin/lomodeboaSalesModel');
 require('./api/models/admin/lomodeboaPayoutsModel');
+require('./api/models/trips/lomodeboaTripsModel');
 
 bodyParser = require('body-parser');
 //app.use(bodyParser.json());

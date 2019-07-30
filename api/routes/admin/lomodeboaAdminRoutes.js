@@ -8,6 +8,7 @@ module.exports = function(app) {
     var lomodeboaSettingsController = require('../../controllers/admin/lomodeboaSettingsController');
     var lomodeboaBookingController = require('../../controllers/admin/lomodeboaBookingController');
     var lomodeboaTicketsBookingController = require('../../controllers/admin/lomodeboaTicketsBookingController');
+    var lomodeboaTripsController = require('../../controllers/admin/lomodeboaTripsController');    
 
     //obtener company afiliada por dominio (incluyendo todos los de tururuta)
     app.route('/lomodeboa/buscarfly/find/affiliate/:domain')
@@ -30,6 +31,9 @@ module.exports = function(app) {
         .get(middleware.ensureAuthenticated(roles.super), lomodeboaTicketsBookingController.getBooking);                
 
 
+    //obtener info trips
+    app.route('/lomodeboa/buscarfly/trips')
+        .get(middleware.ensureAuthenticated(roles.super), lomodeboaTripsController.getTrips);      
 
 
 };
