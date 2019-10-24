@@ -6,7 +6,8 @@ module.exports = {
 	URL_TIMEZINEDB : 'http://api.timezonedb.com/',
 	URLWEB: process.env.NODE_ENV === 'production' ? 'https://buscarfly.com/upload/' : 'http://localhost:8081/upload/',
 	URLIMGEMAIL: 'https://buscarfly.com/static/img/email/',
-	URL: process.env.NODE_ENV === 'production' ? 'https://buscarfly.com/' : 'http://localhost:8081/'
+	URL: process.env.NODE_ENV === 'production' ? 'https://buscarfly.com/' : 'http://localhost:8081/',
+	PATH_SITEMAP: process.env.NODE_ENV === 'production' ? '../dist/static/' : './'
 }
 
 
