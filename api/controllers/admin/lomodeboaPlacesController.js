@@ -107,13 +107,16 @@ function builtLinks(places) {
 
 function writeXmlFile(links) {
     return new Promise((resolve, reject) => {
+    	let date = moment().format();
         console.log("ecribir xml, total de links: " + links.length)
         const head = "<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd'>"
+        const basic = `<url><loc>https://www.buscarfly.com/</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/about-us</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/terms</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/privacy</loc><lastmod>${date}</lastmod></url>`
         const tail = "</urlset>";
         var fs = require('fs');
         var stream = fs.createWriteStream(PATH_SITEMAP+"sitemap.xml");
         stream.once('open', function(fd) {
         	 stream.write(head + "\n");
+        	 stream.write(basic + "\n");
             _.each(links, link => {
                 stream.write(link + "\n");
                 if (links.indexOf(link) + 1 == links.length) {
