@@ -96,10 +96,10 @@ function builtLinks(places) {
                     dest = dest.split(' ').join('%20')
                     let link = "bus/" + ori + "/" + dest
                     links.push(getSiteMapCompost(link, date))
-                    if (arrivalPlaces.indexOf(arrival) + 1 == arrivalPlaces.length) {
-                        resolve(links)
-                    }
                 }
+                if (originPlaces.indexOf(departure) + 1 == originPlaces.length) {
+                    resolve(links)
+                }                
             })
         })
     });
