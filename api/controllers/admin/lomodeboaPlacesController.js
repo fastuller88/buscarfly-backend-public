@@ -119,6 +119,7 @@ function writeXmlFile(links) {
         	 stream.write(basic + "\n");
             _.each(links, link => {
                 stream.write(link + "\n");
+                console.log("write line: " + links.indexOf(link))
                 if (links.indexOf(link) + 1 == links.length) {
                 	stream.write(tail);
                     stream.end();
