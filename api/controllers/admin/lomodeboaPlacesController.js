@@ -113,6 +113,8 @@ function writeXmlFile(links) {
         const basic = `<url><loc>https://www.buscarfly.com/</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/about-us</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/terms</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/privacy</loc><lastmod>${date}</lastmod></url>`
         const tail = "</urlset>";
         var fs = require('fs');
+
+        //TODO: Cambiar para hacer varios sitemaps
         var stream = fs.createWriteStream("sitemap.xml");
         stream.once('open', function(fd) {
         	 stream.write(head + "\n");
