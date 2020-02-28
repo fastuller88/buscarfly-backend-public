@@ -13,7 +13,11 @@ exports.getAllTourServices = function(req, res) {
     TourServices.find({}, function(err, tourServices) {
         if (err)
             res.status(500).send(err)
-        res.status(200).send(tourServices)
+        else{
+        	console.log("tour services encontrados: " + tourServices)
+        	res.status(200).send(tourServices)
+        }
+
     });
 }
 

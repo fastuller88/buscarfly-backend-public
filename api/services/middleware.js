@@ -12,7 +12,7 @@ exports.ensureAuthenticated = function(...allowed) {
     }
     var token = req.headers.authorization.split(" ")[1];
     
-    console.log("verificando token" + token);
+    console.log("verificando token " + token);
     var payload = jwt.decode(token, config.SECRET_TOKEN);
     if(payload.exp <= moment().unix()) {
        console.log("xxxxx Toquen expirado xxxxxxxxx");
@@ -36,6 +36,7 @@ exports.ensureAuthenticated = function(...allowed) {
             next();
           }
         } else {
+          console.log("usuario no existe")
           return res.status(401).send({message: "Usuario no existe"});
         }
       }
