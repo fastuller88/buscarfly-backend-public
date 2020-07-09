@@ -11,6 +11,8 @@ var fs = require('fs');
 const config = require('../../../config');
 var PATH_SITEMAP = config.PATH_SITEMAP;
 
+const limitLinksPerXml = 50000
+
 
 
 let TourServices = mongoose.model('TourServices');
@@ -29,7 +31,11 @@ async function createSiteMapXml(data, res) {
         let tourServices = await getTourServices();
         let places = await getPlacesFromService(tourServices[0]);
         let links = await builtLinks(places);
-        let resw = await writeXmlFile(links)
+        let totalGroups = links.length > limitLinksPerXml ? links.length / limitLinksPerXml : 1
+        console.log("Total de grupos ha crear :" + totalGroups)
+        let groupsLinks = _.chunk(links, limitLinksPerXml) 
+        // console.log(groupsLinks)
+        let resw = await writeXmlFile(groupsLinks)
         console.log(resw)
 
         res.status(200).send({ message: 'OK' });
@@ -39,6 +45,7 @@ async function createSiteMapXml(data, res) {
     }
 
 }
+
 
 function getTourServices() {
     return new Promise((resolve, reject) => {
@@ -105,30 +112,34 @@ function builtLinks(places) {
     });
 }
 
-function writeXmlFile(links) {
+function writeXmlFile(groups) {
     return new Promise((resolve, reject) => {
     	let date = moment().format();
-        console.log("ecribir xml, total de links: " + links.length)
+        console.log("ecribir xml, total de links: " + (groups.length * limitLinksPerXml))
         const head = "<?xml version='1.0' encoding='UTF-8'?><urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd'>"
         const basic = `<url><loc>https://www.buscarfly.com/</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/about-us</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/terms</loc><lastmod>${date}</lastmod></url><url><loc>https://www.buscarfly.com/company/privacy</loc><lastmod>${date}</lastmod></url>`
         const tail = "</urlset>";
         var fs = require('fs');
 
-        //TODO: Cambiar para hacer varios sitemaps
-        var stream = fs.createWriteStream("sitemap.xml");
-        stream.once('open', function(fd) {
-        	 stream.write(head + "\n");
-        	 stream.write(basic + "\n");
-            _.each(links, link => {
-                stream.write(link + "\n");
-                console.log("write line: " + links.indexOf(link))
-                if (links.indexOf(link) + 1 == links.length) {
-                	stream.write(tail);
-                    stream.end();
-                    resolve("OK")
-                }
-            })
-
-        });
+        _.each(groups, group => {
+            var stream = fs.createWriteStream("sitemap" + groups.indexOf(group) + ".xml");
+            stream.once('open', function(fd) {
+            	 stream.write(head + "\n");
+            	 stream.write(basic + "\n");
+                    _.each(group, link => {
+                        stream.write(link + "\n");
+                        // console.log("write line: " + links.indexOf(link))
+                        if (group.indexOf(link) + 1 == group.length) {
+                            stream.write(tail);
+                            stream.end();
+                            console.log("Archivo sitemap" + groups.indexOf(group) + ".xml escrito")
+                            if (groups.indexOf(group) + 1 == groups.length) {
+                                console.log("todos los links procesados")
+                                resolve("OK")
+                            }                             
+                        }  
+                })
+            });                                    
+        });   
     });
 }
