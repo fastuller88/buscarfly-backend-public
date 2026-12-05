@@ -36,8 +36,8 @@ The frontend also calls Tururuta directly for places, schedules and seat selecti
 - [Booking workflow and request contract](docs/booking-workflow.md)
 - [HTTP API reference](docs/api-reference.md)
 - [MongoDB document model](docs/data-model.md)
-- [Passenger journey](https://github.com/fastuller88/buscarfly-frontend/blob/docs/domain-documentation/docs/passenger-journey.md)
-- [Tururuta operator manual](https://github.com/fastuller88/tururuta-frontend/blob/docs/domain-documentation/docs/user-manual.md)
+- [Passenger journey](https://github.com/fastuller88/buscarfly-frontend/blob/master/docs/passenger-journey.md)
+- [Tururuta operator manual](https://github.com/fastuller88/tururuta-frontend/blob/master/docs/user-manual.md)
 
 ## Technology
 
@@ -46,3 +46,7 @@ Node.js, Express, Mongoose, MongoDB, Axios and Moment/Timezone support the servi
 ## Documentation sources
 
 Source revision: `d195e11333047213e9147c86abc15eef67b8f256`. These documents describe declarations and control flow found in the source. Sequence diagrams are explanatory and do not certify execution of an external payment or completion of checkout. The BuscarFly wordmark is reused from the original frontend component. Application code and configuration remain unchanged.
+
+## License
+
+Project-authored code and documentation are available under the [ISC License](LICENSE). Third-party dependencies and assets retain their respective licenses and notices; the project license does not relicense them.
