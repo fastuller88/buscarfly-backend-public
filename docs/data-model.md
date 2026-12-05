@@ -44,12 +44,12 @@ The field names in the historical source include `passangers`, `passanger_*` and
 
 ## Model sources
 
-- [api/models/config/lomodeboaSettingsModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/config/lomodeboaSettingsModel.js)
-- [api/models/booking/lomodeboaBookingModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/booking/lomodeboaBookingModel.js)
-- [api/models/admin/lomodeboaPaymentsModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaPaymentsModel.js)
-- [api/models/admin/lomodeboaTourServicesModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaTourServicesModel.js)
-- [api/models/admin/lomodeboaPayoutsModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaPayoutsModel.js)
-- [api/models/admin/lomodeboaAffiliatesModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaAffiliatesModel.js)
-- [api/models/admin/lomodeboaSalesModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaSalesModel.js)
-- [api/models/users/lomodeboaUserModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/users/lomodeboaUserModel.js)
-- [api/models/trips/lomodeboaTripsModel.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/trips/lomodeboaTripsModel.js)
+- [api/models/config/lomodeboaSettingsModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/config/lomodeboaSettingsModel.js)
+- [api/models/booking/lomodeboaBookingModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/booking/lomodeboaBookingModel.js)
+- [api/models/admin/lomodeboaPaymentsModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaPaymentsModel.js)
+- [api/models/admin/lomodeboaTourServicesModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaTourServicesModel.js)
+- [api/models/admin/lomodeboaPayoutsModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaPayoutsModel.js)
+- [api/models/admin/lomodeboaAffiliatesModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaAffiliatesModel.js)
+- [api/models/admin/lomodeboaSalesModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/admin/lomodeboaSalesModel.js)
+- [api/models/users/lomodeboaUserModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/users/lomodeboaUserModel.js)
+- [api/models/trips/lomodeboaTripsModel.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/models/trips/lomodeboaTripsModel.js)

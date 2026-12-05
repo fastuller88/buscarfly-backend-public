@@ -53,8 +53,8 @@ A payout document records a payable amount; it is not itself a bank-transfer rec
 
 ## Source references
 
-[api/controllers/admin/lomodeboaBookingController.js:22](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaBookingController.js#L22)
+[api/controllers/admin/lomodeboaBookingController.js:22](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaBookingController.js#L22)
 
-[api/controllers/admin/lomodeboaTicketsBookingController.js:7](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaTicketsBookingController.js#L7)
+[api/controllers/admin/lomodeboaTicketsBookingController.js:7](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaTicketsBookingController.js#L7)
 
-[src/components/booking/Booking.vue:682](https://github.com/fastuller88/buscarfly-frontend/blob/13eab4d2eda30c75e65b60efff5b85b668d244ef/src/components/booking/Booking.vue#L682)
+[src/components/booking/Booking.vue:682](https://github.com/fastuller88/buscarfly-frontend-public/blob/13eab4d2eda30c75e65b60efff5b85b668d244ef/src/components/booking/Booking.vue#L682)

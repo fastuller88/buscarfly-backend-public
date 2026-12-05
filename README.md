@@ -36,8 +36,8 @@ The frontend also calls Tururuta directly for places, schedules and seat selecti
 - [Booking workflow and request contract](docs/booking-workflow.md)
 - [HTTP API reference](docs/api-reference.md)
 - [MongoDB document model](docs/data-model.md)
-- [Passenger journey](https://github.com/fastuller88/buscarfly-frontend/blob/master/docs/passenger-journey.md)
-- [Tururuta operator manual](https://github.com/fastuller88/tururuta-frontend/blob/master/docs/user-manual.md)
+- [Passenger journey](https://github.com/fastuller88/buscarfly-frontend-public/blob/master/docs/passenger-journey.md)
+- [Tururuta operator manual](https://github.com/fastuller88/tururuta-frontend-public/blob/master/docs/user-manual.md)
 
 ## Technology
 

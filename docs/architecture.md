@@ -33,8 +33,8 @@ The sitemap controller obtains transport services and queries their `places` end
 
 ## Source references
 
-- [app.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/app.js)
-- [api/routes/admin/lomodeboaAdminRoutes.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/routes/admin/lomodeboaAdminRoutes.js)
-- [api/routes/users/lomodeboaUserListRoutes.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/routes/users/lomodeboaUserListRoutes.js)
-- [api/controllers/admin/lomodeboaPlacesController.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaPlacesController.js)
-- [api/controllers/admin/lomodeboaBookingController.js](https://github.com/fastuller88/buscarfly-backend/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaBookingController.js)
+- [app.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/app.js)
+- [api/routes/admin/lomodeboaAdminRoutes.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/routes/admin/lomodeboaAdminRoutes.js)
+- [api/routes/users/lomodeboaUserListRoutes.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/routes/users/lomodeboaUserListRoutes.js)
+- [api/controllers/admin/lomodeboaPlacesController.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaPlacesController.js)
+- [api/controllers/admin/lomodeboaBookingController.js](https://github.com/fastuller88/buscarfly-backend-public/blob/4f6621227b1fc662a41d99d5c551bcf6635296e7/api/controllers/admin/lomodeboaBookingController.js)
