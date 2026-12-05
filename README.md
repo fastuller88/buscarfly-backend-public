@@ -45,7 +45,7 @@ Node.js, Express, Mongoose, MongoDB, Axios and Moment/Timezone support the servi
 
 ## Documentation sources
 
-Source revision: `d195e11333047213e9147c86abc15eef67b8f256`. These documents describe declarations and control flow found in the source. Sequence diagrams are explanatory and do not certify execution of an external payment or completion of checkout. The BuscarFly wordmark is reused from the original frontend component. Application code and configuration remain unchanged.
+Source revision: `4f6621227b1fc662a41d99d5c551bcf6635296e7`. These documents describe declarations and control flow found in the source. Sequence diagrams are explanatory and do not certify execution of an external payment or completion of checkout. The BuscarFly wordmark is reused from the original frontend component. Application code and configuration remain unchanged.
 
 ## Configuration
 
